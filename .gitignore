@@ -25,3 +25,8 @@ out/
 .idea/
 .DS_Store
 Thumbs.db
+# Database and media
+*.db
+*.sqlite*
+backend/data/media/
+media/
