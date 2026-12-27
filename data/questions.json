@@ -1,17 +1,17 @@
 {
   "te-IN": [
-    "Mee chinna vayasulo meeku baga gurthunna intlo jarigina sanghatana enti?",
-    "Meeru modati sari sampadinchina dabbutho em chesaru?",
-    "Mee amma nanna nunchi nerchukunna atyanta viluvaina vishayam enti?",
-    "Mee jeevithamlo marchipoleni prayanam gurinchi cheppandi.",
-    "Maa pillalaki meeru ivvalanukunna oka salahaa enti?"
+    "ఇంట్లో చిన్నప్పటి ఏ జ్ఞాపకం ఇప్పటికీ మీకు నవ్వు తెప్పిస్తుంది?",
+    "మీ మొదటి సంపాదనతో మీరు ఏమి చేశారు?",
+    "మీ తల్లిదండ్రులు మీకు నేర్పిన అత్యంత విలువైన పాఠం ఏమిటి?",
+    "మీరు ఎప్పుడూ మర్చిపోలేని ప్రయాణం గురించి చెప్పండి.",
+    "భవిష్యత్ తరాలు గుర్తుంచుకోవాలని మీరు కోరుకునే ఒక సలహా ఏమిటి?"
   ],
   "hi-IN": [
-    "Bachpan ki woh kaun si ghar ki yaad hai jo aaj bhi aapko muskurahat deti hai?",
-    "Aapne apni pehli kamai se kya kiya tha?",
-    "Apne mata-pita se seekhi sabse keemti baat kya hai?",
-    "Apni zindagi ki sabse yaadgaar yatra ke baare mein bataiye.",
-    "Aane wali peedhi ko aap ek salah kya dena chahenge?"
+    "घर की बचपन की कौन-सी याद आज भी आपको मुस्कुराती है?",
+    "आपने अपनी पहली कमाई से क्या किया?",
+    "आपके माता-पिता ने आपको सबसे मूल्यवान सबक क्या सिखाया?",
+    "एक ऐसी यात्रा के बारे में बताइए जिसे आप कभी नहीं भूल सकते।",
+    "एक सलाह क्या है जो आप चाहते हैं कि आने वाली पीढ़ियाँ याद रखें?"
   ],
   "en-IN": [
     "What is a childhood memory from home that still makes you smile?",
@@ -20,18 +20,53 @@
     "Tell us about a journey you can never forget.",
     "What is one piece of advice you want future generations to remember?"
   ],
-  "ta-IN": [
-    "Ungal kuzhandhai paruvathil veettil nadandha marakka mudiyaadha ninaivu enna?",
-    "Ungal mudhal sambalam kondu enna seidheergal?",
-    "Ungal petroridamirundhu katrukonda migavum vilaiyuyarndha paadam enna?",
-    "Marakka mudiyaadha oru payanam patri sollungal.",
-    "Adutha thalaimuraikku neengal solla virumbum oru arivurai enna?"
-  ],
   "kn-IN": [
-    "Nimma balyadalli maneyalli nadeda marayalagadha nenapu yavudu?",
-    "Nimma modala sampadaneyinda enu madidiri?",
-    "Nimma tayi-tandeyinda kalita atyanta viluvada paatha yavudu?",
-    "Marayalagadha ondu prayanada bagge heli.",
-    "Mundina peeligige neevu kodalu bayasuva ondu salahe yavudu?"
+    "ಮನೆಯ ಬಾಲ್ಯದ ಯಾವ ನೆನಪು ಇನ್ನೂ ನಿಮ್ಮನ್ನು ನಗಿಸುತ್ತದೆ?",
+    "ನಿಮ್ಮ ಮೊದಲ ಸಂಪಾದನೆಯಿಂದ ನೀವು ಏನು ಮಾಡಿದಿರಿ?",
+    "ನಿಮ್ಮ ಪೋಷಕರು ನಿಮಗೆ ಕಲಿಸಿದ ಅತಿ ಅಮೂಲ್ಯ ಪಾಠ ಯಾವುದು?",
+    "ನೀವು ಎಂದಿಗೂ ಮರೆಯಲಾಗದ ಪ್ರಯಾಣದ ಬಗ್ಗೆ ಹೇಳಿ.",
+    "ಮುಂದಿನ ತಲೆಮಾರುಗಳು ನೆನಪಿಡಬೇಕೆಂದು ನೀವು ಬಯಸುವ ಒಂದು ಸಲಹೆ ಯಾವುದು?"
+  ],
+  "ta-IN": [
+    "வீட்டின் குழந்தைப் பருவ நினைவு எது இன்னும் உங்களைச் சிரிக்க வைக்கிறது?",
+    "உங்கள் முதல் சம்பாத்தியத்தால் என்ன செய்தீர்கள்?",
+    "உங்கள் பெற்றோர் உங்களுக்குக் கற்பித்த மிக மதிப்புமிக்க பாடம் என்ன?",
+    "நீங்கள் எப்போதும் மறக்க முடியாத பயணத்தைப் பற்றிச் சொல்லுங்கள்.",
+    "எதிர்காலத் தலைமுறைகள் நினைவில் வைக்க வேண்டும் என்று நீங்கள் விரும்பும் ஒரு அறிவுரை என்ன?"
+  ],
+  "ml-IN": [
+    "വീട്ടിൽ നിന്നുള്ള, ഇപ്പോഴും നിന്നെ പുഞ്ചിരിപ്പിക്കുന്ന ഒരു ബാല്യകാല ഓർമ്മ ഏതാണ്?",
+    "നിന്റെ ആദ്യ വരുമാനം കൊണ്ട് നീ എന്താണ് ചെയ്തത്?",
+    "നിന്റെ മാതാപിതാക്കൾ നിന്നെ പഠിപ്പിച്ച ഏറ്റവും വിലപ്പെട്ട പാഠം എന്താണ്?",
+    "നിനക്ക് ഒരിക്കലും മറക്കാൻ കഴിയാത്ത ഒരു യാത്രയെക്കുറിച്ച് ഞങ്ങളോട് പറയൂ.",
+    "ഭാവി തലമുറകൾ ഓർമ്മിക്കണമെന്ന് നീ ആഗ്രഹിക്കുന്ന ഒരു ഉപദേശം എന്താണ്?"
+  ],
+  "bn-IN": [
+    "বাড়ির কোন ছোটবেলার স্মৃতি এখনও তোমাকে হাসায়?",
+    "তোমার প্রথম উপার্জন দিয়ে তুমি কী করেছিলে?",
+    "তোমার বাবা-মা তোমাকে শেখানো সবচেয়ে মূল্যবান শিক্ষা কী?",
+    "তুমি কখনো ভুলতে পারবে না এমন একটি যাত্রার কথা আমাদের বলো।",
+    "ভবিষ্যৎ প্রজন্ম মনে রাখুক এমন একটি উপদেশ কী?"
+  ],
+  "gu-IN": [
+    "ઘરની બાળપણની કઈ યાદ હજુ તમને હસાવે છે?",
+    "તમારી પહેલી કમાણીથી તમે શું કર્યું?",
+    "તમારા માતા-પિતાએ તમને શીખવેલો સૌથી કિંમતી પાઠ કયો છે?",
+    "એક એવી યાત્રા વિશે કહો જે તમે ક્યારેય ભૂલી શકો નહીં.",
+    "ભવિષ્યની પેઢીઓ યાદ રાખે તેવી એક સલાહ કઈ છે?"
+  ],
+  "or-IN": [
+    "ଘରର ଶୈଶବର କେଉଁ ସ୍ମୃତି ଏବେ ବି ତୁମକୁ ହସାଏ?",
+    "ତୁମ ପ୍ରଥମ ରୋଜଗାରରେ ତୁମେ କ’ଣ କଲ?",
+    "ତୁମ ବାପା-ମାଆ ତୁମକୁ ଶିଖାଇଥିବା ସବୁଠୁ ମୂଲ୍ୟବାନ ଶିକ୍ଷା କ’ଣ?",
+    "ଗୋଟିଏ ଯାତ୍ରା ବିଷୟରେ କୁହ ଯାହା ତୁମେ କେବେ ଭୁଲିପାରିବ ନାହିଁ।",
+    "ଭବିଷ୍ୟତ ପିଢ଼ି ମନେ ରଖିବା ଭଳି ଗୋଟିଏ ପରାମର୍ଶ କ’ଣ?"
+  ],
+  "ur-IN": [
+    "گھر کی بچپن کی کون سی یاد اب بھی آپ کو مسکرانے پر مجبور کرتی ہے؟",
+    "آپ نے اپنی پہلی کمائی سے کیا کیا؟",
+    "آپ کے والدین نے آپ کو سب سے قیمتی سبق کیا سکھایا؟",
+    "ہمیں ایک سفر کے بارے میں بتائیں جسے آپ کبھی نہیں بھول سکتے۔",
+    "ایک مشورہ کیا ہے جو آپ چاہتے ہیں آنے والی نسلیں یاد رکھیں؟"
   ]
 }
