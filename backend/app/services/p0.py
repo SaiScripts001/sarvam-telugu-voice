@@ -6,23 +6,18 @@ self-host use. Production should move to Postgres + object storage
 invitation codes are stored only as SHA-256 hashes. Sarvam keys are
 never stored here.
 """
-import hashlib, os, secrets, sqlite3, uuid
+import hashlib, os, secrets, uuid
+from app.services import db as _db, storage as _storage
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 def _now(): return datetime.now(timezone.utc)
 def _iso(dt=None): return (dt or _now()).isoformat()
 def _hash(v): return hashlib.sha256(v.encode()).hexdigest()
-def db_path():
-    p = Path(os.environ.get("ANVAYA_DB_PATH") or Path(__file__).resolve().parents[2] / "data" / "anvaya.db")
-    p.parent.mkdir(parents=True, exist_ok=True); return p
-def media_dir():
-    p = Path(os.environ.get("ANVAYA_MEDIA_DIR") or Path(__file__).resolve().parents[2] / "data" / "media")
-    p.mkdir(parents=True, exist_ok=True); return p
+def db_path(): return _db.sqlite_path()
+def media_dir(): return _storage.media_dir()
 def connect():
-    c = sqlite3.connect(db_path()); c.row_factory = sqlite3.Row
-    c.execute("PRAGMA foreign_keys=ON"); c.execute("PRAGMA journal_mode=WAL")
-    init(c); return c
+    c=_db.connect(); init(c); return c
 def init(c):
     c.executescript("""
     CREATE TABLE IF NOT EXISTS families(id TEXT PRIMARY KEY,name TEXT NOT NULL,created_at TEXT NOT NULL);
@@ -32,6 +27,22 @@ def init(c):
     CREATE TABLE IF NOT EXISTS messages(id TEXT PRIMARY KEY,family_id TEXT NOT NULL,sender_id TEXT NOT NULL,recipient_id TEXT NOT NULL,kind TEXT NOT NULL,body TEXT DEFAULT '',language_code TEXT DEFAULT 'en-IN',audio_name TEXT,audio_mime TEXT,transcript TEXT,transcript_language TEXT,translation TEXT,translation_language TEXT,reply_to TEXT,created_at TEXT NOT NULL,read_at TEXT);
     CREATE INDEX IF NOT EXISTS idx_msg_recipient ON messages(recipient_id,created_at);
     CREATE INDEX IF NOT EXISTS idx_msg_pair ON messages(sender_id,recipient_id,created_at);
+
+    CREATE TABLE IF NOT EXISTS family_memories(id TEXT PRIMARY KEY,family_id TEXT NOT NULL,owner_id TEXT NOT NULL,message_id TEXT NOT NULL,title TEXT DEFAULT '',visibility TEXT DEFAULT 'private',created_at TEXT NOT NULL,deleted_at TEXT);
+    CREATE TABLE IF NOT EXISTS memory_shares(memory_id TEXT NOT NULL,member_id TEXT NOT NULL,granted_by TEXT NOT NULL,created_at TEXT NOT NULL,revoked_at TEXT,PRIMARY KEY(memory_id,member_id));
+    CREATE TABLE IF NOT EXISTS memory_collections(id TEXT PRIMARY KEY,family_id TEXT NOT NULL,owner_id TEXT NOT NULL,name TEXT NOT NULL,created_at TEXT NOT NULL,deleted_at TEXT);
+    CREATE TABLE IF NOT EXISTS collection_memories(collection_id TEXT NOT NULL,memory_id TEXT NOT NULL,PRIMARY KEY(collection_id,memory_id));
+    CREATE TABLE IF NOT EXISTS voice_profiles(id TEXT PRIMARY KEY,family_id TEXT NOT NULL,owner_id TEXT NOT NULL,provider_voice_id TEXT NOT NULL,name TEXT NOT NULL,language_code TEXT DEFAULT 'en-IN',status TEXT DEFAULT 'active',consent_version TEXT NOT NULL,consent_at TEXT NOT NULL,created_at TEXT NOT NULL,revoked_at TEXT);
+    CREATE TABLE IF NOT EXISTS push_subscriptions(id TEXT PRIMARY KEY,member_id TEXT NOT NULL,family_id TEXT NOT NULL,endpoint TEXT NOT NULL,endpoint_hash TEXT UNIQUE NOT NULL,p256dh TEXT NOT NULL,auth TEXT NOT NULL,created_at TEXT NOT NULL,revoked_at TEXT,last_error TEXT);
+    CREATE TABLE IF NOT EXISTS notification_prefs(member_id TEXT PRIMARY KEY,messages INTEGER DEFAULT 1,reminders INTEGER DEFAULT 1,digest INTEGER DEFAULT 1,task_updates INTEGER DEFAULT 1,show_preview INTEGER DEFAULT 0,updated_at TEXT);
+    CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,family_id TEXT NOT NULL,recipient_id TEXT NOT NULL,category TEXT NOT NULL,title TEXT NOT NULL,body TEXT DEFAULT '',url TEXT DEFAULT '/',dedupe_key TEXT UNIQUE,created_at TEXT NOT NULL,read_at TEXT,delivery_status TEXT DEFAULT 'recorded');
+    CREATE INDEX IF NOT EXISTS idx_notif_recipient ON notifications(recipient_id,created_at);
+    CREATE INDEX IF NOT EXISTS idx_members_family ON members(family_id);
+    CREATE INDEX IF NOT EXISTS idx_tokens_member ON tokens(member_id);
+    CREATE INDEX IF NOT EXISTS idx_msg_family_created ON messages(family_id,created_at);
+    CREATE INDEX IF NOT EXISTS idx_mem_owner ON family_memories(owner_id,deleted_at);
+    CREATE INDEX IF NOT EXISTS idx_voice_owner ON voice_profiles(owner_id,status);
+    CREATE TABLE IF NOT EXISTS digest_schedules(member_id TEXT PRIMARY KEY,family_id TEXT NOT NULL,weekday INTEGER DEFAULT 6,time_local TEXT DEFAULT '09:00',enabled INTEGER DEFAULT 1,last_run TEXT,created_at TEXT NOT NULL);
     """); c.commit()
 
 class P0Error(Exception):
@@ -98,13 +109,17 @@ def create_message(member,recipient_id,kind,body="",language="en-IN",audio=None,
         ext={ "audio/webm":".webm","audio/ogg":".ogg","audio/mpeg":".mp3","audio/wav":".wav","audio/x-wav":".wav","audio/mp4":".m4a","audio/aac":".aac"}.get((mime or "").split(";")[0].strip())
         if not ext: raise P0Error(415,"Voice format not supported","Please record again in this browser.")
         if len(audio)>25*1024*1024: raise P0Error(413,"Recording too long","Please keep it under a few minutes.")
-        audio_name=mid+ext; (media_dir()/audio_name).write_bytes(audio)
+        audio_name=mid+ext; _storage.put(audio_name,audio,mime)
     elif kind=="text":
         if not body.strip(): raise P0Error(422,"Message needed","Please write your message first.")
     else: raise P0Error(422,"Please check","Message type is not supported.")
     c.execute("INSERT INTO messages(id,family_id,sender_id,recipient_id,kind,body,language_code,audio_name,audio_mime,reply_to,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
       (mid,member["family_id"],member["id"],recipient_id,kind,body.strip()[:4000],language,audio_name,mime,reply_to,_iso())); c.commit()
-    return msg_dict(c.execute("SELECT * FROM messages WHERE id=?",(mid,)).fetchone())
+    msg=msg_dict(c.execute("SELECT * FROM messages WHERE id=?",(mid,)).fetchone())
+    try:
+        from app.services import notifications; notifications.notify_message(member,msg)
+    except Exception: pass  # notifications never break messaging
+    return msg
 def inbox(member):
     c=connect(); rows=c.execute("SELECT * FROM messages WHERE recipient_id=? OR sender_id=? ORDER BY created_at DESC LIMIT 200",(member["id"],member["id"])).fetchall()
     return [msg_dict(r) for r in rows]
@@ -120,12 +135,21 @@ def get_message(member,mid):
 def audio_path(member,mid):
     r=get_message(member,mid)
     if not r["audio_name"]: raise P0Error(404,"No recording","That message has no voice recording.")
-    p=media_dir()/Path(r["audio_name"]).name
-    if not p.exists(): raise P0Error(404,"Recording unavailable","The original recording could not be found.")
-    return p, r["audio_mime"] or "audio/webm", r
+    if not _storage.exists(r["audio_name"]): raise P0Error(404,"Recording unavailable","The original recording could not be found.")
+    return media_dir()/Path(r["audio_name"]).name, r["audio_mime"] or "audio/webm", r
+def audio_bytes(member,mid):
+    r=get_message(member,mid)
+    if not r["audio_name"]: raise P0Error(404,"No recording","That message has no voice recording.")
+    try: data=_storage.get(r["audio_name"])
+    except Exception: raise P0Error(404,"Recording unavailable","The original recording could not be found.")
+    return data, r["audio_mime"] or "audio/webm", r
 def update_message(member,mid,**fields):
     get_message(member,mid); c=connect()
     allowed={k:v for k,v in fields.items() if k in ("transcript","transcript_language","translation","translation_language")}
     if allowed:
         c.execute("UPDATE messages SET "+",".join(f"{k}=?" for k in allowed)+" WHERE id=?",(*allowed.values(),mid)); c.commit()
-    return msg_dict(c.execute("SELECT * FROM messages WHERE id=?",(mid,)).fetchone())
+    msg=msg_dict(c.execute("SELECT * FROM messages WHERE id=?",(mid,)).fetchone())
+    try:
+        from app.services import notifications; notifications.notify_message(member,msg)
+    except Exception: pass  # notifications never break messaging
+    return msg
