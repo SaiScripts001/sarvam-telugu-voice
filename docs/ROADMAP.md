@@ -36,3 +36,16 @@
 - [ ] Final README and screenshots
 - [ ] Live demo verification
 - [ ] Final submission
+
+## Main build port (2026-12-26)
+
+- [x] Floating companion avatar + guide/tutorial/personalisation/
+      navigation/reminders in the main build
+- [x] Direct browser key mode (page memory only) + backend session key
+- [x] Compose speak/hear all 10 languages; companion voice reply
+      autoplay/replay/stop/toggle
+- [x] Vision letter/photo reading, Dictate + Batch long story,
+      Own Voice consent/preview/delete
+- [ ] Guided family calls (Voice Agents setup-gated; upcoming only)
+- [ ] Live Sarvam verification with Sai's key on his laptop
+- [ ] GitHub push + public link + X post (only when Sai says)
