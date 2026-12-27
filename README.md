@@ -1,112 +1,108 @@
-# Anvaya — Home is still listening
+# Anvaya — Family Story Keeper
 
 <p align="center">
-  <img src="assets/team-anvaya-day1.png" alt="Team Anvaya" width="100%" />
+  <img src="assets/team-anvaya-day1.png" alt="Team Anvaya — Family Story Keeper" width="100%" />
 </p>
 
-Anvaya is a living connection to home for families separated by distance:
-speak in your language, hear it in theirs, and keep every story safe for
-the next generation. Built by **Team Anvaya** for the Sarvam AI Year-End
-Hackathon, **Call Family More** track.
+<p align="center">
+  <strong>One family. Every voice. Forever.</strong><br />
+  Built by <strong>Team Anvaya</strong> for the Sarvam AI Year-End Hackathon
+  (Call Family More track).
+</p>
 
-It is a family presence, not a chatbot or a dashboard: a family wall,
-one little moment from home, a floating family companion who introduces
-the page and guides you to anything, voice messages with preview and
-approval before sending, a Family Time Machine of memories, traditions,
-missions, important days, and an Elder Mode that keeps everything big,
-clear and calm. The whole app speaks 10 languages: Telugu, Hindi,
-English, Kannada, Tamil, Malayalam, Bengali, Gujarati, Odia and Urdu.
+<p align="center">
+  <img alt="Track" src="https://img.shields.io/badge/Track-Call%20Family%20More-orange" />
+  <img alt="Languages" src="https://img.shields.io/badge/Languages-10%20Indian%20languages-teal" />
+  <img alt="Status" src="https://img.shields.io/badge/Status-Main%20build-blue" />
+</p>
 
-## Try it
+## The emotion
 
-### GitHub Pages (live link)
+Families do not lose connection in one day. Calls become routine, stories
+remain unasked, and the voices that raised us slowly become memories we wish
+we had preserved.
 
-The repository root (`index.html` + `images/`) is the GitHub Pages site.
-Open the Pages link and Anvaya runs in clearly labelled **Demo / Free
-Preview** mode: sample family, browser voice for Speak/Hear where the
-browser supports it, prepared translation previews, and the full story
-journey. No key is needed and nothing is faked as live AI.
+**Anvaya** is a living connection to home: speak in your language, hear it
+in theirs, keep every story safe for the next generation. It is not a
+chatbot and never pretends to be your family.
 
-### Live AI with your own key (local backend)
+> **Anvaya** is a Sanskrit word for lineage and the connection that
+> continues from one generation to the next.
 
-Live voice, translation and companion replies need the small backend in
-this repo, because a key must never sit in a public web page.
+## What is in the main build
+
+- Original clean premium home: short homepage, one little moment from
+  home, family experiences opening as separate views, heart cursor.
+- Floating Anvaya companion: a cute house-heart family member with
+  blinking eyes that follow your cursor, a little wave, tutorial
+  pointing, and listening / thinking / speaking / happy states.
+  Guide + intro + tutorial, personalisation with preview + Apply,
+  navigation help and gentle reminders.
+- Elder Mode: **all** content, big and dignified, zero animations,
+  native cursor. Whole app in 10 languages (Telugu, Hindi, English,
+  Kannada, Tamil, Malayalam, Bengali, Gujarati, Odia, Urdu with RTL).
+- Compose: speak and hear in all 10 languages, preview and approve
+  before anything sends — nothing auto-sends, private drafts stay private.
+- More from home: read a family letter/photo/PDF into words, turn a
+  long story recording into finished words, and your own consented
+  voice with preview and delete. Guided family calls are upcoming only.
+- Honest modes: **Free Preview** (sample family, simulated help clearly
+  labelled) and **Unlock AI** with your own Sarvam key. Remove the key
+  any time and Anvaya returns to Free Preview immediately.
+
+## Sarvam products used
+
+| Product | Role in Anvaya |
+|---|---|
+| Saaras v4 | Speech-to-text, including long-story batch jobs |
+| Sarvam 105B Conversations | Companion, memory summary, gentle refinement, suggestions |
+| Mayura / Sarvam-Translate | Translation (Urdu pairs use Sarvam-Translate) |
+| Bulbul v4 Flash | AI read-aloud voice (no Urdu voice — labelled browser fallback) |
+| Sarvam Vision | Reading family letters, photos and PDFs |
+| Sarvam Dictate | Finished words from short clips and long recordings |
+| Own Voice cloning (beta) | Consented own voice: create, preview, delete; no Urdu |
+| Voice Agents | Upcoming only — needs a pre-authored agent setup |
+
+Model names live in code and docs only; the family-facing UI speaks
+family language.
+
+## Run it
+
+Frontend only (Free Preview, or Unlock AI with your own key in the page):
 
 ```powershell
-# Terminal 1 — backend (Windows)
+cd frontend
+python -m http.server 8080
+# open http://127.0.0.1:8080
+```
+
+With the local backend (session-key mode, long-story batch, storybook):
+
+```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cd ..
 python -m uvicorn app.main:app --app-dir backend --port 8000
-
-# Terminal 2 — frontend
-cd frontend
-python -m http.server 8080
 ```
 
-Open <http://127.0.0.1:8080>, tap the floating Anvaya companion,
-open **Settings → Unlock AI**, paste your own Sarvam API key and tap
-**Connect & Verify**. The key is held only in the local backend's
-session memory — never in browser storage, files or logs — and
-**Remove Key** revokes it immediately and returns to Free Preview.
-Never paste a key in chat, source code or a screenshot, and never
-commit a `.env` file.
+Then serve `frontend/` as above. See `README-LOCAL.md` for the full
+local checklist.
 
-On macOS/Linux, activate the venv with `source .venv/bin/activate`
-and use the same commands otherwise.
+## Key safety
 
-## How it works
-
-Every button is wired to the capability that fits it, behind family
-language in the UI (no model names on the page):
-
-| In Anvaya | Behind it (docs only) |
-|---|---|
-| Speak / Record — your voice becomes words | Saaras v4 speech-to-text |
-| In their language — message translation | Mayura translation (Urdu via Sarvam-Translate) |
-| Hear how it will sound / Listen / Play | Bulbul v4 Flash text-to-speech (Urdu: labelled browser-voice fallback) |
-| Companion conversation and follow-ups | Sarvam 105B with conversation context |
-| Memory story record + summary | Saaras v4 + Sarvam 105B |
-
-Document/photo understanding, long-story dictation, guided voice
-sessions and own-voice cloning are labelled upcoming/preview in the
-app and are not faked.
-
-## Privacy promises
-
-- Recording and saving are consent-first; originals are kept beside
-  transcripts and translations, never overwritten.
-- Messages are previewed and approved before sending — never auto-sent.
-- Private drafts and conversations stay private unless explicitly shared.
-- AI-generated voice is labelled and never presented as a family
-  member's real voice; no voice is cloned without explicit consent.
-- Sample family and demo memories are labelled as illustrated samples.
-
-## Repository structure
-
-```text
-.
-├── index.html          # GitHub Pages entry (demo / Free Preview)
-├── images/             # Family wall images for the Pages site
-├── frontend/           # Same app for local runs (+ i18n/feature sources)
-├── backend/            # FastAPI service; key stays server-side
-├── data/               # Family question bank
-├── docs/               # Blueprint, architecture, roadmap, demo script
-├── assets/             # Team visual
-├── .env.example        # Placeholder only — copy to .env locally
-└── README.md
-```
-
-## Tests
-
-```bash
-python -m pytest backend/tests -q
-```
-
-Backend tests are mocked; live calls need your own key through the
-Unlock AI flow above.
+- **Direct browser mode** (hosted page, no backend): your key is held
+  only in page memory and sent over HTTPS to Sarvam AI. Never browser
+  storage, never logged, never shown again. Remove clears it at once.
+- **Local backend mode**: your key is held only in backend session
+  memory (about 2 hours), selected by an opaque session id.
+- Optional developer server key: copy `.env.example` to `.env` in this
+  folder and set `SARVAM_API_KEY` locally. Never commit `.env`, never
+  paste a key in chat, code or screenshots.
+- Recording, letters and voice cloning are consent-first. Saved cloned
+  voices are shared in the key owner's workspace and can be deleted
+  any time from the app.
 
 ## Team Anvaya
 
@@ -115,7 +111,30 @@ Unlock AI flow above.
 - **Yanamala Vishal**
 - **Palla Vamsi Krishna**
 
+## Hackathon track
+
+**Main:** Call Family More
+
 ---
 
-*Anvaya does not replace family communication. It makes it easier to
-communicate, understand one another, and preserve what matters.*
+<p align="center"><strong>Anvaya — because a family's voice should never become a forgotten memory.</strong></p>
+
+## Latest build (2026-12-27)
+
+- Exactly three primary experiences: Landing → Welcome / Family Door
+  (closed door, Enter Anvaya reveal, Enter Home) → Main Family World.
+  Back returns to the exact previous page; no duplicate welcome pages.
+- Main: left navigation, centre Family Home, right panel exclusively
+  Notifications, Family Threads, gallery albums with story listening,
+  floating companion avatar, Elder Mode, 10 languages.
+- **P0 real two-device family messages:** persistent SQLite family
+  identity, secure single-use invitations, join from another device,
+  real voice upload/storage, recipient inbox, original playback,
+  transcript, translation, optional generated speech, text/voice
+  replies and persistent history. See `docs/P0-REAL-VOICE.md` and
+  `docs/DEPLOYMENT-GUIDE.md` (Render backend + GitHub Pages frontend).
+- Sarvam capabilities are shown through family journeys (Saaras,
+  Mayura, Bulbul, Sarvam 105B). Free Preview is labelled demo;
+  live calls need the visitor's own key or a configured server key.
+  Never commit `.env` or a real key — `.env.example` has placeholders
+  only.
