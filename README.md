@@ -118,23 +118,3 @@ local checklist.
 ---
 
 <p align="center"><strong>Anvaya — because a family's voice should never become a forgotten memory.</strong></p>
-
-## Latest build (2026-12-27)
-
-- Exactly three primary experiences: Landing → Welcome / Family Door
-  (closed door, Enter Anvaya reveal, Enter Home) → Main Family World.
-  Back returns to the exact previous page; no duplicate welcome pages.
-- Main: left navigation, centre Family Home, right panel exclusively
-  Notifications, Family Threads, gallery albums with story listening,
-  floating companion avatar, Elder Mode, 10 languages.
-- **P0 real two-device family messages:** persistent SQLite family
-  identity, secure single-use invitations, join from another device,
-  real voice upload/storage, recipient inbox, original playback,
-  transcript, translation, optional generated speech, text/voice
-  replies and persistent history. See `docs/P0-REAL-VOICE.md` and
-  `docs/DEPLOYMENT-GUIDE.md` (Render backend + GitHub Pages frontend).
-- Sarvam capabilities are shown through family journeys (Saaras,
-  Mayura, Bulbul, Sarvam 105B). Free Preview is labelled demo;
-  live calls need the visitor's own key or a configured server key.
-  Never commit `.env` or a real key — `.env.example` has placeholders
-  only.
