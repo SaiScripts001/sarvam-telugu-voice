@@ -93,18 +93,18 @@ def history(other_id:str, request: Request):
 @router.get("/messages/{mid}/audio")
 def audio(mid:str, request: Request):
     try:
-        path,mime,_=p0.audio_path(_member(request),mid)
-        return FileResponse(path,media_type=mime,headers={"Cache-Control":"private, no-store"})
+        data,mime,_=p0.audio_bytes(_member(request),mid)
+        return Response(data,media_type=mime,headers={"Cache-Control":"private, no-store"})
     except p0.P0Error as e: return _err(e)
 
 @router.post("/messages/{mid}/transcribe")
 async def transcribe(mid:str, request: Request):
     b=await _body(request)
     try:
-        m=_member(request); path,mime,row=p0.audio_path(m,mid)
+        m=_member(request); data,mime,row=p0.audio_bytes(m,mid)
         if row["transcript"]: return {"message":p0.msg_dict(row),"live":True,"cached":True}
         lang=str(b.get("language_code") or row["language_code"] or "unknown")
-        result=transcribe_with_saaras(path.read_bytes(),path.name,lang,api_key=_key(request))
+        result=transcribe_with_saaras(data,row["audio_name"],lang,api_key=_key(request))
         updated=p0.update_message(m,mid,transcript=result.get("transcript") or "",transcript_language=result.get("language_code") or lang)
         return {"message":updated,"live":True}
     except p0.P0Error as e: return _err(e)

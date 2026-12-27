@@ -41,6 +41,9 @@ from app.models import (
     TranslateRequest,
 )
 from app.services import access, emotion, family, world
+from app.services import db as _db, storage as _storage
+import logging as _logging
+_log=_logging.getLogger('anvaya')
 from app.services.questions import next_question
 from app.services.sarvam import (
     LANGUAGES,
@@ -92,8 +95,31 @@ app.add_middleware(
     expose_headers=["X-Anvaya-Mode", "X-Anvaya-Free-Remaining"],
 )
 
+_global_hits={}
+@app.middleware("http")
+async def _harden(request, call_next):
+    import time as _t
+    limit=int(os.environ.get("ANVAYA_GLOBAL_RATE_LIMIT_PER_MINUTE","240"))
+    ip=request.client.host if request.client else "unknown"; now=_t.time()
+    hits=[x for x in _global_hits.get(ip,[]) if now-x<60]; hits.append(now); _global_hits[ip]=hits
+    if limit and len(hits)>limit and request.url.path!="/health":
+        return JSONResponse({"error":{"title":"Please wait a moment","message":"Too many requests. Please try again shortly.","retry":True}},status_code=429)
+    t0=_t.time(); resp=await call_next(request)
+    resp.headers["X-Content-Type-Options"]="nosniff"; resp.headers["Referrer-Policy"]="no-referrer"
+    _log.info("%s %s %s %.0fms",request.method,request.url.path,resp.status_code,(_t.time()-t0)*1000)
+    return resp
 from app.p0_routes import router as _p0_router  # noqa: E402
 app.include_router(_p0_router)
+from app.ai_routes import router as _ai_router  # noqa: E402
+app.include_router(_ai_router)
+from app.family_ai_routes import router as _family_ai_router
+from app.anvi_routes import router as _anvi_router  # noqa: E402
+app.include_router(_family_ai_router)
+app.include_router(_anvi_router)
+from app.research_routes import router as _research_router  # noqa: E402
+app.include_router(_research_router)
+from app.push_routes import router as _push_router  # noqa: E402
+app.include_router(_push_router)
 
 # --- Polished errors for the Living Family World -----------------------
 # Every /world error is {error: {title, message, retry}} — never raw
@@ -190,7 +216,7 @@ def _env_int(name: str, default: int) -> int:
 def reset_usage_limits() -> None:
     """Clear in-memory usage counters (used by tests)."""
     with _usage_lock:
-        _request_times.clear()
+        _request_times.clear(); _global_hits.clear()
         _daily.clear()
 
 
@@ -379,7 +405,7 @@ def health(request: Request) -> dict:
         "status": "ok",
         "product": "Anvaya",
         "team": "Team Anvaya",
-        "sarvam_configured": configured,
+        "sarvam_configured": configured, **_db.status(), **_storage.status(),
         # "demo" = no key, labelled demo fallbacks only.
         # "developer" = a session key or the server key is connected.
         "mode": "developer" if configured else "demo",
@@ -395,7 +421,7 @@ def get_products_status(request: Request) -> dict:
     return {
         "mode": "developer" if configured else "demo",
         "access_mode": ctx.mode,
-        "sarvam_configured": configured,
+        "sarvam_configured": configured, **_db.status(), **_storage.status(),
         "products": products_status(configured=configured),
     }
 
