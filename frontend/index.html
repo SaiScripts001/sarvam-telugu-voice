@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<link rel="icon" href="images/img-01.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#BE8438">
 <script>/* Hide the native cursor before first paint on fine-pointer devices so
    there is never a flash of it; the heart cursor script confirms within
    3s or this safety timer hands the native cursor back. */
@@ -5165,7 +5167,9 @@ function speak(text,langCode,rate){
    Every live failure falls back to the existing demo, clearly labelled. */
 var API_BASE=(function(){try{
   var q=new URLSearchParams(window.location.search).get("api");
-  return (q||"http://127.0.0.1:8000").replace(/\/+$/,"");
+  if(q&&/^(https:\/\/sarvam-telugu-voice\.onrender\.com|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+  if(window.location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+  return "http://127.0.0.1:8000";
 }catch(e){return "http://127.0.0.1:8000";}})();
 var apiState={up:false,configured:false};
 var todayQuestionText="";
@@ -8648,6 +8652,7 @@ var API_BASE=(function(){
       if(u.hostname==="127.0.0.1"||u.hostname==="localhost"||u.hostname==="::1")
         return q.replace(/\/+$/,"");}
   }catch(e){}
+  if(window.location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
   return "http://127.0.0.1:8000";
 })();
 var accessSessionId=null; /* memory only: never browser storage */
@@ -11376,6 +11381,7 @@ var API_BASE=(function(){
         return q.replace(/\/+$/,"");}}catch(e){}
   if(/^(127\.0\.0\.1|localhost|::1)$/.test(window.location.hostname))
     return "http://127.0.0.1:8000";
+  if(window.location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
   return "";
 })();
 function api(path,method,body){
@@ -15091,7 +15097,9 @@ document.addEventListener("visibilitychange",function(){
 var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
- return q&&/^https:\/\//.test(q)?q:"";}catch(e){return "";}})();
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ return "";}catch(e){return "";}})();
 var token=localStorage.getItem("anvaya-p0-token")||"";
 if(token&&localStorage.getItem("anvaya-p0-origin")!==api)token="";
 var me=null,members=[],rec=null,chunks=[],blob=null;
@@ -15118,13 +15126,68 @@ panel.innerHTML="<h3>Real family messages</h3><p class='p0-status'></p>"+
 "<button class='p0-send-text'>Send text</button>"+
 "<label><input type='checkbox' class='p0-consent'> This is my voice to share</label>"+
 "<button class='p0-record'>Record voice</button><button class='p0-send-voice' disabled>Send voice</button>"+
-"<button class='p0-refresh'>Refresh inbox</button><button class='p0-logout'>Sign out</button>"+
+"<button class='p0-refresh'>Refresh inbox</button><button class='p0-rotate'>Refresh session</button><button class='p0-logout-all'>Sign out everywhere</button><button class='p0-logout'>Sign out</button>"+
 "<div class='p0-inbox'></div></div>";
 var style=el("style");style.textContent=".p0-real{margin:16px;padding:18px;border-radius:20px}.p0-real input,.p0-real select,.p0-real button{min-height:48px;margin:4px;padding:8px 12px;border-radius:12px}.p0-msg{padding:10px;border-top:1px solid #0002}.p0-real button{cursor:pointer}";
 document.head.appendChild(style);
 function status(x){panel.querySelector(".p0-status").textContent=x;}
 function mount(){var host=document.querySelector("[data-wsh-view='voice'],#voice,.voice-messages,main")||document.body;
  if(!panel.isConnected)host.appendChild(panel);}
+
+/* COMMUNICATION-CORE: offline queue (text), backoff, SSE + poll fallback */
+var QKEY="anvaya-cm-queue";
+function qLoad(){try{return JSON.parse(localStorage.getItem(QKEY)||"[]");}catch(e){return[];}}
+function qSave(q){try{localStorage.setItem(QKEY,JSON.stringify(q.slice(-50)));}catch(e){}}
+function qRender(){var q=qLoad();var box=panel.querySelector(".cm-queue");
+ if(!box){box=el("div","cm-queue");box.setAttribute("aria-live","polite");
+  var anchor=panel.querySelector(".p0-inbox");if(anchor)anchor.after(box);else panel.appendChild(box);}
+ box.innerHTML="";q.forEach(function(it){
+  var d=el("div","cm-msg");d.appendChild(el("strong",null,"You · "+it.state+" · "));
+  d.appendChild(el("span",null,it.body));
+  var b=el("button",null,it.state==="failed"?"Retry now":"Cancel");b.type="button";
+  b.onclick=function(){if(it.state==="failed"){it.attempts=0;it.next=0;it.state="pending";
+    qSave(qLoad().map(function(x){return x.client_id===it.client_id?it:x;}));qFlush();}
+   else{qSave(qLoad().filter(function(x){return x.client_id!==it.client_id;}));qRender();}};
+  d.appendChild(b);box.appendChild(d);});}
+function qEnqueue(it){var q=qLoad();if(!q.some(function(x){return x.client_id===it.client_id;}))q.push(it);
+ qSave(q);qRender();st("No connection — message kept safely here and will send automatically.");}
+var qBusy=false;
+function qFlush(){if(qBusy||!tok()||!navigator.onLine)return;var q=qLoad();
+ var it=q.find(function(x){return x.state!=="sending"&&Date.now()>=(x.next||0);});
+ if(!it){qRender();return;}qBusy=true;it.state="sending";qSave(q);qRender();
+ var fd=new FormData();fd.append("scope",it.scope);fd.append("kind","text");
+ fd.append("recipient_id",it.scope==="direct"?it.otherId:"");fd.append("body",it.body);
+ fd.append("language_code",it.language||"en-IN");fd.append("client_id",it.client_id);
+ if(it.reply_to)fd.append("reply_to",it.reply_to);
+ call("/p0/messages",{method:"POST",body:fd}).then(function(){
+  qSave(qLoad().filter(function(x){return x.client_id!==it.client_id;}));
+  qBusy=false;qRender();refresh();qFlush();})
+ .catch(function(){it.attempts=(it.attempts||0)+1;
+  it.state=it.attempts>=6?"failed":"pending";
+  it.next=Date.now()+Math.min(60000,1000*Math.pow(2,it.attempts));
+  qSave(qLoad().map(function(x){return x.client_id===it.client_id?it:x;}));
+  qBusy=false;qRender();});}
+qSave(qLoad().map(function(x){if(x.state==="sending"){x.state="pending";x.next=0;}return x;}));/* refresh recovery: stuck sending -> pending, same client_id */
+window.addEventListener("online",qFlush);
+setInterval(qFlush,5000);qRender();qFlush();
+/* SSE live updates via fetch stream; 30s poll below remains fallback */
+var sseCursor=localStorage.getItem("anvaya-cm-cursor")||"",sseOn=false;
+function sseStart(){if(sseOn||!api||!tok()||!window.ReadableStream)return;sseOn=true;
+ fetch(api+"/p0/events?since="+encodeURIComponent(sseCursor),{headers:headers(false)})
+ .then(function(r){if(!r.ok||!r.body)throw new Error("sse");
+  var rd=r.body.getReader(),dec=new TextDecoder(),buf="";
+  (function pump(){rd.read().then(function(x){if(x.done){sseOn=false;
+     setTimeout(sseStart,3000);return;}
+    buf+=dec.decode(x.value,{stream:true});
+    var parts=buf.split("\n\n");buf=parts.pop();
+    parts.forEach(function(ev){if(ev.indexOf("event: message")>=0){
+      try{var m=JSON.parse(ev.split("data: ")[1]);
+       sseCursor=m.created_at+"|"+m.id;
+       localStorage.setItem("anvaya-cm-cursor",sseCursor);}catch(e){}
+      refresh();}});
+    pump();}).catch(function(){sseOn=false;});})();})
+ .catch(function(){sseOn=false;/* poll fallback stays active */});}
+setInterval(sseStart,15000);sseStart();window.AnvayaQueue={enqueue:qEnqueue,flush:qFlush};
 mount();setInterval(mount,3000);
 function showMain(){panel.querySelector(".p0-auth").hidden=!!me;panel.querySelector(".p0-main").hidden=!me;
  var sel=panel.querySelector(".p0-to");sel.innerHTML="";
@@ -15192,6 +15255,8 @@ panel.querySelector(".p0-send-voice").onclick=function(){
  call("/p0/messages",{method:"POST",body:fd}).then(function(){blob=null;status("Voice sent.");refresh();})
  .catch(function(e){status(e.message);});};
 panel.querySelector(".p0-refresh").onclick=refresh;
+panel.querySelector(".p0-rotate").onclick=function(){call("/p0/token/rotate",{method:"POST"}).then(function(j){token=j.token;localStorage.setItem("anvaya-p0-token",token);status("Session refreshed. Old session no longer works.");}).catch(function(e){status(e.message);});};
+panel.querySelector(".p0-logout-all").onclick=function(){if(!confirm("Sign out on all devices?"))return;call("/p0/token/revoke-all",{method:"POST"}).finally(function(){token="";me=null;localStorage.removeItem("anvaya-p0-token");localStorage.removeItem("anvaya-p0-origin");showMain();status("Signed out everywhere.");});};
 panel.querySelector(".p0-logout").onclick=function(){
  call("/p0/logout",{method:"POST"}).finally(function(){token="";me=null;
   localStorage.removeItem("anvaya-p0-token");localStorage.removeItem("anvaya-p0-origin");showMain();status("Signed out.");});};
@@ -15206,7 +15271,9 @@ refresh();
 var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
- return q&&/^https:\/\//.test(q)?q:"";}catch(e){return "";}})();
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ return "";}catch(e){return "";}})();
 var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function still(){return reduced||document.body.classList.contains("elder");}
 var ANVI_IMG="images/anvi.webp";
@@ -15398,7 +15465,9 @@ setState("greeting");setTimeout(function(){if(state==="greeting")setState("idle"
 var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
- return q&&/^https:\/\//.test(q)?q:"";}catch(e){return "";}})();
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ return "";}catch(e){return "";}})();
 function tok(){var t=localStorage.getItem("anvaya-p0-token")||"";
  return localStorage.getItem("anvaya-p0-origin")===api?t:"";}
 function call(path,opts){opts=opts||{};var h={Authorization:"Bearer "+tok()};
@@ -15504,7 +15573,9 @@ panel.querySelector(".fai-col-create").onclick=function(){if(!guard())return;
 var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
- return q&&/^https:\/\//.test(q)?q:"";}catch(e){return "";}})();
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
 function call(path,json){var h={Authorization:"Bearer "+tok(),"Content-Type":"application/json"};
  var s=sessionStorage.getItem("anvaya-session");if(s)h["X-Anvaya-Session"]=s;
@@ -15556,7 +15627,9 @@ panel.querySelector(".rs-task").onclick=function(){
 var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
- return q&&/^https:\/\//.test(q)?q:"";}catch(e){return "";}})();
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
 function call(path,opts){opts=opts||{};var h={Authorization:"Bearer "+tok()};
  var ss=sessionStorage.getItem("anvaya-session");if(ss)h["X-Anvaya-Session"]=ss;
@@ -15641,7 +15714,9 @@ panel.querySelector(".vp-run").onclick=function(){if(!guard())return;
 var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
- return q&&/^https:\/\//.test(q)?q:"";}catch(e){return "";}})();
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
 function call(path,method,json){var h={Authorization:"Bearer "+tok(),"Content-Type":"application/json"};
  return fetch(api+path,{method:method,headers:h,body:json?JSON.stringify(json):undefined}).then(function(r){
@@ -15846,5 +15921,594 @@ window.AnvayaHomecoming={open:open};
 })();
 </script>
 <!--/SPRINT-EIGHTH-EXPERIENCE-->
+<!--NO-KEY-RESILIENCE-->
+<script>
+(function(){if(window.__anvayaResilience)return;window.__anvayaResilience=1;
+var bar=document.createElement('div');bar.id='anvayaNetBar';bar.setAttribute('role','status');bar.setAttribute('aria-live','polite');
+bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;max-width:min(92vw,460px);padding:10px 16px;border-radius:999px;background:#3d2b1f;color:#fff7ea;font:600 14px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.28);display:none';
+document.body.appendChild(bar);var timer=null;
+function show(msg,sticky){bar.textContent=msg;bar.style.display='block';clearTimeout(timer);
+ if(!sticky)timer=setTimeout(function(){bar.style.display='none'},4200);}
+window.AnvayaNotify=show;
+window.addEventListener('offline',function(){show('You are offline. Anvaya will keep your place — reconnect to send or load new things.',true)});
+window.addEventListener('online',function(){show('Back online. You can continue where you left off.')});
+if(!navigator.onLine)show('You are offline. Anvaya will keep your place — reconnect to send or load new things.',true);
+window.addEventListener('unhandledrejection',function(e){e.preventDefault();
+ show('Something did not finish. Nothing was sent — please try again.');});
+})();
+</script>
+<!--/NO-KEY-RESILIENCE-->
+
+<!-- EXPERIENCES-PANEL: eight family experiences, persisted via /experiences -->
+<script>
+(function(){function api(){try{return localStorage.getItem('anvaya-p0-origin')||(location.hostname.endsWith('github.io')?'https://sarvam-telugu-voice.onrender.com':'')}catch(e){return ''}}
+function tok(){try{return localStorage.getItem('anvaya-p0-token')||''}catch(e){return ''}}
+var KINDS={one_question:'One Question, One Family',unspoken:'Unspoken',time_machine:'Family Time Machine',same_moment:'Same Moment, Different Places',how_was_your_day:'How Was Your Day?',family_missions:'Family Missions',generations_connect:'Generations Connect',days_to_home:'Days to Home'};
+function build(){var host=document.querySelector('.wsh-main')||document.body;if(document.getElementById('expPanel'))return;
+var p=document.createElement('section');p.id='expPanel';p.className='card';p.style.cssText='margin:14px;padding:16px';
+p.innerHTML="<h3>🌿 Family Experiences</h3><p class='exp-status'>Share a moment with your real family — saved for members to answer.</p>"+
+"<select class='exp-kind'>"+Object.keys(KINDS).map(function(k){return "<option value='"+k+"'>"+KINDS[k]+"</option>"}).join('')+"</select>"+
+"<select class='exp-vis'><option value='family'>Whole family</option><option value='private'>Only me (private)</option></select>"+
+"<input class='exp-title' placeholder='Title (optional)' style='width:100%'><textarea class='exp-body' rows='3' placeholder='Write your moment…' style='width:100%'></textarea>"+
+"<button class='exp-share' type='button'>Share with family</button> <button class='exp-refresh' type='button'>See family moments</button><div class='exp-list'></div>";
+host.appendChild(p);
+function st(t){p.querySelector('.exp-status').textContent=t}
+function req(path,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+tok()},opt.headers||{});
+ return fetch(api()+path,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||'Please try again.');return j})})}
+function render(items){var list=p.querySelector('.exp-list');list.innerHTML=items.length?'':'<p>No family moments yet.</p>';
+ items.forEach(function(it){var d=document.createElement('div');d.style.cssText='border-top:1px solid #0002;padding:8px 0';
+  var head=document.createElement('strong');head.textContent=it.kind_label+(it.title?' — '+it.title:'');d.appendChild(head);
+  var b=document.createElement('p');b.textContent=it.body;d.appendChild(b);
+  (it.responses||[]).forEach(function(r){var rp=document.createElement('p');rp.textContent='↳ '+r.body;d.appendChild(rp)});
+  var inp=document.createElement('input');inp.placeholder='Reply to this moment…';inp.style.width='70%';
+  var btn=document.createElement('button');btn.type='button';btn.textContent='Reply';
+  btn.onclick=function(){if(!tok()){st('Create or join your real family first (Real family messages).');return}
+   req('/experiences/'+it.id+'/responses',{method:'POST',body:JSON.stringify({body:inp.value})}).then(load).catch(function(e){st(e.message)})};
+  d.appendChild(inp);d.appendChild(btn);list.appendChild(d)})}
+function load(){if(!tok()){st('Create or join your real family first (Real family messages) to share experiences.');return}
+ req('/experiences').then(function(j){render(j.experiences||[]);st('Family moments, saved for your family.')}).catch(function(e){st(e.message)})}
+p.querySelector('.exp-refresh').onclick=load;
+p.querySelector('.exp-share').onclick=function(){if(!tok()){st('Create or join your real family first (Real family messages).');return}
+ req('/experiences',{method:'POST',body:JSON.stringify({kind:p.querySelector('.exp-kind').value,visibility:p.querySelector('.exp-vis').value,title:p.querySelector('.exp-title').value,body:p.querySelector('.exp-body').value})})
+ .then(function(){p.querySelector('.exp-body').value='';st('Shared with your family.');load()}).catch(function(e){st(e.message)})};}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();})();
+</script>
+
+<!-- PERSONALISATION-PANEL: consent memory lifecycle + suggestions + unread sync -->
+<script>
+(function(){function api(){try{return localStorage.getItem('anvaya-p0-origin')||(location.hostname.endsWith('github.io')?'https://sarvam-telugu-voice.onrender.com':'')}catch(e){return ''}}
+function tok(){try{return localStorage.getItem('anvaya-p0-token')||''}catch(e){return ''}}
+function build(){var host=document.querySelector('.wsh-main')||document.body;if(document.getElementById('persPanel'))return;
+var p=document.createElement('section');p.id='persPanel';p.className='card';p.style.cssText='margin:14px;padding:16px';
+p.innerHTML="<h3>🪔 Anvi remembers — only with your permission</h3>"+
+"<p class='pers-status'>Proposed memories are never used until you approve them. You can correct, revoke or delete any memory.</p>"+
+"<input class='pers-key' placeholder='Label (e.g. favourite food)' style='width:100%'>"+
+"<input class='pers-value' placeholder='Value (e.g. dosa)' style='width:100%'>"+
+"<label><input type='checkbox' class='pers-consent'> Yes, Anvi may remember and use this</label><br>"+
+"<button class='pers-add' type='button'>Save memory</button> "+
+"<button class='pers-refresh' type='button'>My memories & suggestions</button> "+
+"<button class='pers-sync' type='button'>Sync messages</button> "+"<button class='pers-reminders' type='button'>My reminders</button> "+"<button class='pers-audit' type='button'>My activity record</button> "+"<button class='pers-delchats' type='button'>Delete all Anvi chats</button>"+
+"<div class='pers-unread'></div><div class='pers-rem'></div><div class='pers-list'></div><div class='pers-sugg'></div><div class='pers-auditlist'></div>";
+host.appendChild(p);
+function st(t){p.querySelector('.pers-status').textContent=t}
+function req(path,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+tok()},opt.headers||{});
+ return fetch(api()+path,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||'Please try again.');return j})})}
+function needTok(){if(!tok()){st('Create or join your real family first (Real family messages).');return true}return false}
+function render(items){var list=p.querySelector('.pers-list');list.innerHTML=items.length?'':'<p>No personal memories yet.</p>';
+ items.forEach(function(it){var d=document.createElement('div');d.style.cssText='border-top:1px solid #0002;padding:8px 0';
+  var head=document.createElement('strong');head.textContent=it.key+': '+it.value+' ('+it.status+(it.used_by_anvi?', used by Anvi':', not used')+')';d.appendChild(head);
+  function btn(label,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;d.appendChild(b)}
+  if(it.status!=='approved')btn('Approve',function(){req('/anvi/personal/memories/'+it.id+'/approve',{method:'POST'}).then(load).catch(function(e){st(e.message)})});
+  if(it.status==='approved')btn('Revoke',function(){req('/anvi/personal/memories/'+it.id+'/revoke',{method:'POST'}).then(load).catch(function(e){st(e.message)})});
+  btn('Correct',function(){var v=prompt('Correct value for '+it.key,it.value);if(v===null)return;
+   req('/anvi/personal/memories/'+it.id,{method:'PATCH',body:JSON.stringify({value:v,consent_confirmed:true})}).then(load).catch(function(e){st(e.message)})});
+  btn('Delete',function(){if(!confirm('Delete this memory permanently?'))return;
+   req('/anvi/personal/memories/'+it.id,{method:'DELETE'}).then(load).catch(function(e){st(e.message)})});
+  list.appendChild(d)})}
+function load(){if(needTok())return;
+ req('/anvi/personal/memories').then(function(j){render(j.memories||[])}).catch(function(e){st(e.message)});
+ req('/anvi/personal/suggestions').then(function(j){var s=p.querySelector('.pers-sugg');s.innerHTML='';
+  (j.suggestions||[]).forEach(function(x){var d=document.createElement('p');d.textContent='💡 '+x.title+' — '+x.reason;s.appendChild(d)})}).catch(function(){});
+ req('/p0/unread').then(function(j){p.querySelector('.pers-unread').textContent=j.total?('🔔 '+j.total+' unread family message(s)'):'No unread family messages.'}).catch(function(){})}
+p.querySelector('.pers-refresh').onclick=load;
+p.querySelector('.pers-reminders').onclick=function(){if(needTok())return;
+ req('/anvi/personal/reminders?within_days=60').then(function(j){var box=p.querySelector('.pers-rem');box.innerHTML='';
+  if(!(j.reminders||[]).length)box.textContent='No upcoming reminders from approved dates.';
+  (j.reminders||[]).forEach(function(r){var d=document.createElement('p');d.textContent='🔔 '+(r.title||(r.key+': '+r.value))+' ';box.appendChild(d);
+   if(r.occurrence){var b=document.createElement('button');b.type='button';b.textContent='Dismiss';b.onclick=function(){
+    req('/anvi/personal/reminders/'+r.memory_id+'/dismiss',{method:'POST',body:JSON.stringify({occurrence:r.occurrence})})
+    .then(function(){d.remove()}).catch(function(e){st(e.message)})};d.appendChild(b)}})}).catch(function(e){st(e.message)})};
+p.querySelector('.pers-audit').onclick=function(){if(needTok())return;
+ req('/anvi/personal/audit').then(function(j){var box=p.querySelector('.pers-auditlist');box.innerHTML='';
+  (j.events||[]).slice(0,20).forEach(function(ev){var d=document.createElement('p');
+   d.textContent='• '+ev.event.replace(/_/g,' ')+' — '+(ev.created_at||'').slice(0,10);box.appendChild(d)});
+  if(!(j.events||[]).length)box.textContent='No activity recorded yet.'}).catch(function(e){st(e.message)})};
+p.querySelector('.pers-delchats').onclick=function(){if(needTok())return;
+ if(!confirm('Delete all your Anvi chat history permanently?'))return;
+ req('/ai/conversations',{method:'DELETE'}).then(function(j){st('Deleted '+(j.deleted||0)+' chat(s).')}).catch(function(e){st(e.message)})};
+p.querySelector('.pers-add').onclick=function(){if(needTok())return;
+ req('/anvi/personal/memories',{method:'POST',body:JSON.stringify({kind:'preference',key:p.querySelector('.pers-key').value,value:p.querySelector('.pers-value').value,consent_confirmed:p.querySelector('.pers-consent').checked})})
+ .then(function(m){st(m.used_by_anvi?'Saved — Anvi may use this.':'Saved as a proposal — approve it before Anvi uses it.');load()}).catch(function(e){st(e.message)})};
+p.querySelector('.pers-sync').onclick=function(){if(needTok())return;
+ var cur='';try{cur=localStorage.getItem('anvaya-sync-cursor')||''}catch(e){}
+ req('/p0/sync?since='+encodeURIComponent(cur)).then(function(j){
+  try{localStorage.setItem('anvaya-sync-cursor',j.cursor||cur)}catch(e){}
+  st('Synced '+(j.messages||[]).length+' new message(s). '+(j.unread&&j.unread.total?j.unread.total+' unread.':'All caught up.'));load()}).catch(function(e){st(e.message)})};}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();})();
+</script>
+
+
+<!-- ECOSYSTEM-PANEL: family calendar + activity feed + memory timeline + personalisation switch -->
+<script>
+(function(){function api(){try{return localStorage.getItem('anvaya-p0-origin')||(location.hostname.endsWith('github.io')?'https://sarvam-telugu-voice.onrender.com':'')}catch(e){return ''}}
+function tok(){try{return localStorage.getItem('anvaya-p0-token')||''}catch(e){return ''}}
+function build(){var host=document.querySelector('.wsh-main')||document.body;if(document.getElementById('ecoPanel'))return;
+var p=document.createElement('section');p.id='ecoPanel';p.className='card';p.style.cssText='margin:14px;padding:16px';
+p.innerHTML="<h3>🏠 Family Calendar & Togetherness</h3>"+
+"<p class='eco-status'>Birthdays, homecoming, plans and festivals — shared only as you choose. Nobody is invited without your confirmation.</p>"+
+"<select class='eco-kind' aria-label='Event type'><option value='birthday'>Birthday</option><option value='anniversary'>Anniversary</option><option value='homecoming'>Days to Home — homecoming</option><option value='plan' selected>Family plan</option><option value='festival'>Festival</option><option value='reminder'>Reminder</option><option value='other'>Other</option></select> "+
+"<input class='eco-title' placeholder='Event title' style='width:100%'>"+
+"<input class='eco-date' type='date' aria-label='Event date'> "+
+"<select class='eco-vis' aria-label='Who can see'><option value='family'>Whole family</option><option value='participants'>Only invited</option><option value='private'>Only me</option></select> "+
+"<label><input type='checkbox' class='eco-yearly'> Repeats every year</label>"+
+"<div class='eco-members'></div>"+
+"<label><input type='checkbox' class='eco-confirm'> I confirm inviting the selected family members</label><br>"+
+"<button class='eco-add' type='button'>Add event</button> <button class='eco-refresh' type='button'>Upcoming events</button>"+
+"<div class='eco-events'></div>"+
+"<h3>🌿 Family Activity</h3>"+
+"<select class='eco-act-type' aria-label='Activity filter'><option value=''>Everything</option><option value='message'>Messages</option><option value='experience'>Experiences</option><option value='memory'>Memories</option><option value='event'>Events</option></select> "+
+"<button class='eco-act-load' type='button'>See activity</button> <button class='eco-act-more' type='button'>Load more</button>"+
+"<div class='eco-activity'></div>"+
+"<h3>📖 Memory Timeline</h3>"+
+"<input class='eco-mem-q' placeholder='Search memories…' style='width:60%'> "+
+"<select class='eco-mem-cat' aria-label='Memory category'><option value=''>All categories</option><option value='moment'>Moment</option><option value='voice'>Voice note</option><option value='story'>Story</option><option value='photo'>Photo</option><option value='festival'>Festival</option><option value='milestone'>Milestone</option><option value='tradition'>Tradition</option><option value='homecoming'>Homecoming</option><option value='other'>Other</option></select> "+
+"<button class='eco-mem-load' type='button'>See timeline</button> <button class='eco-mem-more' type='button'>Load more</button>"+
+"<div class='eco-timeline'></div>"+
+"<h3>🪔 Personalisation</h3>"+
+"<label><input type='checkbox' class='eco-pers'> Anvi may personalise using my approved memories</label>"+
+"<p class='eco-pers-note'>Turning this off stops Anvi using your memories, suggestions and action history. Your memories are kept until you delete them.</p>";
+host.appendChild(p);
+function st(t){p.querySelector('.eco-status').textContent=t}
+function req(path,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+tok()},opt.headers||{});
+ return fetch(api()+path,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||'Please try again.');return j})})}
+function needTok(){if(!tok()){st('Create or join your real family first (Real family messages).');return true}return false}
+function line(parent,text){var d=document.createElement('p');d.textContent=text;parent.appendChild(d);return d}
+var meId='';
+function loadMembers(){if(!tok())return;
+ req('/p0/me').then(function(j){meId=(j.member&&j.member.id)||''}).catch(function(){});
+ req('/p0/members').then(function(j){var box=p.querySelector('.eco-members');box.innerHTML='';
+  (j.members||j||[]).forEach(function(m){if(m.id===meId)return;
+   var lab=document.createElement('label');var cb=document.createElement('input');
+   cb.type='checkbox';cb.className='eco-part';cb.value=m.id;
+   lab.appendChild(cb);lab.appendChild(document.createTextNode(' Invite '+m.name+' '));box.appendChild(lab)})}).catch(function(){})}
+function renderEvents(events){var box=p.querySelector('.eco-events');box.innerHTML=events.length?'':'<p>No upcoming family events yet.</p>';
+ events.forEach(function(e){var d=document.createElement('div');d.style.cssText='border-top:1px solid #0002;padding:8px 0';
+  var when=e.next_occurrence||e.starts_at;
+  line(d,'📅 '+e.title+' — '+when+(e.days_until===0?' (today)':e.days_until===1?' (tomorrow)':e.days_until>1?' (in '+e.days_until+' days)':'')+' · '+e.kind_label);
+  if(e.description)line(d,e.description);
+  line(d,'Going: '+(e.participants||[]).filter(function(x){return x.status==='going'}).map(function(x){return x.name}).join(', '));
+  ['going','maybe','declined'].forEach(function(s){var b=document.createElement('button');b.type='button';
+   b.textContent=s==='going'?'I am going':s==='maybe'?'Maybe':'Cannot come';
+   if(e.my_status===s)b.textContent+=' ✓';
+   b.onclick=function(){req('/calendar/events/'+e.id+'/rsvp',{method:'POST',body:JSON.stringify({status:s})}).then(loadEvents).catch(function(x){st(x.message)})};
+   d.appendChild(b)});
+  if(e.is_creator){var del=document.createElement('button');del.type='button';del.textContent='Remove event';
+   del.onclick=function(){if(!confirm('Remove this event?'))return;
+    req('/calendar/events/'+e.id,{method:'DELETE'}).then(loadEvents).catch(function(x){st(x.message)})};d.appendChild(del)}
+  box.appendChild(d)})}
+function loadEvents(){if(needTok())return;
+ req('/calendar/upcoming?within_days=366').then(function(j){renderEvents(j.upcoming||[])}).catch(function(e){st(e.message)})}
+p.querySelector('.eco-refresh').onclick=function(){loadMembers();loadEvents()};
+p.querySelector('.eco-add').onclick=function(){if(needTok())return;
+ var parts=Array.prototype.map.call(p.querySelectorAll('.eco-part:checked'),function(c){return c.value});
+ if(parts.length&&!p.querySelector('.eco-confirm').checked){st('Please tick the confirmation before inviting family members.');return}
+ req('/calendar/events',{method:'POST',body:JSON.stringify({kind:p.querySelector('.eco-kind').value,
+  title:p.querySelector('.eco-title').value,starts_at:p.querySelector('.eco-date').value,
+  visibility:p.querySelector('.eco-vis').value,
+  recurrence:p.querySelector('.eco-yearly').checked?'yearly':'none',
+  participant_ids:parts,confirm_invite:p.querySelector('.eco-confirm').checked})})
+ .then(function(){st('Event added to your family calendar.');loadEvents()}).catch(function(e){st(e.message)})};
+var actCursor=null;
+function renderActivity(items,append){var box=p.querySelector('.eco-activity');if(!append)box.innerHTML=items.length?'':'<p>No activity yet.</p>';
+ items.forEach(function(it){line(box,'• '+it.type+' — '+(it.preview||it.kind||'')+' ('+(it.created_at||'').slice(0,10)+')')})}
+function loadActivity(append){if(needTok())return;
+ var t=p.querySelector('.eco-act-type').value;
+ var path='/experiences/activity/feed?limit=20'+(t?'&type='+encodeURIComponent(t):'')+(append&&actCursor?'&cursor='+encodeURIComponent(actCursor):'');
+ req(path).then(function(j){renderActivity(j.activity||[],append);actCursor=j.next_cursor;
+  p.querySelector('.eco-act-more').disabled=!j.has_more;
+  if(j.unread_messages)st(j.unread_messages+' unread family message(s).')}).catch(function(e){st(e.message)})}
+p.querySelector('.eco-act-load').onclick=function(){actCursor=null;loadActivity(false)};
+p.querySelector('.eco-act-more').onclick=function(){loadActivity(true)};
+var memCursor=null;
+function renderTimeline(groups,append){var box=p.querySelector('.eco-timeline');if(!append)box.innerHTML=groups.length?'':'<p>No memories found.</p>';
+ groups.forEach(function(g){var h=document.createElement('strong');h.textContent=g.month;box.appendChild(h);
+  (g.memories||[]).forEach(function(m){var src=m.source||{};
+   line(box,'🌿 '+(m.title||src.excerpt||'Family memory')+' · '+m.category+(m.description?' — '+m.description:''))})})}
+function loadTimeline(append){if(needTok())return;
+ var path='/family-ai/memories/timeline?limit=20&q='+encodeURIComponent(p.querySelector('.eco-mem-q').value)+
+  (p.querySelector('.eco-mem-cat').value?'&category='+encodeURIComponent(p.querySelector('.eco-mem-cat').value):'')+
+  (append&&memCursor?'&cursor='+encodeURIComponent(memCursor):'');
+ req(path).then(function(j){renderTimeline(j.groups||[],append);memCursor=j.next_cursor;
+  p.querySelector('.eco-mem-more').disabled=!j.has_more}).catch(function(e){st(e.message)})}
+p.querySelector('.eco-mem-load').onclick=function(){memCursor=null;loadTimeline(false)};
+p.querySelector('.eco-mem-more').onclick=function(){loadTimeline(true)};
+var pers=p.querySelector('.eco-pers');
+function loadPers(){if(!tok())return;
+ req('/anvi/personal/settings').then(function(j){pers.checked=!!j.personalisation_enabled}).catch(function(){})}
+pers.onchange=function(){if(needTok()){pers.checked=!pers.checked;return}
+ req('/anvi/personal/settings',{method:'PUT',body:JSON.stringify({personalisation_enabled:pers.checked})})
+ .then(function(j){st(j.note||'Saved.')}).catch(function(e){pers.checked=!pers.checked;st(e.message)})};
+loadMembers();loadPers();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();})();
+</script>
+
+<!-- ANVI-ONBOARDING: first-time welcome + guided discovery -->
+<style>
+#anviOnb{position:fixed;inset:0;z-index:9990;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,26,12,.45);backdrop-filter:blur(3px);padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#anviOnb[hidden]{display:none}
+#anviOnb .onb-card{background:linear-gradient(160deg,#fff8ec,#f7e8cf);color:#3b2413;border-radius:24px;max-width:520px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:onbIn .45s ease}
+@keyframes onbIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+#anviOnb .onb-avatar{position:relative;width:168px;height:168px;margin:0 auto}
+#anviOnb .onb-avatar::before{content:"";position:absolute;inset:6% 2%;border-radius:50%;background:radial-gradient(circle,#ffe3ae 0%,#ffcf87 42%,rgba(255,190,100,0) 72%);animation:onbGlow 2.6s ease-in-out infinite}
+#anviOnb .onb-anvi3d{position:absolute;inset:0;animation:onbBob 2.6s ease-in-out infinite}
+#anviOnb .onb-anvi3d canvas{width:100%;height:100%;display:block}
+#anviOnb .onb-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;filter:drop-shadow(0 0 22px #ffb84d)}
+#anviOnb .onb-spark{position:absolute;font-size:18px;opacity:0;animation:onbSpark 2.8s ease-in-out infinite;pointer-events:none}
+#anviOnb .onb-spark.s1{left:2%;top:16%}#anviOnb .onb-spark.s2{right:2%;top:10%;animation-delay:.7s}
+#anviOnb .onb-spark.s3{left:10%;bottom:8%;animation-delay:1.3s}#anviOnb .onb-spark.s4{right:8%;bottom:14%;animation-delay:1.9s}
+#anviOnb .onb-mood{text-align:center;margin:2px 0 0;color:#9a5b12;font-weight:700;font-size:15px}
+#anviOnb .onb-pop{animation:onbPop .5s ease}
+@keyframes onbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes onbGlow{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes onbSpark{0%,100%{opacity:0;transform:translateY(6px) scale(.8)}45%{opacity:1;transform:translateY(-6px) scale(1.1)}}
+@keyframes onbPop{0%{transform:scale(.92)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+#anviOnb h2{margin:6px 0;text-align:center;font-family:Georgia,serif}
+#anviOnb p{line-height:1.55;text-align:center}
+#anviOnb .onb-dots{text-align:center;letter-spacing:6px;color:#b5761f}
+#anviOnb .onb-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#anviOnb button{min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid #b5761f;background:#fff8ec;color:#3b2413;cursor:pointer;font-size:16px}
+#anviOnb button.onb-primary{background:linear-gradient(160deg,#e8a33d,#c97a1a);color:#fff;border:none;font-weight:700}
+#anviOnb button:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
+.onb-spot{outline:3px solid #e8a33d!important;outline-offset:4px;border-radius:16px;transition:outline-color .3s}
+#meetAnviAgain{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9980;background:rgba(255,248,236,.92);border:1px solid #b5761f;color:#3b2413;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+@media(prefers-reduced-motion:reduce){#anviOnb .onb-card,#anviOnb .onb-avatar::before,#anviOnb .onb-anvi3d,#anviOnb .onb-spark,#anviOnb .onb-pop{animation:none}.onb-spot{transition:none}}
+</style>
+<script>
+(function(){
+var STAGES=[
+ {t:{en:"Hello! I'm Anvi ✨",te:"హలో! నేను అన్వి ✨"},b:{en:"Welcome to Anvaya — a little world where your family can stay close, share moments and create memories together. I'll show you around. Don't worry, it won't take long!",te:"అన్వయకు స్వాగతం — మీ కుటుంబం దగ్గరగా ఉండే, క్షణాలు పంచుకునే, జ్ఞాపకాలు సృష్టించే చిన్న ప్రపంచం. నేను చూపిస్తాను, ఎక్కువ సమయం పట్టదు!"},spot:".wsh-main",expr:"greeting",mood:{en:"So happy you're here! 💛",te:"మీరు వచ్చినందుకు చాలా సంతోషం! 💛"}},
+ {t:{en:"Your Family World 🏠",te:"మీ కుటుంబ ప్రపంచం 🏠"},b:{en:"This is your Family World. Family members, activity, important updates and shared experiences — everything that brings your family together begins here.",te:"ఇది మీ కుటుంబ ప్రపంచం. కుటుంబ సభ్యులు, కార్యకలాపాలు, ముఖ్యమైన విషయాలు — అన్నీ ఇక్కడే మొదలవుతాయి."},spot:".wsh-main",expr:"happy",mood:{en:"Your people, your joy 🏠",te:"మీ వాళ్లు, మీ సంతోషం 🏠"}},
+ {t:{en:"Stay Connected 💌",te:"దగ్గరగా ఉండండి 💌"},b:{en:"Even when everyone is far away, a little message can make someone feel close. Text, voice messages, replies, translation and notifications live here. Nothing is ever sent without your approval.",te:"అందరూ దూరంగా ఉన్నా, చిన్న సందేశం దగ్గరగా అనిపిస్తుంది. మీ అనుమతి లేకుండా ఏదీ పంపబడదు."},spot:"#persPanel",expr:"joyful",mood:{en:"A little message, a big smile 💌",te:"చిన్న సందేశం, పెద్ద చిరునవ్వు 💌"}},
+ {t:{en:"Family Memories 🌿",te:"కుటుంబ జ్ఞాపకాలు 🌿"},b:{en:"Some moments deserve to stay forever. Memories, gallery, stories and eight family experiences — from One Question to Days to Home — live here.",te:"కొన్ని క్షణాలు శాశ్వతంగా ఉండాలి. జ్ఞాపకాలు, గ్యాలరీ, కథలు, ఎనిమిది కుటుంబ అనుభవాలు ఇక్కడ ఉన్నాయి."},spot:"#expPanel",expr:"happy",mood:{en:"Sweet moments, kept forever 🌿",te:"తీపి క్షణాలు, ఎప్పటికీ 🌿"}},
+ {t:{en:"Meet Your Anvi 🪔",te:"మీ అన్వి 🪔"},b:{en:"I'm here whenever you need a little help — everyday questions, Telugu or English, authorised family memories, help writing messages, voice where available. Over time I adapt only to preferences you choose to share.",te:"మీకు సహాయం కావాలప్పుడు నేను ఇక్కడే ఉంటాను — తెలుగు లేదా ఇంగ్లీష్‌లో, మీరు పంచుకున్న ఇష్టాలకే అలవాటు పడతాను."},spot:".anvi-3d",expr:"greeting",mood:{en:"Always here for you 🪔",te:"ఎప్పుడూ మీ కోసమే 🪔"}},
+ {t:{en:"You're Home ✨",te:"మీరు ఇంటికి వచ్చారు ✨"},b:{en:"That's your little world. Explore it at your own pace — I'll be right here whenever you need me.",te:"అదే మీ చిన్న ప్రపంచం. మీ వేగంతో చూడండి — నేను ఇక్కడే ఉంటాను."},spot:".wsh-main",expr:"joyful",mood:{en:"Welcome home! ✨",te:"ఇంటికి స్వాగతం! ✨"}}];
+function uid(){try{var t=localStorage.getItem('anvaya-p0-token')||'';if(!t)return 'guest';var h=0;for(var i=0;i<t.length;i++)h=((h<<5)-h+t.charCodeAt(i))|0;return 'u'+(h>>>0).toString(36)}catch(e){return 'guest'}}
+function key(){return 'anvaya-onboarding-'+uid()}
+function load(){try{return JSON.parse(localStorage.getItem(key())||'null')}catch(e){return null}}
+function save(st){try{localStorage.setItem(key(),JSON.stringify(st))}catch(e){}}
+var stage=0,lang=(document.documentElement.lang||'').indexOf('te')===0?'te':'en',root=null,lastFocus=null;
+function clearSpot(){document.querySelectorAll('.onb-spot').forEach(function(e){e.classList.remove('onb-spot')})}
+var curExpr='greeting';
+function render(){var s=STAGES[stage];curExpr=s.expr||'happy';root.querySelector('h2').textContent=s.t[lang];root.querySelector('.onb-body').textContent=s.b[lang];
+ var mood=root.querySelector('.onb-mood');if(mood)mood.textContent=(s.mood&&s.mood[lang])||'';
+ var av=root.querySelector('.onb-avatar');if(av){av.classList.remove('onb-pop');void av.offsetWidth;av.classList.add('onb-pop');av.setAttribute('data-expr',curExpr)}
+ root.querySelector('.onb-dots').textContent=STAGES.map(function(_,i){return i===stage?'●':'○'}).join('');
+ root.querySelector('.onb-next').textContent=stage===0?(lang==='te'?'చూద్దాం':'Let\u2019s explore'):stage===STAGES.length-1?(lang==='te'?'నా కుటుంబ ప్రపంచంలోకి':'Enter My Family World'):(lang==='te'?'తర్వాత':'Next');
+ root.querySelector('.onb-skip').textContent=stage===0?(lang==='te'?'నేనే చూస్తాను':'I\u2019ll explore myself'):(lang==='te'?'దాటవేయి':'Skip');
+ clearSpot();var el=document.querySelector(s.spot);if(el){el.classList.add('onb-spot');try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+ var st=load()||{};st.shown=true;st.started=true;st.stage=stage;st.lang=lang;save(st);
+ root.querySelector('.onb-next').focus();}
+function close(kind){clearSpot();if(root)root.hidden=true;var st=load()||{};st.shown=true;st.started=true;st.lang=lang;
+ if(kind==='completed')st.completed=true;if(kind==='skipped')st.skipped=true;st.stage=stage;save(st);
+ if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+function build(){if(root)return;root=document.createElement('div');root.id='anviOnb';root.hidden=true;
+ root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Meet Anvi — guided introduction');
+ root.innerHTML="<div class='onb-card'><div class='onb-avatar' role='img' aria-label='Anvi, the little lantern companion, smiling happily'><span class='onb-spark s1' aria-hidden='true'>✨</span><span class='onb-spark s2' aria-hidden='true'>💛</span><span class='onb-spark s3' aria-hidden='true'>✨</span><span class='onb-spark s4' aria-hidden='true'>🌿</span><div class='onb-anvi3d' aria-hidden='true'></div></div><p class='onb-mood' aria-hidden='true'></p><h2></h2><p class='onb-body' aria-live='polite'></p><div class='onb-dots' aria-hidden='true'></div><div class='onb-row'><button type='button' class='onb-lang'>తెలుగు / English</button><button type='button' class='onb-skip'></button><button type='button' class='onb-next onb-primary'></button></div></div>";
+ document.body.appendChild(root);
+ try{import('./anvi3d.js').then(function(m){var el=root.querySelector('.onb-anvi3d');if(el&&m.mountAnvi)m.mountAnvi(el,function(){return curExpr})}).catch(function(){var el=root.querySelector('.onb-anvi3d');if(el)el.innerHTML="<div class='onb-fallback'>🪔</div>"})}catch(e){}
+ root.querySelector('.onb-next').onclick=function(){if(stage<STAGES.length-1){stage++;render()}else close('completed')};
+ root.querySelector('.onb-skip').onclick=function(){close('skipped')};
+ root.querySelector('.onb-lang').onclick=function(){lang=lang==='te'?'en':'te';render()};
+ root.addEventListener('keydown',function(e){if(e.key==='Escape')close('skipped');
+  if(e.key==='ArrowRight'&&stage<STAGES.length-1){stage++;render()}
+  if(e.key==='ArrowLeft'&&stage>0){stage--;render()}});
+ var replay=document.createElement('button');replay.id='meetAnviAgain';replay.type='button';replay.textContent='🪔 Meet Anvi Again';
+ replay.setAttribute('aria-label','Replay the guided introduction with Anvi');
+ replay.onclick=function(){start(true)};document.body.appendChild(replay);}
+function start(manual){build();var st=load();if(!manual&&st&&(st.completed||st.skipped||st.shown))return false;
+ lastFocus=document.activeElement;stage=0;if(st&&st.lang)lang=st.lang;root.hidden=false;render();return true}
+window.AnvayaOnboarding={start:function(){return start(true)},state:load,stages:STAGES.length};
+function init(){build();var st=load();if(!st)setTimeout(function(){start(false)},1200)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<!-- /ANVI-ONBOARDING -->
+<!-- FINAL-EXPERIENCE-PANEL: distance + storytelling + trust centre + proactive Anvi -->
+<script>
+(function(){function api(){try{return localStorage.getItem('anvaya-p0-origin')||(location.hostname.endsWith('github.io')?'https://sarvam-telugu-voice.onrender.com':'')}catch(e){return ''}}
+function tok(){try{return localStorage.getItem('anvaya-p0-token')||''}catch(e){return ''}}
+function build(){var host=document.querySelector('.wsh-main')||document.body;if(document.getElementById('fxPanel'))return;
+var p=document.createElement('section');p.id='fxPanel';p.className='card';p.style.cssText='margin:14px;padding:16px';
+p.innerHTML="<h3>🌍 Staying Close Across Distance</h3>"+
+"<p class='fx-status'>Share only what you choose. Anvi never monitors your location or online status.</p>"+
+"<label>Your time zone <input class='fx-tz' value='Asia/Kolkata' style='width:60%'></label><br>"+
+"<label>Home time zone <input class='fx-home-tz' placeholder='Asia/Kolkata' style='width:60%'></label><br>"+
+"<input class='fx-avail' placeholder='When are you usually free? e.g. evenings after 7' style='width:100%'>"+
+"<select class='fx-pref' aria-label='Preferred contact'><option value='either'>Voice or text</option><option value='voice'>Voice first</option><option value='text'>Text first</option></select> "+
+"<label><input type='checkbox' class='fx-share'> Share my availability with family</label><br>"+
+"<button class='fx-save-dist' type='button'>Save</button> <button class='fx-dist' type='button'>Connection suggestions</button>"+
+"<div class='fx-dist-out'></div>"+
+"<h3>📖 Family Stories, Letters & Memory Books</h3>"+
+"<p>Built only from memories you may see. Originals are quoted as saved; the arranged narrative adds no new details.</p>"+
+"<input class='fx-story-title' placeholder='Title, e.g. Amma’s kitchen stories' style='width:100%'>"+
+"<select class='fx-story-kind' aria-label='Story type'><option value='story'>Family story</option><option value='letter'>Letter</option><option value='memory_book'>Memory book</option></select> "+
+"<select class='fx-story-vis' aria-label='Who can see'><option value='private'>Only me</option><option value='family'>Whole family</option></select>"+
+"<div class='fx-memories'></div>"+
+"<button class='fx-load-mem' type='button'>Choose memories</button> <button class='fx-make-story' type='button'>Create</button> <button class='fx-load-stories' type='button'>My stories</button>"+
+"<div class='fx-stories'></div>"+
+"<h3>🛡 Trust & Privacy Centre</h3>"+
+"<button class='fx-trust' type='button'>What Anvi can access</button> <button class='fx-export' type='button'>Export my data</button> "+
+"<button class='fx-delete' type='button'>Delete my personal data</button>"+
+"<div class='fx-trust-out'></div>"+
+"<h3>🪔 Proactive Anvi</h3>"+
+"<label><input type='checkbox' class='fx-pro-on'> Let Anvi gently suggest (reminders & milestones)</label><br>"+
+"<label>Quiet from <input class='fx-quiet-start' type='number' min='0' max='23' value='22' style='width:60px'> to <input class='fx-quiet-end' type='number' min='0' max='23' value='7' style='width:60px'></label> "+
+"<button class='fx-pro-save' type='button'>Save</button> <button class='fx-pro-load' type='button'>See suggestions</button>"+
+"<div class='fx-pro-out'></div>";
+host.appendChild(p);
+function st(t){p.querySelector('.fx-status').textContent=t}
+function req(path,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+tok()},opt.headers||{});
+ return fetch(api()+path,opt).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||'Please try again.');return j})})}
+function needTok(){if(!tok()){st('Create or join your real family first (Real family messages).');return true}return false}
+function line(parent,text){var d=document.createElement('p');d.textContent=text;parent.appendChild(d);return d}
+p.querySelector('.fx-save-dist').onclick=function(){if(needTok())return;
+ req('/distance/profile',{method:'PUT',body:JSON.stringify({timezone:p.querySelector('.fx-tz').value,home_timezone:p.querySelector('.fx-home-tz').value,availability:p.querySelector('.fx-avail').value,preferred_contact:p.querySelector('.fx-pref').value,share_availability:p.querySelector('.fx-share').checked})})
+ .then(function(){st('Saved. Only shared availability is used for suggestions.')}).catch(function(e){st(e.message)})};
+p.querySelector('.fx-dist').onclick=function(){if(needTok())return;
+ req('/distance/suggestions').then(function(j){var box=p.querySelector('.fx-dist-out');box.innerHTML='';
+  if(!(j.suggestions||[]).length)line(box,j.note||'No suggestions yet.');
+  (j.suggestions||[]).forEach(function(s){line(box,'💛 '+s.suggestion)})}).catch(function(e){st(e.message)})};
+p.querySelector('.fx-load-mem').onclick=function(){if(needTok())return;
+ req('/family-ai/memories').then(function(j){var box=p.querySelector('.fx-memories');box.innerHTML='';
+  if(!(j.memories||[]).length)line(box,'No saved memories yet — save one from a family message first.');
+  (j.memories||[]).forEach(function(m){var lab=document.createElement('label');var cb=document.createElement('input');
+   cb.type='checkbox';cb.className='fx-mem';cb.value=m.id;lab.appendChild(cb);
+   lab.appendChild(document.createTextNode(' '+(m.title||(m.source&&m.source.excerpt)||'Family memory')+' '));box.appendChild(lab)})}).catch(function(e){st(e.message)})};
+function renderStories(stories){var box=p.querySelector('.fx-stories');box.innerHTML=stories.length?'':'<p>No stories yet.</p>';
+ stories.forEach(function(s){var d=document.createElement('div');d.style.cssText='border-top:1px solid #0002;padding:8px 0';
+  line(d,'📖 '+s.title+' · '+s.kind.replace('_',' ')+' · '+s.visibility);
+  line(d,s.narrative);line(d,s.narrative_label);
+  if(s.is_author){var del=document.createElement('button');del.type='button';del.textContent='Delete';
+   del.onclick=function(){if(!confirm('Delete this story?'))return;
+    req('/family-stories/'+s.id,{method:'DELETE'}).then(loadStories).catch(function(x){st(x.message)})};d.appendChild(del)}
+  box.appendChild(d)})}
+function loadStories(){if(needTok())return;
+ req('/family-stories').then(function(j){renderStories(j.stories||[])}).catch(function(e){st(e.message)})}
+p.querySelector('.fx-load-stories').onclick=loadStories;
+p.querySelector('.fx-make-story').onclick=function(){if(needTok())return;
+ var ids=Array.prototype.map.call(p.querySelectorAll('.fx-mem:checked'),function(c){return c.value});
+ if(!ids.length){st('Choose at least one memory first.');return}
+ req('/family-stories',{method:'POST',body:JSON.stringify({kind:p.querySelector('.fx-story-kind').value,title:p.querySelector('.fx-story-title').value,memory_ids:ids,visibility:p.querySelector('.fx-story-vis').value})})
+ .then(function(){st('Created from your authorised memories.');loadStories()}).catch(function(e){st(e.message)})};
+p.querySelector('.fx-trust').onclick=function(){if(needTok())return;
+ req('/trust/centre').then(function(j){var box=p.querySelector('.fx-trust-out');box.innerHTML='';
+  line(box,'Personalisation: '+(j.personalisation_enabled?'on':'off')+' · Approved memories: '+j.approved_memories+' · Family memories saved by me: '+j.family_memories_saved_by_me);
+  line(box,'Anvi can access: '+(j.anvi_can_access||[]).join('; '));
+  line(box,'Anvi cannot access: '+(j.anvi_cannot_access||[]).join('; '));
+  line(box,'Storage: '+j.storage.database+' + '+j.storage.media+(j.storage.production_safe?'':' (temporary — not production-safe)'));
+  (j.voice_profiles||[]).forEach(function(v){line(box,'🎙 Voice profile '+v.name+': '+v.status)})}).catch(function(e){st(e.message)})};
+p.querySelector('.fx-export').onclick=function(){if(needTok())return;
+ req('/trust/export').then(function(j){var blob=new Blob([JSON.stringify(j,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='anvaya-my-data.json';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);st('Your data export downloaded.')}).catch(function(e){st(e.message)})};
+p.querySelector('.fx-delete').onclick=function(){if(needTok())return;
+ if(!confirm('Delete your personal memories, distance profile and Anvi chats? Family messages others rely on stay. This cannot be undone.'))return;
+ req('/trust/delete-my-data',{method:'POST',body:JSON.stringify({scope:'all_personal',confirm:true})})
+ .then(function(j){st('Deleted. '+(j.note||''))}).catch(function(e){st(e.message)})};
+p.querySelector('.fx-pro-save').onclick=function(){if(needTok())return;
+ req('/proactive/settings',{method:'PUT',body:JSON.stringify({enabled:p.querySelector('.fx-pro-on').checked,categories:['reminders','milestones','family_activity','suggestions'],quiet_start:+p.querySelector('.fx-quiet-start').value,quiet_end:+p.querySelector('.fx-quiet-end').value,max_per_day:3})})
+ .then(function(){st('Proactive Anvi preference saved.')}).catch(function(e){st(e.message)})};
+p.querySelector('.fx-pro-load').onclick=function(){if(needTok())return;
+ req('/proactive/suggestions').then(function(j){var box=p.querySelector('.fx-pro-out');box.innerHTML='';
+  if(!(j.suggestions||[]).length)line(box,j.note||'No suggestions right now.');
+  (j.suggestions||[]).forEach(function(s){var d=line(box,'🪔 '+s.title+' — '+s.reason);
+   var b=document.createElement('button');b.type='button';b.textContent='Dismiss';
+   b.onclick=function(){req('/proactive/dismiss',{method:'POST',body:JSON.stringify({suggestion_id:s.id})}).then(function(){d.remove()}).catch(function(x){st(x.message)})};
+   d.appendChild(b)})}).catch(function(e){st(e.message)})};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
+</script>
+<!-- /FINAL-EXPERIENCE-PANEL -->
+<!-- CROSS-MODAL-PANEL: text<->voice replies + Family Circle group -->
+<script>
+(function(){"use strict";
+var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
+ if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
+ if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ return "";}catch(e){return "";}})();
+function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
+var me=null,members=[],scope="circle",otherId="",replyTo=null,rec=null,chunks=[],blob=null,recStart=0,lastClientId="",pendingFd=null;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function headers(json){var h={};var t=tok();if(t)h.Authorization="Bearer "+t;
+ var s=sessionStorage.getItem("anvaya-session");if(s)h["X-Anvaya-Session"]=s;
+ if(json)h["Content-Type"]="application/json";return h;}
+function call(path,opts){opts=opts||{};opts.headers=Object.assign(headers(!!opts.json),opts.headers||{});
+ if(opts.json){opts.body=JSON.stringify(opts.json);delete opts.json;}
+ return fetch(api+path,opts).then(function(r){
+  if((r.headers.get("content-type")||"").indexOf("audio")>=0){if(!r.ok)throw new Error("Recording unavailable.");return r.blob();}
+  return r.json().catch(function(){return{};}).then(function(j){
+   if(!r.ok)throw new Error((j.error&&j.error.message)||"Please try again.");return j;});});}
+var panel=el("section","cm-panel card");panel.id="cross-modal";
+panel.innerHTML="<h3>💬 Family Circle &amp; replies</h3><p class='cm-status' aria-live='polite'></p>"+
+"<div class='cm-tabs'><button type='button' class='cm-tab-circle'>👨‍👩‍👧 Family Circle</button>"+
+"<select class='cm-to' aria-label='Direct conversation with'></select>"+
+"<button type='button' class='cm-refresh'>Refresh</button><span class='cm-unread'></span></div>"+
+"<div class='cm-list' aria-live='polite'></div>"+
+"<div class='cm-replyctx' hidden><span class='cm-replyctx-text'></span>"+
+"<button type='button' class='cm-cancel-reply'>Cancel reply</button></div>"+
+"<div class='cm-composer'><input class='cm-text' placeholder='Write a reply or message…' aria-label='Message text'>"+
+"<button type='button' class='cm-send-text'>Send text</button>"+
+"<label><input type='checkbox' class='cm-consent'> This is my voice to share</label>"+
+"<button type='button' class='cm-record'>🎙 Record voice</button>"+
+"<audio class='cm-preview' controls hidden></audio>"+
+"<button type='button' class='cm-send-voice' disabled>Send voice</button>"+
+"<button type='button' class='cm-retry' hidden>Retry send</button></div>";
+var style=el("style");style.textContent=
+".cm-panel{margin:16px;padding:18px;border-radius:20px}.cm-panel button,.cm-panel input,.cm-panel select{min-height:48px;margin:4px;padding:8px 12px;border-radius:12px;font-size:16px}"+
+".cm-msg{padding:10px;border-top:1px solid #0002}.cm-quote{border-left:4px solid #c9973f;background:#00000008;padding:6px 10px;border-radius:8px;margin:6px 0;font-size:.92em}"+
+".cm-replyctx{background:#fdf3df;border:1px solid #e5d3ae;padding:8px;border-radius:12px;margin:8px 0}.cm-unread{font-weight:700}";
+document.head.appendChild(style);
+function st(x){panel.querySelector(".cm-status").textContent=x;}
+function nameOf(id){var m=members.find(function(x){return x.id===id;});return m?m.name:"Family";}
+function playAudio(id){call("/p0/messages/"+id+"/audio").then(function(bl){
+ new Audio(URL.createObjectURL(bl)).play();}).catch(function(e){st(e.message);});}
+function quoteBox(q){
+ var d=el("div","cm-quote");
+ if(!q||q.deleted){d.appendChild(el("em",null,"Original message was deleted."));return d;}
+ d.appendChild(el("strong",null,nameOf(q.sender_id)+": "));
+ d.appendChild(el("span",null,q.kind==="voice"?"🎙 Voice message":"“"+(q.body||"")+"”"));
+ if(q.transcript)d.appendChild(el("div",null,"Transcript: "+q.transcript));
+ if(q.has_audio){var b=el("button",null,"▶ Play original");b.type="button";
+  b.onclick=function(){playAudio(q.id);};d.appendChild(b);}
+ return d;}
+function setReply(m,mode){
+ replyTo=m;var ctx=panel.querySelector(".cm-replyctx");ctx.hidden=false;
+ panel.querySelector(".cm-replyctx-text").textContent=
+  "Replying with "+mode+" to "+nameOf(m.sender_id)+": "+
+  (m.deleted?"(deleted message)":m.kind==="voice"?"🎙 voice message":"“"+(m.body||"")+"”");
+ if(mode==="text")panel.querySelector(".cm-text").focus();
+ else st("Tap Record voice to reply with your voice.");}
+function clearReply(){replyTo=null;panel.querySelector(".cm-replyctx").hidden=true;}
+panel.querySelector(".cm-cancel-reply").onclick=clearReply;
+function render(list){
+ var box=panel.querySelector(".cm-list");box.innerHTML="";
+ if(!list.length){box.appendChild(el("p",null,scope==="circle"?"No Family Circle messages yet — say hello to everyone.":"No messages yet."));return;}
+ list.forEach(function(m){
+  var d=el("div","cm-msg");
+  d.appendChild(el("strong",null,nameOf(m.sender_id)+
+   (m.scope==="circle"?" · Family Circle":" → "+nameOf(m.recipient_id))+
+   " · "+new Date(m.created_at).toLocaleString()+
+   (m.scope==="circle"&&m.read_by?" · seen by "+m.read_by.length:" · "+m.status)));
+  if(m.reply_to)d.appendChild(quoteBox(m.reply_to_message));
+  if(m.deleted)d.appendChild(el("p",null,"This message was deleted."));
+  else if(m.kind==="voice"){
+   d.appendChild(el("p",null,"🎙 Voice message"+(m.duration_ms?" ("+Math.round(m.duration_ms/1000)+"s)":"")));
+   if(m.transcript)d.appendChild(el("p",null,"Transcript: "+m.transcript));
+   if(m.translation)d.appendChild(el("p",null,"Translation: "+m.translation));
+   var pb=el("button",null,"▶ Play voice");pb.type="button";
+   pb.onclick=function(){playAudio(m.id);};d.appendChild(pb);
+   var tb=el("button",null,"Transcribe");tb.type="button";
+   tb.onclick=function(){call("/p0/messages/"+m.id+"/transcribe",{method:"POST",json:{}})
+    .then(load).catch(function(e){st(e.message+" Original voice is safe.");});};d.appendChild(tb);
+  } else {
+   d.appendChild(el("p",null,m.body||""));
+   if(m.translation)d.appendChild(el("p",null,"Translation: "+m.translation));
+  }
+  if(!m.deleted){
+   var rt=el("button",null,"↩ Reply with Text");rt.type="button";
+   rt.onclick=function(){setReply(m,"text");};d.appendChild(rt);
+   var rv=el("button",null,"🎙 Reply with Voice");rv.type="button";
+   rv.onclick=function(){setReply(m,"voice");};d.appendChild(rv);
+   if(me&&m.sender_id===me.id){var del=el("button",null,"Delete");del.type="button";
+    del.onclick=function(){if(!confirm("Delete your message? Replies will show it as deleted."))return;
+     call("/p0/messages/"+m.id,{method:"DELETE"}).then(load).catch(function(e){st(e.message);});};
+    d.appendChild(del);}
+  }
+  box.appendChild(d);});
+ box.scrollTop=box.scrollHeight;}
+function load(){
+ if(!api){st("Demo preview — connect the Anvaya backend for Family Circle.");return;}
+ if(!tok()){st("Create or join your real family first (Real family messages).");return;}
+ call("/p0/me").then(function(j){me=j.member;members=j.members;
+  var sel=panel.querySelector(".cm-to");var keep=sel.value;sel.innerHTML="";
+  var o0=el("option",null,"Direct message…");o0.value="";sel.appendChild(o0);
+  members.filter(function(m){return m.id!==me.id;}).forEach(function(m){
+   var o=el("option",null,m.name);o.value=m.id;sel.appendChild(o);});
+  sel.value=keep;
+  return call("/p0/unread");}).then(function(u){
+  panel.querySelector(".cm-unread").textContent=u.total?("Unread: "+u.total+(u.circle?" ("+u.circle+" in Circle)":"")):"";
+  if(scope==="circle")return call("/p0/circle");
+  if(!otherId){render([]);st("Choose a family member, or use Family Circle.");return null;}
+  return call("/p0/conversations/"+otherId);
+ }).then(function(j){if(j){render(j.messages||[]);
+  st(scope==="circle"?"Family Circle — everyone in your family can reply with text or voice.":
+     "Direct conversation — reply with text or voice, whichever feels natural.");}})
+ .catch(function(e){st(e.message);});}
+panel.querySelector(".cm-tab-circle").onclick=function(){scope="circle";clearReply();load();};
+panel.querySelector(".cm-to").onchange=function(){if(this.value){scope="direct";otherId=this.value;clearReply();load();}};
+panel.querySelector(".cm-refresh").onclick=load;
+function clientId(){return "cm-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);}
+function sendFd(fd){
+ pendingFd=fd;
+ if(fd.get&&fd.get("audio")){ /* upload progress for voice */
+  return new Promise(function(res,rej){var x=new XMLHttpRequest();
+   x.open("POST",api+"/p0/messages");
+   var h=headers(false);Object.keys(h).forEach(function(k){x.setRequestHeader(k,h[k]);});
+   x.upload.onprogress=function(e){if(e.lengthComputable)
+    st("Sending voice… "+Math.round(100*e.loaded/e.total)+"%");};
+   x.onload=function(){if(x.status>=200&&x.status<300){pendingFd=null;
+     panel.querySelector(".cm-retry").hidden=true;clearReply();load();res();}
+    else{st("Voice was not sent — tap Retry send.");
+     panel.querySelector(".cm-retry").hidden=false;rej(new Error("upload"));}};
+   x.onerror=function(){st("No connection — voice kept here, tap Retry send.");
+    panel.querySelector(".cm-retry").hidden=false;rej(new Error("offline"));};
+   x.send(fd);});}
+ return call("/p0/messages",{method:"POST",body:fd}).then(function(){
+  pendingFd=null;panel.querySelector(".cm-retry").hidden=true;clearReply();load();})
+ .catch(function(e){st(e.message+" Your message was not sent — tap Retry send.");
+  panel.querySelector(".cm-retry").hidden=false;throw e;});}
+panel.querySelector(".cm-retry").onclick=function(){if(pendingFd)sendFd(pendingFd).catch(function(){});};
+function baseFd(kind){
+ var fd=new FormData();fd.append("scope",scope);fd.append("kind",kind);
+ fd.append("recipient_id",scope==="direct"?otherId:"");
+ fd.append("language_code",(me&&me.language_code)||document.documentElement.lang||"en-IN");
+ if(replyTo)fd.append("reply_to",replyTo.id);
+ lastClientId=clientId();fd.append("client_id",lastClientId);return fd;}
+panel.querySelector(".cm-send-text").onclick=function(){
+ var text=panel.querySelector(".cm-text").value.trim();
+ if(!text){st("Please write your message first.");return;}
+ if(scope==="direct"&&!otherId){st("Choose a family member first.");return;}
+ var fd=baseFd("text");fd.append("body",text);var cid=lastClientId,rt=replyTo?replyTo.id:null;
+ panel.querySelector(".cm-text").value="";st("Sending…");
+ sendFd(fd).then(function(){st("Sent.");}).catch(function(){
+  if(window.AnvayaQueue)window.AnvayaQueue.enqueue({client_id:cid,scope:scope,otherId:otherId,reply_to:rt,body:text,
+   language:(me&&me.language_code)||"en-IN",attempts:1,state:"pending",
+   next:Date.now()+2000});});};
+panel.querySelector(".cm-record").onclick=function(){
+ var btn=this;
+ if(rec&&rec.state==="recording"){rec.stop();btn.textContent="🎙 Record voice";return;}
+ if(!navigator.mediaDevices||!window.MediaRecorder){st("Recording is not supported in this browser.");return;}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  chunks=[];rec=new MediaRecorder(stream);recStart=Date.now();
+  rec.ondataavailable=function(e){chunks.push(e.data);};
+  rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop();});
+   blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});
+   if(!blob.size){st("That recording was empty — please record again.");blob=null;return;}
+   var pv=panel.querySelector(".cm-preview");
+   pv.src=URL.createObjectURL(blob);pv.hidden=false;
+   panel.querySelector(".cm-send-voice").disabled=false;
+   st("Preview your voice above. Record again to replace it, or Send voice.");};
+  rec.start();btn.textContent="⏹ Stop recording";st("Listening… tap Stop when you finish.");
+ }).catch(function(){st("Microphone permission was not given. Nothing was recorded.");});};
+panel.querySelector(".cm-send-voice").onclick=function(){
+ if(!blob){st("Please record your voice first.");return;}
+ if(!panel.querySelector(".cm-consent").checked){st("Please confirm this is your voice to share.");return;}
+ if(scope==="direct"&&!otherId){st("Choose a family member first.");return;}
+ var fd=baseFd("voice");fd.append("consent_confirmed","true");
+ fd.append("duration_ms",String(Math.max(0,Date.now()-recStart)));
+ fd.append("audio",blob,"voice.webm");
+ sendFd(fd).then(function(){blob=null;panel.querySelector(".cm-preview").hidden=true;
+  panel.querySelector(".cm-send-voice").disabled=true;st("Voice sent.");}).catch(function(){});};
+function mount(){var host=document.querySelector("main")||document.body;
+ if(!panel.isConnected)host.appendChild(panel);}
+mount();setInterval(mount,3000);
+setInterval(function(){if(!document.hidden&&tok())load();},30000);
+load();
+})();
+</script>
+<!-- /CROSS-MODAL-PANEL -->
 </body>
 </html>
