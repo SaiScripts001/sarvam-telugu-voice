@@ -16757,5 +16757,52 @@ window.AnvayaGalleryMorph={version:1};
 })();
 </script>
 <!-- /GALLERY-MORPH -->
+
+<!-- GALLERY-STACK: stacked fan-out albums, morph/book-flip preserved -->
+<style>
+.fix-album-grid{background:none!important;justify-content:center;overflow:visible!important;padding:38px 14px 26px!important}
+.fix-album{margin-left:-42px;transition:transform .5s cubic-bezier(.22,.9,.24,1),margin .5s cubic-bezier(.22,.9,.24,1),box-shadow .5s ease!important}
+.fix-album:first-child{margin-left:0}
+.fix-album:nth-child(1){transform:rotate(-5deg) translateY(8px);z-index:1}
+.fix-album:nth-child(2){transform:rotate(0deg) translateY(-8px);z-index:3}
+.fix-album:nth-child(3){transform:rotate(5deg) translateY(8px);z-index:2}
+.fix-album:nth-child(n+4){transform:rotate(-3deg) translateY(4px);z-index:1}
+.fix-album-grid:hover .fix-album,.fix-album-grid:focus-within .fix-album{margin-left:-10px}
+.fix-album-grid:hover .fix-album:first-child,.fix-album-grid:focus-within .fix-album:first-child{margin-left:0}
+.fix-album:hover,.fix-album:focus-visible{transform:translateY(-18px) rotate(0deg) scale(1.04)!important;z-index:9!important}
+.fix-albums.gs-expanded .fix-album-grid{flex-wrap:wrap;gap:20px}
+.fix-albums.gs-expanded .fix-album{margin-left:0!important;transform:rotate(-.6deg)}
+.fix-albums.gs-expanded .fix-album:nth-child(even){transform:rotate(.8deg) translateY(-5px)}
+.fix-albums.gs-expanded .fix-album:hover{transform:translateY(-10px) rotate(0deg) scale(1.03)!important}
+.fix-album.gs-hidden{display:none!important}
+.gs-more{margin-left:10px}
+body.elder .fix-album{margin-left:0!important;transform:none!important}
+@media(max-width:700px){.fix-album{margin-left:-58px}.fix-album:first-child{margin-left:0}.fix-album-grid:hover .fix-album{margin-left:-24px}}
+@media(prefers-reduced-motion:reduce){.fix-album{transition:none!important}}
+</style>
+<script>
+(function(){"use strict";
+function decorate(){
+ var sec=document.getElementById('fixAlbums');if(!sec)return;
+ var cards=[].slice.call(sec.querySelectorAll('.fix-album[data-album]'));
+ var expanded=sec.classList.contains('gs-expanded');
+ cards.forEach(function(c,i){c.classList.toggle('gs-hidden',!expanded&&i>=3);c.style.zIndex=String(i===1?3:2);});
+ var row=sec.querySelector('.fix-row');if(!row)return;
+ var btn=sec.querySelector('.gs-more');
+ if(cards.length>3&&!btn){
+  btn=document.createElement('button');btn.type='button';btn.className='gs-more';
+  btn.addEventListener('click',function(){
+   sec.classList.toggle('gs-expanded');decorate();
+  });
+  row.appendChild(btn);
+ }
+ if(btn){var lbl=expanded?'Show less':'More albums ('+(cards.length-3)+' more)';if(btn.textContent!==lbl)btn.textContent=lbl;
+  btn.setAttribute('aria-expanded',expanded?'true':'false');}
+}
+new MutationObserver(function(){decorate();}).observe(document.body,{childList:true,subtree:true});
+decorate();window.AnvayaGalleryStack={refresh:decorate};
+})();
+</script>
+<!-- /GALLERY-STACK -->
 </body>
 </html>
