@@ -14698,9 +14698,10 @@ if(ovEl)new MutationObserver(function(){
    landing/door/static page can override the canonical route */
 function initFinal(){
   var params=new URLSearchParams(location.search);
-  if(params.get("invite")&&location.hash.indexOf("#/")!==0)
+  if(params.get("invite"))
     history.replaceState(null,"","#/door/join");
-  else if(location.hash.indexOf("#/")!==0)
+  else /* LIVE FIX: every fresh open starts at Landing (main entrance, before Door);
+          in-session Back still returns Home -> Door options -> Door -> Landing */
     history.replaceState(null,"","#/landing");
   ensureWelcome();show(route());
   setTimeout(function(){show(route())},350);
@@ -14910,7 +14911,8 @@ function drawerBtn(){
   if($("#masterNotifBtn"))return;
   var b=document.createElement("button");b.id="masterNotifBtn";b.type="button";
   b.textContent="Notifications";b.onclick=function(){
-    document.body.classList.toggle("master-drawer-open");buildNotifs();};
+     if(window.innerWidth>980){var h=document.body.classList.toggle("panel-right-hidden");var e=document.getElementById("panelRightBtn");if(e){e.textContent=h?"‹":"›";e.setAttribute("aria-expanded",String(!h))}}
+     else document.body.classList.toggle("master-drawer-open");buildNotifs();};
   document.body.appendChild(b);
 }
 function buildAll(){buildNav();buildCentre();buildNotifs();drawerBtn()}
@@ -15279,9 +15281,7 @@ function still(){return reduced||document.body.classList.contains("elder");}
 var ANVI_IMG="images/anvi.webp";
 function svg(){return '<span class="anvi-figure" data-state="idle" aria-hidden="true">'
 +'<span class="anvi-3d" style="display:block;width:100%;height:100%"></span>'
-+'<span class="anvi-shine"></span><span class="lid lid-l"></span><span class="lid lid-r"></span>'
-+'<span class="glint glint-l"></span><span class="glint glint-r"></span>'
-+'<span class="anvi-mouth"></span><span class="anvi-spark">✦</span></span>';}
++'<span class="anvi-spark">✦</span></span>';} /* LIVE FIX: no HTML lid/glint/mouth overlay - 3D lantern has its own eyes/blink */
 var css=".anvi-fab{position:fixed;right:18px;bottom:92px;z-index:9990;width:128px;height:140px;animation:anviFloat 3.2s ease-in-out infinite!important;border:0;background:transparent;cursor:pointer;padding:0;filter:drop-shadow(0 14px 24px #0006)}"
 +".anvi-figure{position:relative;display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 88%;animation:anviBreathe 3.8s ease-in-out infinite!important;transition:transform .45s cubic-bezier(.2,.8,.25,1),filter .45s}"
 +".anvi-photo{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;transform:scale(1.04);transition:transform .5s ease}"
@@ -16214,7 +16214,7 @@ function build(){if(root)return;root=document.createElement('div');root.id='anvi
   if(e.key==='ArrowLeft'&&stage>0){stage--;render()}});
  var replay=document.createElement('button');replay.id='meetAnviAgain';replay.type='button';replay.textContent='🪔 Meet Anvi Again';
  replay.setAttribute('aria-label','Replay the guided introduction with Anvi');
- replay.onclick=function(){start(true)};document.body.appendChild(replay);}
+ replay.onclick=function(){start(true)};replay.style.cssText='position:static;margin:10px 0';var host=document.getElementById('persPanel');if(host)host.appendChild(replay);else{var iv=setInterval(function(){var h=document.getElementById('persPanel');if(h){clearInterval(iv);h.appendChild(replay)}},600);setTimeout(function(){clearInterval(iv)},20000)}}
 function start(manual){build();var st=load();if(!manual&&st&&(st.completed||st.skipped||st.shown))return false;
  lastFocus=document.activeElement;stage=0;if(st&&st.lang)lang=st.lang;root.hidden=false;render();return true}
 window.AnvayaOnboarding={start:function(){return start(true)},state:load,stages:STAGES.length};
@@ -16510,5 +16510,23 @@ load();
 })();
 </script>
 <!-- /CROSS-MODAL-PANEL -->
+<!-- LIVE-FIX 2026-12-28: panel duplicates, stable edge bars, desktop notif slidebar -->
+<style id="live-fix">
+.wsh-context-toggle{display:none!important}
+.panel-edge-btn{transition:background .2s ease,box-shadow .2s ease!important}
+.panel-edge-btn:hover,.panel-edge-btn:active,.panel-edge-btn:focus-visible{transform:translateY(-50%)!important}
+.anvi-figure .lid,.anvi-figure .glint,.anvi-figure .anvi-mouth,.anvi-figure .anvi-shine{display:none!important}
+#persPanel #meetAnviAgain{position:static!important;left:auto;bottom:auto}
+@media(min-width:981px){
+ body[data-route^="home"] #masterNotifBtn{display:grid!important;place-items:center;position:fixed!important;right:0!important;top:var(--notif-top,30%)!important;bottom:auto!important;width:46px!important;height:58px!important;padding:0!important;border-radius:20px 0 0 20px!important;font-size:0!important;z-index:655!important;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:linear-gradient(145deg,#e3b355,#b97f24);border:0;box-shadow:-8px 10px 24px -10px rgba(60,38,18,.65)}
+ #masterNotifBtn::before{content:"🔔";font-size:21px}
+ #masterNotifBtn .notif-badge{position:absolute;top:-6px;left:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#9c3d2e;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+ #masterNotifBtn .notif-badge[hidden]{display:none}
+ #masterNotifBtn.collapsed{transform:translateX(62%);opacity:.72}
+ #masterNotifBtn.dragging{transform:translateX(-6px);cursor:grabbing}
+ #notifCollapse{position:fixed;right:0;top:calc(var(--notif-top,30%) + 62px);z-index:655;width:30px;height:28px;border:0;border-radius:12px 0 0 12px;background:#8a6428;color:#fff;font-weight:900;cursor:pointer}
+ body:not([data-route^="home"]) #notifCollapse{display:none!important}
+}
+</style>
 </body>
 </html>
