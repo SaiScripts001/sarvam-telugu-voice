@@ -47,13 +47,13 @@ def audit(request:Request):
 async def voice(request:Request,file:UploadFile=File(...),language:str=Form("unknown"),
                 reply_language:str=Form(""),speak:bool=Form(True)):
     try:
-        return anvi.voice_turn(_member(request),await file.read(),file.filename,
+        return anvi.voice_turn(_member(request),await file.read(25*1024*1024+1),file.filename,
             language,reply_language or None,_key(request),speak)
     except p0.P0Error as e: return _err(e)
 
 @router.post("/voice-profile/enroll",status_code=201)
 async def vp_enroll(request:Request,file:UploadFile=File(...),name:str=Form(""),language:str=Form("en-IN"),consent_confirmed:bool=Form(False),target_member_id:str=Form("")):
-    try: return voice_profile.enroll(_member(request),await file.read(),file.filename,name,language,consent_confirmed,_key(request),target_member_id or None)
+    try: return voice_profile.enroll(_member(request),await file.read(50*1024*1024+1),file.filename,name,language,consent_confirmed,_key(request),target_member_id or None)
     except p0.P0Error as e: return _err(e)
 @router.get("/voice-profile")
 def vp_list(request:Request):
@@ -67,7 +67,7 @@ async def vp_preview(request:Request,pid:str):
 @router.post("/voice-profile/{pid}/status")
 async def vp_status(request:Request,pid:str):
     b=await _body(request)
-    try: return voice_profile.set_status(_member(request),pid,str(b.get("status") or ""))
+    try: return voice_profile.set_status(_member(request),pid,str(b.get("status") or ""),_key(request))
     except p0.P0Error as e: return _err(e)
 @router.delete("/voice-profile/{pid}")
 def vp_delete(request:Request,pid:str):

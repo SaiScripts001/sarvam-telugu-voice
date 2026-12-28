@@ -54,7 +54,9 @@ def memories(request: Request):
 async def save_memory(request: Request):
     b = await _body(request)
     try: return family_ai.save_memory(_member(request), str(b.get("message_id") or ""),
-                                       str(b.get("title") or ""), str(b.get("visibility") or "private"))
+                                       str(b.get("title") or ""), str(b.get("visibility") or "private"),
+                                       b.get("category"), str(b.get("description") or ""),
+                                       b.get("occurred_on"))
     except p0.P0Error as e: return _err(e)
 @router.delete("/memories/{mid}")
 def delete_memory(request: Request, mid: str):
@@ -91,4 +93,17 @@ def collection_remove(request: Request, cid: str, mid: str):
 @router.delete("/collections/{cid}")
 def delete_collection(request: Request, cid: str):
     try: return family_ai.delete_collection(_member(request), cid)
+    except p0.P0Error as e: return _err(e)
+
+@router.get("/memories/timeline")
+def memory_timeline(request: Request, q: str = "", category: str | None = None,
+                    year: int | None = None, month: int | None = None,
+                    limit: int = 50, cursor: str = ""):
+    try: return family_ai.timeline(_member(request), q, category, year, month, limit, cursor)
+    except p0.P0Error as e: return _err(e)
+@router.patch("/memories/{mid}")
+async def update_memory(request: Request, mid: str):
+    b = await _body(request)
+    try: return family_ai.update_memory(_member(request), mid, b.get("title"),
+        b.get("category"), b.get("description"), b.get("occurred_on"), b.get("visibility"))
     except p0.P0Error as e: return _err(e)

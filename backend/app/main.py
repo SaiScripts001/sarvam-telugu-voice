@@ -96,16 +96,36 @@ app.add_middleware(
 )
 
 _global_hits={}
+from app.services import ratelimit as _ratelimit
+_SENSITIVE={ "/p0/join":"ANVAYA_JOIN_RATE_LIMIT_PER_MINUTE",
+ "/p0/families":"ANVAYA_CREATE_RATE_LIMIT_PER_MINUTE",
+ "/access/key":"ANVAYA_KEY_RATE_LIMIT_PER_MINUTE"}
+def _rate_ip(request):
+    # X-Forwarded-For only when operator opts in (trusted proxy); else socket IP.
+    if os.environ.get("ANVAYA_TRUST_PROXY")=="1":
+        xff=request.headers.get("x-forwarded-for","").split(",")[0].strip()
+        if xff: return xff
+    return request.client.host if request.client else "unknown"
 @app.middleware("http")
 async def _harden(request, call_next):
     import time as _t
-    limit=int(os.environ.get("ANVAYA_GLOBAL_RATE_LIMIT_PER_MINUTE","240"))
-    ip=request.client.host if request.client else "unknown"; now=_t.time()
-    hits=[x for x in _global_hits.get(ip,[]) if now-x<60]; hits.append(now); _global_hits[ip]=hits
-    if limit and len(hits)>limit and request.url.path!="/health":
-        return JSONResponse({"error":{"title":"Please wait a moment","message":"Too many requests. Please try again shortly.","retry":True}},status_code=429)
+    if request.url.path!="/health":
+        ip=_rate_ip(request)
+        limit=int(os.environ.get("ANVAYA_GLOBAL_RATE_LIMIT_PER_MINUTE","240"))
+        ok,retry,_=_ratelimit.check("global:"+ip,limit,60)
+        if ok and request.url.path in _SENSITIVE:
+            slim=int(os.environ.get(_SENSITIVE[request.url.path],"10"))
+            ok,retry,_=_ratelimit.check("sensitive:"+request.url.path+":"+ip,slim,60)
+        if not ok:
+            return JSONResponse({"error":{"title":"Please wait a moment","message":"Too many requests. Please try again shortly.","retry":True}},status_code=429,headers={"Retry-After":str(retry)})
     t0=_t.time(); resp=await call_next(request)
     resp.headers["X-Content-Type-Options"]="nosniff"; resp.headers["Referrer-Policy"]="no-referrer"
+    resp.headers["X-Frame-Options"]="DENY"
+    if not request.url.path.startswith(("/docs","/redoc")):
+        resp.headers["Content-Security-Policy"]="default-src 'none'; frame-ancestors 'none'"
+    resp.headers["Permissions-Policy"]="camera=(), geolocation=(), payment=()"
+    if request.url.scheme=="https" or request.headers.get("x-forwarded-proto")=="https":
+        resp.headers["Strict-Transport-Security"]="max-age=31536000; includeSubDomains"
     _log.info("%s %s %s %.0fms",request.method,request.url.path,resp.status_code,(_t.time()-t0)*1000)
     return resp
 from app.p0_routes import router as _p0_router  # noqa: E402
@@ -120,6 +140,14 @@ from app.research_routes import router as _research_router  # noqa: E402
 app.include_router(_research_router)
 from app.push_routes import router as _push_router  # noqa: E402
 app.include_router(_push_router)
+from app.experience_routes import router as _exp_router  # noqa: E402
+app.include_router(_exp_router)
+from app.personal_routes import router as _personal_router  # noqa: E402
+app.include_router(_personal_router)
+from app.calendar_routes import router as _calendar_router  # noqa: E402
+app.include_router(_calendar_router)
+from app.final_routes import router as _final_router  # noqa: E402
+app.include_router(_final_router)
 
 # --- Polished errors for the Living Family World -----------------------
 # Every /world error is {error: {title, message, retry}} — never raw
@@ -179,6 +207,15 @@ def _http_error_handler(request: Request,
                         headers=getattr(exc, "headers", None))
 
 
+@app.exception_handler(Exception)
+def _unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    # Never leak internals; log type+path only (no bodies/keys).
+    print(f"unhandled {type(exc).__name__} {request.method} {request.url.path}")
+    return JSONResponse(status_code=500, content={"error": {
+        "title": "Something went wrong",
+        "message": "Anvaya could not finish that just now. Nothing was sent — please try again.",
+        "retry": True}, "live": False})
+
 MAX_AUDIO_BYTES = 25 * 1024 * 1024
 
 
@@ -218,6 +255,7 @@ def reset_usage_limits() -> None:
     with _usage_lock:
         _request_times.clear(); _global_hits.clear()
         _daily.clear()
+    _ratelimit.reset()
 
 
 def _client_ip(request: Request) -> str:
@@ -395,6 +433,20 @@ def _live_success(ctx: AccessContext, feature: str, result):
 
 
 # --- Health / catalogue -------------------------------------------------
+
+
+@app.get("/")
+def root() -> dict:
+    return {"product": "Anvaya", "status": "ok",
+            "message": "Anvaya backend is running. Open the family home:",
+            "frontend": "https://saiscripts001.github.io/sarvam-telugu-voice/frontend/",
+            "health": "/health"}
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    from fastapi.responses import Response
+    return Response(status_code=204)
 
 
 @app.get("/health")
@@ -658,7 +710,7 @@ async def _transcribe(request: Request, audio: UploadFile,
         raise HTTPException(status_code=403, detail="Consent is required before transcription")
     if language_code != "unknown" and language_code not in LANGUAGES:
         raise HTTPException(status_code=422, detail="That language is not supported yet.")
-    audio_bytes = await audio.read()
+    audio_bytes = await audio.read(MAX_AUDIO_BYTES + 1)
     if not audio_bytes:
         raise HTTPException(status_code=400, detail="The recording was empty. Please try again.")
     if len(audio_bytes) > MAX_AUDIO_BYTES:
@@ -844,7 +896,7 @@ def companion(payload: CompanionChatRequest, request: Request):
 # here pretends to place a family call.
 
 async def _read_upload(file: UploadFile, max_bytes: int) -> bytes:
-    data = await file.read()
+    data = await file.read(max_bytes + 1)
     if not data:
         raise HTTPException(status_code=400,
                             detail="That file was empty. Please try again.")
