@@ -16693,5 +16693,69 @@ window.AnvayaSunsetScroll={arm:arm,cancel:function(){if(armed)finish(false)},
 })();
 </script>
 <!-- /SUNSET-SCROLL -->
+
+<!-- GALLERY-MORPH: shared-element album expand, design preserved -->
+<style>
+.gm-backdrop{position:fixed;inset:0;z-index:690;background:rgba(43,28,16,0);backdrop-filter:blur(0);transition:background .55s ease,backdrop-filter .55s ease;pointer-events:none}
+.gm-backdrop.on{background:rgba(43,28,16,.45);backdrop-filter:blur(6px)}
+.gm-clone{position:fixed;z-index:695;overflow:hidden;background:#fffdf8;color:#2b1c10;border:8px solid #fff8ea;box-shadow:0 38px 80px -28px rgba(60,38,18,.7),inset 0 0 0 2px #b8925a;will-change:left,top,width,height,border-radius;pointer-events:none}
+body.evening .gm-clone{background:#332619;color:#fff3dd;border-color:#3a2c1e}
+.gm-clone img{width:100%;height:62%;object-fit:cover;display:block;filter:saturate(1.1) contrast(1.04)}
+.gm-clone .gm-cap{padding:18px;text-align:center}
+.gm-clone b{font-family:Georgia,serif;font-size:clamp(1.1rem,3vw,2rem);display:block}
+.gm-clone small{opacity:.75}
+.gm-clone .gm-story{opacity:0;transform:translateY(8px);transition:opacity .4s ease .25s,transform .4s ease .25s;font-family:Georgia,serif;font-style:italic;margin-top:8px}
+.gm-clone.expanded .gm-story{opacity:1;transform:none}
+
+.gm-clone{perspective:1200px}
+.gm-page{position:absolute;inset:0;background:linear-gradient(100deg,#fff8ea,#f3e3c8 55%,#e6cf9f);transform-origin:left center;transform:rotateY(0deg);backface-visibility:hidden;opacity:0;pointer-events:none}
+body.evening .gm-page{background:linear-gradient(100deg,#3a2c1e,#2c2118 55%,#1b130c)}
+.gm-clone.expanded .gm-page{opacity:1;animation:gmFlip .62s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes gmFlip{0%{transform:rotateY(0deg)}55%{transform:rotateY(-72deg)}100%{transform:rotateY(-178deg);opacity:0}}
+.fix-album-view .fix-photo{animation:gmPageIn .55s cubic-bezier(.22,.9,.24,1) both;transform-origin:left center}
+.fix-album-view .fix-photo:nth-child(2){animation-delay:.08s}.fix-album-view .fix-photo:nth-child(3){animation-delay:.16s}
+@keyframes gmPageIn{from{opacity:0;transform:perspective(900px) rotateY(14deg) translateX(14px)}to{opacity:1;transform:none}}
+body.elder .fix-album-view .fix-photo{animation:none}
+@media(prefers-reduced-motion:reduce){.gm-clone.expanded .gm-page,.fix-album-view .fix-photo{animation:none}}
+.fix-album{view-transition-name:none}
+@media(prefers-reduced-motion:reduce){.gm-backdrop,.gm-clone .gm-story{transition:none}}
+</style>
+<script>
+(function(){"use strict";
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('click',function(e){
+ var card=e.target.closest&&e.target.closest('.fix-album[data-album]');
+ if(!card||reduced||document.body.classList.contains('elder'))return;
+ var id=card.getAttribute('data-album');
+ if(!window.__fixAlbums)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var r=card.getBoundingClientRect(),img=card.querySelector('img');
+ var title=(card.querySelector('b')||{}).textContent||'Family album';
+ var meta=(card.querySelector('small')||{}).textContent||'';
+ var bd=document.createElement('div');bd.className='gm-backdrop';document.body.appendChild(bd);
+ var c=document.createElement('div');c.className='gm-clone';c.setAttribute('aria-hidden','true');
+ c.innerHTML='<div class="gm-page"></div><img alt=""><div class="gm-cap"><b></b><small></small><p class="gm-story">Opening your family album…</p></div>';
+ c.querySelector('img').src=img?img.src:'';c.querySelector('b').textContent=title;c.querySelector('small').textContent=meta;
+ var cs=getComputedStyle(card);
+ c.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;border-radius:'+cs.borderRadius;
+ document.body.appendChild(c);card.style.visibility='hidden';
+ var W=Math.min(680,innerWidth*.92),H=Math.min(innerHeight*.78,640);
+ requestAnimationFrame(function(){requestAnimationFrame(function(){
+  bd.classList.add('on');c.classList.add('expanded');
+  c.style.transition='left .62s cubic-bezier(.22,.9,.24,1),top .62s cubic-bezier(.22,.9,.24,1),width .62s cubic-bezier(.22,.9,.24,1),height .62s cubic-bezier(.22,.9,.24,1),border-radius .62s cubic-bezier(.22,.9,.24,1)';
+  c.style.left=((innerWidth-W)/2)+'px';c.style.top=((innerHeight-H)/2)+'px';
+  c.style.width=W+'px';c.style.height=H+'px';c.style.borderRadius='190px 190px 28px 28px';
+ });});
+ setTimeout(function(){
+  window.__fixAlbums.open(id);
+  c.style.transition='opacity .35s ease,transform .35s ease';c.style.opacity='0';c.style.transform='scale(1.02)';
+  bd.style.opacity='0';
+  setTimeout(function(){c.remove();bd.remove();card.style.visibility='';},380);
+ },660);
+},true);
+window.AnvayaGalleryMorph={version:1};
+})();
+</script>
+<!-- /GALLERY-MORPH -->
 </body>
 </html>
