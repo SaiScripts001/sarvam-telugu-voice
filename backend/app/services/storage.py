@@ -22,13 +22,20 @@ def put(name,data,content_type=None):
 def get(name):
     name=Path(name).name
     if _bucket():
-        return _client().get_object(Bucket=_bucket(),Key=_key(name))["Body"].read()
+        try: return _client().get_object(Bucket=_bucket(),Key=_key(name))["Body"].read()
+        except Exception as e:
+            code=str(getattr(e,"response",{}).get("Error",{}).get("Code","")) if hasattr(e,"response") else ""
+            if code in ("NoSuchKey","404","NotFound"): raise FileNotFoundError(name) from e
+            raise
     p=media_dir()/name
     if not p.exists(): raise FileNotFoundError(name)
     return p.read_bytes()
 def exists(name):
-    try: get(name); return True
-    except Exception: return False
+    name=Path(name).name
+    if _bucket():
+        try: _client().head_object(Bucket=_bucket(),Key=_key(name)); return True
+        except Exception: return False
+    return (media_dir()/name).exists()
 def delete(name):
     name=Path(name).name
     if _bucket(): _client().delete_object(Bucket=_bucket(),Key=_key(name))

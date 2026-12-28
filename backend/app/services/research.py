@@ -20,7 +20,7 @@ def web_search(query,limit=6):
     url="https://html.duckduckgo.com/html/?q="+urllib.parse.quote(query)
     req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 AnvayaResearch/1.0"})
     with urllib.request.urlopen(req,timeout=15) as r:
-        page=r.read().decode("utf-8","ignore")
+        page=r.read(2*1024*1024).decode("utf-8","ignore")
     out=[]
     for m in re.finditer(r'class="result__a" href="([^"]+)"[^>]*>(.*?)</a>.*?class="result__snippet"[^>]*>(.*?)</a>',page,re.S):
         href=html.unescape(m.group(1))
@@ -39,6 +39,7 @@ def set_search(fn):  # tests
 def research(owner,topic,api_key,conversation_id=None):
     topic=(topic or "").strip()
     if not topic: raise ResearchError(422,"Topic needed","Tell Anvi what to research.")
+    if len(topic)>300: raise ResearchError(422,"Topic too long","Please keep the research topic under 300 characters.")
     progress=["Searching the web…"]
     try: sources=_search(topic)
     except Exception:

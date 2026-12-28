@@ -3,10 +3,14 @@ Docs checked: POST /voices/create, POST /voices/clone, DELETE /voices/delete/{id
 (existing sarvam.py adapters). Only metadata stored; sample audio never kept
 locally, credentials never stored. Owner-only: nobody can enroll/use/delete
 another member's voice. Fallback: Bulbul TTS or normal recording via P0."""
-import base64, secrets, uuid
+import base64, secrets, time, uuid
 from app.services import anvi, p0, sarvam
 CONSENT_VERSION="own-voice-v1"
 _drafts={}
+def _prune_drafts():
+    now=time.time()
+    for k in [k for k,v in _drafts.items() if v.get("expires",0)<now]: del _drafts[k]
+    while len(_drafts)>=50: del _drafts[next(iter(_drafts))]
 def _dict(r): return {"id":r["id"],"owner_id":r["owner_id"],"name":r["name"],"language_code":r["language_code"],"status":r["status"],"consent_version":r["consent_version"],"consent_at":r["consent_at"],"created_at":r["created_at"],"provider":"sarvam-voice-cloning-beta"}
 def _own(member,pid):
     c=p0.connect(); r=c.execute("SELECT * FROM voice_profiles WHERE id=?",(pid,)).fetchone()
@@ -18,6 +22,10 @@ def enroll(member,audio,filename,name,language,consent,api_key,target_member_id=
         raise p0.P0Error(403,"Consent needed","You can only enroll your own voice. Another member must enroll theirs themselves.")
     if not consent: raise p0.P0Error(403,"Consent needed","Please confirm this is your own voice and you agree to create a profile.")
     if not audio: raise p0.P0Error(422,"Recording needed","Record 10-15 seconds of your voice first.")
+    if (filename or "").rsplit(".",1)[-1].lower() not in ("wav","mp3","m4a","ogg","webm","aac","flac"):
+        raise p0.P0Error(415,"Voice format not supported","Please upload a WAV, MP3, M4A, OGG, WebM, AAC or FLAC sample.")
+    if (language or "en-IN") not in ("te-IN","hi-IN","en-IN","kn-IN","ta-IN","ml-IN","bn-IN","gu-IN","od-IN","or-IN"):
+        raise p0.P0Error(422,"Language not supported","Own Voice is not available in that language yet.")
     if len(audio)>50*1024*1024: raise p0.P0Error(413,"Recording too large","Please keep the sample under 50 MB.")
     if not api_key: raise p0.P0Error(503,"Voice cloning needs your Sarvam key","Connect your own key, or use Bulbul / a normal recording instead. Nothing was created.")
     try: created=sarvam.create_own_voice(audio,filename or "voice.wav",name or member["name"],language or "en-IN",api_key)
@@ -27,12 +35,19 @@ def enroll(member,audio,filename,name,language,consent,api_key,target_member_id=
     return {"profile":_dict(c.execute("SELECT * FROM voice_profiles WHERE id=?",(pid,)).fetchone()),"fallback":["bulbul","record"]}
 def list_mine(member):
     c=p0.connect(); return {"profiles":[_dict(r) for r in c.execute("SELECT * FROM voice_profiles WHERE owner_id=? ORDER BY created_at DESC",(member["id"],))]}
-def set_status(member,pid,status):
+def set_status(member,pid,status,api_key=None):
     if status not in ("active","disabled","revoked"): raise p0.P0Error(422,"Please check","Unknown status.")
     c,r=_own(member,pid)
     if r["status"]=="revoked" and status=="active": raise p0.P0Error(403,"Revoked","A revoked profile cannot be re-enabled. Enroll again with fresh consent.")
     c.execute("UPDATE voice_profiles SET status=?,revoked_at=? WHERE id=?",(status,p0._iso() if status=="revoked" else None,pid)); c.commit()
-    return {"profile":_dict(c.execute("SELECT * FROM voice_profiles WHERE id=?",(pid,)).fetchone())}
+    provider_deleted=None
+    if status=="revoked" and api_key:
+        # Revocation takes effect locally immediately; also remove the
+        # clone at the provider when a key is connected. Failure is
+        # reported honestly, never hidden.
+        try: sarvam.delete_own_voice(r["provider_voice_id"],api_key); provider_deleted=True
+        except Exception: provider_deleted=False
+    return {"profile":_dict(c.execute("SELECT * FROM voice_profiles WHERE id=?",(pid,)).fetchone()),"provider_deleted":provider_deleted}
 def delete(member,pid,api_key):
     c,r=_own(member,pid)
     if api_key:
@@ -59,10 +74,11 @@ def draft_voice(member,recipient_query,text,language,mode,profile_id,api_key):
     if found["ambiguous"] or not found["matches"]: return {"draft":None,**found}
     audio,used=_speak(member,text,language,mode or "bulbul",profile_id,api_key)
     did=secrets.token_urlsafe(12); recip=found["matches"][0]
-    _drafts[did]={"owner":member["id"],"recipient":recip,"text":text.strip(),"language":language,"audio":audio,"mode":used}
+    _prune_drafts()
+    _drafts[did]={"owner":member["id"],"recipient":recip,"text":text.strip(),"language":language,"audio":audio,"mode":used,"expires":time.time()+900}
     return {"draft":{"id":did,"recipient":recip,"text":text.strip(),"mode":used,"audio_base64":base64.b64encode(audio).decode(),"audio_mime":"audio/wav","requires_confirmation":True,"sent":False}}
 def confirm_voice(member,draft_id,approved):
-    d=_drafts.get(draft_id)
+    _prune_drafts(); d=_drafts.get(draft_id)
     if not d or d["owner"]!=member["id"]: raise p0.P0Error(404,"Draft not found","That voice draft was not found.")
     if not approved: return {"sent":False,"note":"Not sent. Your final confirmation is required."}
     msg=p0.create_message(member,d["recipient"]["id"],"voice",body=d["text"],language=d["language"],audio=d["audio"],mime="audio/wav")

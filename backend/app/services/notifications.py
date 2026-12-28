@@ -7,6 +7,7 @@ without keys, notifications are recorded in history only and honestly
 reported as not pushed. Nothing is faked.
 """
 import hashlib, json, os, uuid
+from urllib.parse import urlparse
 from app.services import p0
 
 CATEGORIES = ("messages", "reminders", "digest", "task_updates")
@@ -40,11 +41,27 @@ def set_prefs(member, values):
               (member["id"], cur["messages"], cur["reminders"], cur["digest"], cur["task_updates"], cur["show_preview"], p0._iso()))
     c.commit(); return {"preferences": cur}
 
+# Only real browser push services may receive server-initiated requests;
+# a user-supplied endpoint must never turn the backend into an SSRF client.
+_PUSH_HOSTS = ("fcm.googleapis.com", "web.push.apple.com")
+_PUSH_SUFFIXES = (".push.services.mozilla.com", ".notify.windows.com",
+                  ".push.apple.com")
+
+def _endpoint_allowed(endpoint):
+    try:
+        u = urlparse(endpoint)
+    except Exception:
+        return False
+    host = (u.hostname or "").lower()
+    if u.scheme != "https" or not host or u.username or u.password:
+        return False
+    return host in _PUSH_HOSTS or host.endswith(_PUSH_SUFFIXES)
+
 def subscribe(member, sub):
     endpoint = str((sub or {}).get("endpoint") or "")
     keys = (sub or {}).get("keys") or {}
     p256dh, auth = str(keys.get("p256dh") or ""), str(keys.get("auth") or "")
-    if not endpoint.startswith("https://") or len(endpoint) > 2048 or not p256dh or not auth:
+    if not _endpoint_allowed(endpoint) or len(endpoint) > 2048 or not p256dh or not auth:
         raise p0.P0Error(422, "Subscription not valid", "This browser could not create a secure notification subscription.")
     c = p0.connect(); h = hashlib.sha256(endpoint.encode()).hexdigest()
     c.execute("INSERT INTO push_subscriptions(id,member_id,family_id,endpoint,endpoint_hash,p256dh,auth,created_at,revoked_at) VALUES(?,?,?,?,?,?,?,?,NULL) "
@@ -70,6 +87,8 @@ def _send_push(c, member_id, payload):
     _, priv, subject = vapid(); sent = failed = 0
     subs = c.execute("SELECT * FROM push_subscriptions WHERE member_id=? AND revoked_at IS NULL", (member_id,)).fetchall()
     for s in subs:
+        if not _endpoint_allowed(s["endpoint"]):
+            failed += 1; continue
         try:
             webpush(subscription_info={"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}},
                     data=json.dumps(payload), vapid_private_key=priv, vapid_claims={"sub": subject}, ttl=86400)
@@ -103,12 +122,25 @@ def notify(recipient, category, title, body, url="/", dedupe_key=None):
     return {"created": True, "id": nid, "pushed": sent, "failed": failed, "delivery_status": status}
 
 def notify_message(sender, msg):
-    """New family message -> notify recipient only, no private content by default."""
+    """Direct: notify recipient only. Family Circle: notify every other
+    family member. No private content by default; deduped per recipient."""
     c = p0.connect()
+    kind = "voice message" if msg.get("kind") == "voice" else "message"
+    if msg.get("scope") == "circle":
+        rows = c.execute("SELECT * FROM members WHERE family_id=? AND id<>?",
+                         (msg["family_id"], sender["id"])).fetchall()
+        created = 0
+        for r in rows:
+            prefs = _prefs_row(c, r["id"])
+            body = f"You have a new {kind} in your Family Circle."
+            if prefs.get("show_preview") and msg.get("body"): body = msg["body"][:140]
+            res = notify(r, "messages", f"Family Circle {kind} from {sender['name']}", body,
+                         url="./#/home", dedupe_key=f"msg:{msg['id']}:{r['id']}")
+            created += 1 if res.get("created") else 0
+        return {"created": bool(created), "recipients": created}
     r = c.execute("SELECT * FROM members WHERE id=? AND family_id=?", (msg["recipient_id"], msg["family_id"])).fetchone()
     if not r or r["id"] == sender["id"]: return {"created": False, "reason": "no_recipient"}
     prefs = _prefs_row(c, r["id"])
-    kind = "voice message" if msg.get("kind") == "voice" else "message"
     body = f"You have a new {kind} in Anvaya."
     if prefs.get("show_preview") and msg.get("body"): body = msg["body"][:140]
     return notify(r, "messages", f"New {kind} from {sender['name']}", body,

@@ -105,11 +105,11 @@ def _client(api_key: str | None = None):
     developer server key from the environment is used. The key is only
     handed to the SDK constructor — never logged or returned.
     """
-    from sarvamai import SarvamAI
-
     key = api_key or os.environ.get("SARVAM_API_KEY")
     if not key:
         raise SarvamNotConfigured("No Sarvam API key is configured")
+    from sarvamai import SarvamAI
+
     return SarvamAI(api_subscription_key=key)
 
 
@@ -171,6 +171,31 @@ def categorize_sarvam_error(exc: BaseException) -> str:
         return "connection"
     return "service_unavailable"
 
+
+RETRYABLE_CATEGORIES = {"connection", "service_unavailable", "quota"}
+CATEGORY_MESSAGES = {
+    "invalid_key": "The connected Sarvam key was not accepted. Please reconnect a valid key.",
+    "quota": "Sarvam usage limit reached for now. Please try again later.",
+    "connection": "Connection to Sarvam was interrupted. Please retry.",
+    "service_unavailable": "Sarvam is temporarily unavailable. Please retry.",
+    "unsupported": "That language or format is not supported for this step.",
+    "malformed": "Sarvam returned an unexpected reply. Please retry.",
+    "not_configured": "Connect your own Sarvam key to use this. Nothing was sent.",
+}
+def _retry_sleep(seconds):
+    import time; time.sleep(seconds)
+def retry_call(fn, attempts=3):
+    """Retry transient Sarvam failures only; never retry invalid key,
+    unsupported, malformed or not-configured. Final failure re-raises
+    the original exception for categorize_sarvam_error upstream."""
+    delay = float(os.environ.get("ANVAYA_SARVAM_RETRY_DELAY_MS", "400")) / 1000.0
+    for attempt in range(max(1, attempts)):
+        try:
+            return fn()
+        except Exception as exc:
+            if attempt == attempts - 1 or categorize_sarvam_error(exc) not in RETRYABLE_CATEGORIES:
+                raise
+            _retry_sleep(delay * (attempt + 1))
 
 def validate_api_key(api_key: str) -> dict:
     """Prove a user-supplied key works with one tiny Mayura translate.
@@ -297,14 +322,16 @@ def transcribe_with_saaras(audio_bytes: bytes, filename: str, language_code: str
         temp_file.write(audio_bytes)
         temp_path = Path(temp_file.name)
 
-    try:
+    def _call():
         with temp_path.open("rb") as audio_file:
-            response = _client(api_key).speech_to_text.transcribe(
+            return _client(api_key).speech_to_text.transcribe(
                 file=audio_file,
                 model=SAARAS_MODEL,
                 mode="transcribe",
                 language_code=sarvam_language_code(language_code),
             )
+    try:
+        response = retry_call(_call)
     finally:
         temp_path.unlink(missing_ok=True)
 
@@ -330,14 +357,14 @@ Return only valid JSON with these keys:
 - follow_up_question: one warm question for the next family call, in the same language and native script as the transcript (language code {language_code})
 """.strip()
 
-    response = _client(api_key).chat.completions_v2(
+    response = retry_call(lambda: _client(api_key).chat.completions_v2(
         model=LLM_MODEL,
         messages=[
             {"role": "system", "content": "Return only valid JSON. Do not add markdown fences."},
             {"role": "user", "content": prompt},
         ],
         temperature=0.3,
-    )
+    ))
     content = response.choices[0].message.content
     return json.loads(content)
 
@@ -353,13 +380,13 @@ def translate_with_mayura(text: str, source: str, target: str, api_key: str | No
         model, mode = TRANSLATE_MODEL, "formal"
     else:
         model, mode = MAYURA_MODEL, "modern-colloquial"
-    response = _client(api_key).text.translate(
+    response = retry_call(lambda: _client(api_key).text.translate(
         input=text,
         source_language_code=sarvam_language_code(source),
         target_language_code=sarvam_language_code(target),
         mode=mode,
         model=model,
-    )
+    ))
     translated = getattr(response, "translated_text", None)
     if translated is None and isinstance(response, dict):
         translated = response.get("translated_text")
@@ -434,11 +461,11 @@ def companion_chat(messages: list, language_code: str = "en-IN", context=None, a
     if not clean_messages:
         raise ValueError("At least one user message is required")
 
-    response = _client(api_key).chat.completions_v2(
+    response = retry_call(lambda: _client(api_key).chat.completions_v2(
         model=LLM_MODEL,
         messages=[{"role": "system", "content": system}, *clean_messages],
         temperature=0.6,
-    )
+    ))
     reply = response.choices[0].message.content
     if not reply:
         raise RuntimeError("Sarvam Companion returned no reply")
@@ -451,12 +478,12 @@ def read_aloud_with_bulbul(text: str, language_code: str, api_key: str | None = 
         raise SarvamLanguageUnsupported(
             f"Sarvam read-aloud does not support {language_code} yet"
         )
-    response = _client(api_key).text_to_speech.convert(
+    response = retry_call(lambda: _client(api_key).text_to_speech.convert(
         text=text,
         language_code=sarvam_language_code(language_code),
         model=BULBUL_MODEL,
         speaker=BULBUL_SPEAKERS[language_code],
-    )
+    ))
     return base64.b64decode(response.audios[0])
 
 
@@ -519,9 +546,11 @@ def _http_json(method: str, path: str, api_key: str | None,
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(
         SARVAM_API_BASE + path, data=data, headers=headers, method=method)
-    try:
+    def _open():
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read()
+            return response.read()
+    try:
+        raw = retry_call(_open)
     except urllib.error.HTTPError as exc:
         raise SarvamHttpError(exc.code) from None
     except Exception as exc:  # network/timeout: category only upstream

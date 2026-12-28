@@ -8,7 +8,7 @@ env) and never stored or logged.
 import hashlib, os, uuid
 from abc import ABC, abstractmethod
 from app.services import p0
-from app.services.sarvam import SarvamNotConfigured, _client, LLM_MODEL
+from app.services.sarvam import SarvamNotConfigured, _client, LLM_MODEL, retry_call
 
 SYSTEM = ("You are Anvaya AI, a helpful general assistant for reasoning, "
  "writing, coding, learning and problem-solving. Reply in the user's "
@@ -35,8 +35,8 @@ class SarvamProvider(Provider):
     def complete(self,messages,api_key):
         if not (api_key or os.environ.get("SARVAM_API_KEY")):
             raise SarvamNotConfigured("No Sarvam key configured")
-        r=_client(api_key).chat.completions_v2(model=LLM_MODEL,
-            messages=[{"role":"system","content":SYSTEM},*messages],temperature=0.6)
+        r=retry_call(lambda: _client(api_key).chat.completions_v2(model=LLM_MODEL,
+            messages=[{"role":"system","content":SYSTEM},*messages],temperature=0.6))
         reply=r.choices[0].message.content
         if not reply: raise RuntimeError("Empty AI reply")
         return {"reply":reply,"model":LLM_MODEL,"provider":self.name}
@@ -84,6 +84,13 @@ def delete_conversation(owner,cid):
     c.execute("DELETE FROM ai_conversations WHERE id=?",(cid,));c.commit()
     return {"deleted":True}
 
+def delete_all_conversations(owner):
+    c=p0.connect();_init(c)
+    ids=[r["id"] for r in c.execute("SELECT id FROM ai_conversations WHERE owner_id=?",(owner,))]
+    for cid in ids: c.execute("DELETE FROM ai_messages WHERE conversation_id=?",(cid,))
+    cur=c.execute("DELETE FROM ai_conversations WHERE owner_id=?",(owner,));c.commit()
+    return {"deleted":cur.rowcount}
+
 def _history(c,cid):
     return [{"role":m["role"],"content":m["content"]} for m in
       c.execute("SELECT role,content FROM ai_messages WHERE conversation_id=? ORDER BY created_at DESC LIMIT 20",(cid,))][::-1]
@@ -105,19 +112,33 @@ def prepare(owner,cid,message):
 def finish(cid,reply):
     c=p0.connect();_init(c);_save(c,cid,"assistant",reply)
 
-def chat(owner,cid,message,api_key):
+def _rollback_user(cid):
+    # Provider failed: remove the just-saved user turn so a retry
+    # does not duplicate it in history.
+    c=p0.connect();_init(c)
+    row=c.execute("SELECT id FROM ai_messages WHERE conversation_id=? AND role='user' ORDER BY created_at DESC,rowid DESC LIMIT 1",(cid,)).fetchone()
+    if row: c.execute("DELETE FROM ai_messages WHERE id=?",(row["id"],));c.commit()
+def chat(owner,cid,message,api_key,personal_context=None):
     cid,history=prepare(owner,cid,message)
-    result=get_provider().complete(history,api_key)
+    if personal_context:
+        # Approved personal memory only; never family/private data.
+        history=[{"role":"system","content":personal_context},*history]
+    try: result=get_provider().complete(history,api_key)
+    except Exception: _rollback_user(cid); raise
     finish(cid,result["reply"])
     return {"conversation_id":cid,**result,"live":True,"demo":False}
 
-def stream_chat(owner,cid,message,api_key):
+def stream_chat(owner,cid,message,api_key,personal_context=None):
     cid,history=prepare(owner,cid,message)
+    if personal_context:
+        history=[{"role":"system","content":personal_context},*history]
     yield {"type":"meta","conversation_id":cid,"provider":get_provider().name,"model":get_provider().model}
     parts=[]
-    for delta in get_provider().stream(history,api_key):
-        parts.append(delta); yield {"type":"delta","text":delta}
+    try:
+        for delta in get_provider().stream(history,api_key):
+            parts.append(delta); yield {"type":"delta","text":delta}
+    except Exception: _rollback_user(cid); raise
     reply="".join(parts)
-    if not reply: raise RuntimeError("Empty AI reply")
+    if not reply: _rollback_user(cid); raise RuntimeError("Empty AI reply")
     finish(cid,reply)
     yield {"type":"done","conversation_id":cid,"live":True}

@@ -102,6 +102,7 @@ def summary(member, days=7, member_query="", api_key=None):
 def ask(member, question, api_key=None):
     q = (question or "").strip()
     if not q: raise p0.P0Error(422, "Ask something first", "Please write your family question.")
+    if len(q)>2000: raise p0.P0Error(422, "Question too long", "Please shorten your question.")
     # relationship-aware: find a mentioned member, else keyword search
     other = None
     c = p0.connect()
@@ -158,15 +159,20 @@ def _mem_dict(c, member, r):
     shares=[{"member_id":x["member_id"],"name":names[x["member_id"]]["name"] if x["member_id"] in names else "Family"}
             for x in c.execute("SELECT * FROM memory_shares WHERE memory_id=? AND revoked_at IS NULL",(r["id"],))]
     cols=[x["collection_id"] for x in c.execute("SELECT collection_id FROM collection_memories WHERE memory_id=?",(r["id"],))]
+    meta=_mem_meta(c,r["id"])
     return {"id":r["id"],"title":r["title"],"visibility":r["visibility"],"owner_id":r["owner_id"],
             "is_owner":r["owner_id"]==member["id"],"created_at":r["created_at"],"shares":shares,
+            "category":meta["category"],"description":meta["description"],
+            "occurred_on":meta["occurred_on"],
             "collection_ids":cols,"source":_cite(msg,names) if msg else None,"demo":False}
-def save_memory(member, message_id, title="", visibility="private"):
+def save_memory(member, message_id, title="", visibility="private", category=None, description="", occurred_on=None):
     msg=p0.get_message(member, message_id)  # sender/recipient only, backend-enforced
     if visibility not in ("private","family"): raise p0.P0Error(422,"Please check","Visibility must be private or family.")
     c=p0.connect(); mid=_uuid.uuid4().hex
     c.execute("INSERT INTO family_memories VALUES(?,?,?,?,?,?,?,NULL)",
               (mid,member["family_id"],member["id"],msg["id"],(title or "")[:120],visibility,p0._iso())); c.commit()
+    if category or description or occurred_on:
+        _set_mem_meta(c,mid,category,description,occurred_on)
     return _mem_dict(c,member,_mem_row(c,member,mid))
 def list_memories(member):
     c=p0.connect()
@@ -228,3 +234,101 @@ def delete_collection(member, cid):
     c.execute("UPDATE memory_collections SET deleted_at=? WHERE id=?",(p0._iso(),cid))
     c.execute("DELETE FROM collection_memories WHERE collection_id=?",(cid,)); c.commit()
     return {"deleted":True,"id":cid}
+
+
+# ---- Memory Universe: timeline, search, categories, editing ----
+MEMORY_CATEGORIES={"moment":"Moment","voice":"Voice note","story":"Story",
+ "photo":"Photo","festival":"Festival","milestone":"Milestone",
+ "tradition":"Tradition","homecoming":"Homecoming","other":"Other"}
+def _meta_init(c):
+    c.executescript("""
+    CREATE TABLE IF NOT EXISTS memory_meta(
+      memory_id TEXT PRIMARY KEY,category TEXT DEFAULT 'moment',
+      description TEXT DEFAULT '',occurred_on TEXT,updated_at TEXT);
+    """); c.commit()
+def _mem_meta(c,mid):
+    _meta_init(c)
+    r=c.execute("SELECT * FROM memory_meta WHERE memory_id=?",(mid,)).fetchone()
+    if not r: return {"category":"moment","description":"","occurred_on":None}
+    return {"category":r["category"] or "moment","description":r["description"] or "",
+            "occurred_on":r["occurred_on"]}
+def _check_category(category):
+    cat=(category or "moment").strip().lower()
+    if cat not in MEMORY_CATEGORIES:
+        raise p0.P0Error(422,"Please check","That memory category is not supported.",retry=False)
+    return cat
+def _check_occurred(value):
+    if value in (None,""): return None
+    from datetime import date as _date
+    try: return _date.fromisoformat(str(value)[:10]).isoformat()
+    except ValueError:
+        raise p0.P0Error(422,"Date not understood","Please use a date like 2026-12-30.",retry=False)
+def _set_mem_meta(c,mid,category=None,description=None,occurred_on=None):
+    _meta_init(c); cur=_mem_meta(c,mid)
+    cat=_check_category(category) if category else cur["category"]
+    desc=(str(description).strip()[:1000] if description is not None else cur["description"])
+    occ=_check_occurred(occurred_on) if occurred_on is not None else cur["occurred_on"]
+    c.execute("INSERT INTO memory_meta VALUES(?,?,?,?,?) "
+              "ON CONFLICT(memory_id) DO UPDATE SET category=excluded.category,"
+              "description=excluded.description,occurred_on=excluded.occurred_on,"
+              "updated_at=excluded.updated_at",(mid,cat,desc,occ,p0._iso()))
+    c.commit()
+def update_memory(member,mid,title=None,category=None,description=None,
+                  occurred_on=None,visibility=None):
+    """Owner-only memory editing. Nothing is invented or re-shared."""
+    c=p0.connect(); r=_mem_row(c,member,mid)
+    if r["owner_id"]!=member["id"]:
+        raise p0.P0Error(403,"Owner only","Only the memory owner can edit it.",retry=False)
+    if title is not None:
+        c.execute("UPDATE family_memories SET title=? WHERE id=?",
+                  (str(title).strip()[:120],mid))
+    if visibility is not None:
+        if visibility not in ("private","family"):
+            raise p0.P0Error(422,"Please check","Visibility must be private or family.",retry=False)
+        c.execute("UPDATE family_memories SET visibility=? WHERE id=?",(visibility,mid))
+    c.commit()
+    if category is not None or description is not None or occurred_on is not None:
+        _set_mem_meta(c,mid,category,description,occurred_on)
+    return _mem_dict(c,member,_mem_row(c,member,mid))
+def timeline(member,query="",category=None,year=None,month=None,limit=50,cursor=""):
+    """Memory timeline: only memories this member may view, grouped by
+    month (occurred_on when set, else saved date), searchable across
+    title/description/source text, filterable by category and date.
+    Cursor pagination, newest first. Deleted/revoked stay excluded."""
+    if category: category=_check_category(category)
+    limit=max(1,min(int(limit or 50),200))
+    c=p0.connect(); _meta_init(c)
+    rows=c.execute("SELECT * FROM family_memories WHERE family_id=? AND deleted_at IS NULL "
+                   "ORDER BY created_at DESC,id DESC",(member["family_id"],)).fetchall()
+    items=[_mem_dict(c,member,r) for r in rows if _can_view(c,member,r)]
+    counts={}
+    for it in items: counts[it["category"]]=counts.get(it["category"],0)+1
+    terms=[t for t in re.split(r"\W+",(query or "").lower()) if len(t)>2]
+    def _when(it): return it["occurred_on"] or it["created_at"][:10]
+    def _match(it):
+        if category and it["category"]!=category: return False
+        when=_when(it)
+        if year and not when.startswith(f"{int(year):04d}-"): return False
+        if month and when[5:7]!=f"{int(month):02d}": return False
+        if terms:
+            src=it.get("source") or {}
+            hay=" ".join([it["title"] or "",it["description"] or "",
+                          src.get("excerpt") or "",src.get("sender") or ""]).lower()
+            if not all(t in hay for t in terms): return False
+        return True
+    items=[it for it in items if _match(it)]
+    items.sort(key=lambda it:(_when(it),it["created_at"],it["id"]),reverse=True)
+    if cursor:
+        ts,_,cid=str(cursor).partition("|")
+        items=[it for it in items if (_when(it),it["id"])<(ts,cid)]
+    page=items[:limit]
+    groups=[]
+    for it in page:
+        key=_when(it)[:7]
+        if not groups or groups[-1]["month"]!=key:
+            groups.append({"month":key,"memories":[]})
+        groups[-1]["memories"].append(it)
+    return {"groups":groups,"categories":MEMORY_CATEGORIES,"category_counts":counts,
+      "next_cursor":(_when(page[-1])+"|"+page[-1]["id"]) if len(items)>limit and page else None,
+      "has_more":len(items)>limit,"total_visible":len(items),"demo":False,
+      "note":"Only memories you may view. Nothing is invented."}
