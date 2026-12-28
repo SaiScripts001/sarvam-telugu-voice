@@ -15792,5 +15792,59 @@ document.querySelectorAll('.anvi-3d').forEach(el=>mountAnvi(el,()=>window.Anvi?w
 })();
 </script>
 <!--/MOBILE-UX-FIX-->
+<!--SPRINT-EIGHTH-EXPERIENCE-->
+<style>
+#homecomingBtn{margin:6px}
+.hc-back{position:fixed;inset:0;z-index:900;background:rgba(43,28,16,.55);display:none;place-items:end center;padding:12px}
+.hc-back.open{display:grid}
+.hc-card{background:linear-gradient(160deg,#fff8ec,#f7e8cf);color:#3b2a1a;width:min(560px,100%);max-height:92dvh;overflow:auto;border-radius:26px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.hc-card h2{margin:0 0 6px;font-size:28px}.hc-card label{display:block;font-weight:700;margin:14px 0 6px}
+.hc-card input,.hc-card textarea{width:100%;box-sizing:border-box;padding:13px;border-radius:14px;border:1px solid #c9a86a;font-size:16px;background:#fffdf7}
+.hc-count{font-size:42px;font-weight:900;color:#8a5a12;margin:14px 0 2px}.hc-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hc-row button,.hc-wish button{min-height:48px;border:0;border-radius:999px;padding:12px 18px;background:#b7791f;color:#fff;font-weight:800;cursor:pointer}
+.hc-row button.secondary{background:#efe0c3;color:#4a3319}.hc-wish{background:#fffdf7;border-radius:16px;padding:12px;margin-top:10px}
+.hc-wish button{min-height:40px;padding:8px 12px;background:#efe0c3;color:#4a3319}
+@media(min-width:700px){.hc-back{place-items:center}}
+</style>
+<div class="hc-back" id="homecomingBack" role="dialog" aria-modal="true" aria-labelledby="hcTitle">
+ <section class="hc-card">
+  <h2 id="hcTitle">🏠 Days to Home</h2>
+  <p>Count down together to the day someone comes home. Add a wish for that day — nothing is sent without your approval. <small>Saved on this device until family sync is connected.</small></p>
+  <div class="hc-count" id="hcCount">Choose a homecoming day</div><div id="hcWhen"></div>
+  <label for="hcDate">Homecoming date</label><input id="hcDate" type="date">
+  <label for="hcName">Who is coming home?</label><input id="hcName" placeholder="e.g. Sai">
+  <label for="hcWish">A wish for homecoming day</label><textarea id="hcWish" rows="3" placeholder="Amma's filter coffee, first thing…"></textarea>
+  <div class="hc-row"><button id="hcSave" type="button">Save countdown &amp; wish</button><button id="hcCopy" class="secondary" type="button">Copy share preview</button><button id="hcClose" class="secondary" type="button">Close</button></div>
+  <p id="hcStatus" aria-live="polite"></p><div id="hcWishes"></div>
+ </section>
+</div>
+<script>
+(function(){var KEY='anvaya-homecoming-v1';var back=document.getElementById('homecomingBack');
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{wishes:[]}}catch(e){return{wishes:[]}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function render(){var d=load();document.getElementById('hcDate').value=d.date||'';document.getElementById('hcName').value=d.name||'';
+ var c=document.getElementById('hcCount'),w=document.getElementById('hcWhen');
+ if(d.date){var days=Math.ceil((new Date(d.date+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
+  c.textContent=days>0?days+(days===1?' day to home':' days to home'):days===0?'Home today 🏠':'That day has passed — choose the next homecoming';
+  w.textContent=(d.name?d.name+' · ':'')+new Date(d.date+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+ else{c.textContent='Choose a homecoming day';w.textContent=''}
+ document.getElementById('hcWishes').innerHTML=(d.wishes||[]).map(function(x,i){return '<div class="hc-wish">'+esc(x)+' <button type="button" data-hc-del="'+i+'">Remove</button></div>'}).join('');
+ document.querySelectorAll('[data-hc-del]').forEach(function(b){b.onclick=function(){var d=load();d.wishes.splice(+b.dataset.hcDel,1);save(d);render()}});}
+function open(){render();back.classList.add('open')}function close(){back.classList.remove('open')}
+document.getElementById('hcClose').onclick=close;back.addEventListener('click',function(e){if(e.target===back)close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+document.getElementById('hcSave').onclick=function(){var d=load();d.date=document.getElementById('hcDate').value;d.name=document.getElementById('hcName').value.trim();
+ var wish=document.getElementById('hcWish').value.trim();if(wish){d.wishes=d.wishes||[];d.wishes.unshift(wish);document.getElementById('hcWish').value=''}
+ save(d);render();document.getElementById('hcStatus').textContent='Saved on this device. Nothing was sent.'};
+document.getElementById('hcCopy').onclick=function(){var d=load();var text='🏠 Days to Home: '+(d.name||'Someone dear')+' comes home on '+(d.date||'a day we are counting to')+'.'+((d.wishes||[]).length?' Wish: '+d.wishes[0]:'');
+ if(navigator.clipboard)navigator.clipboard.writeText(text);document.getElementById('hcStatus').textContent='Share preview copied — review it before sending anywhere.'};
+function addEntry(){document.querySelectorAll('.mobile-more-grid,.wsh-nav').forEach(function(g){if(g.querySelector('[data-homecoming]'))return;
+ var b=document.createElement('button');b.type='button';b.id='homecomingBtn';b.dataset.homecoming='1';b.textContent='🏠 Days to Home';b.onclick=open;g.appendChild(b)})}
+addEntry();new MutationObserver(addEntry).observe(document.body,{childList:true,subtree:true});
+window.AnvayaHomecoming={open:open};
+})();
+</script>
+<!--/SPRINT-EIGHTH-EXPERIENCE-->
 </body>
 </html>
