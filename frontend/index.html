@@ -16533,19 +16533,16 @@ load();
      Existing Warm/Evening colours are NOT changed: this only scrubs a
      View-Transition wipe between the two existing themes. -->
 <style id="sunset-scroll">
-#sunsetScrollBtn{display:none;position:fixed;left:8px;top:calc(50% + 92px);z-index:655;
- width:34px;min-height:118px;padding:10px 0;border:1px solid #b8925a99;border-radius:999px;cursor:pointer;
- background:linear-gradient(180deg,#ffd9a0,#ff9e6b 55%,#8a4b6b);color:#fff8ec;
- font:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;
- writing-mode:vertical-rl;box-shadow:0 14px 30px -14px rgba(60,38,18,.65);
- transition:background .2s ease,box-shadow .2s ease}
-body[data-route^="home"] #sunsetScrollBtn{display:block}
+#sunsetScrollBtn{width:100%;text-align:left;border:1px solid #b8925a99!important;border-radius:16px;
+ padding:12px 14px;min-height:50px;cursor:pointer;color:#4a2c17!important;
+ background:linear-gradient(90deg,#ffd9a0,#ff9e6b 55%,#c97b8a);font:inherit;font-weight:850;
+ box-shadow:0 10px 24px -16px rgba(60,38,18,.65);transition:background .35s ease,box-shadow .2s ease}
 #sunsetScrollBtn:hover,#sunsetScrollBtn:focus-visible{box-shadow:0 0 0 3px #e3b35588,0 14px 30px -14px rgba(60,38,18,.65)}
-#sunsetScrollBtn[aria-pressed="true"]{background:linear-gradient(180deg,#8a4b6b,#ff9e6b 55%,#ffd9a0)}
-body.elder #sunsetScrollBtn{width:52px;min-height:150px;font-size:16px}
-@media(max-width:820px){#sunsetScrollBtn{left:6px;top:auto;bottom:96px;min-height:104px}}
+#sunsetScrollBtn[aria-pressed="true"]{background:linear-gradient(90deg,#8a4b6b,#ff9e6b 55%,#ffd9a0);color:#fff8ec!important}
+body.elder #sunsetScrollBtn{font-size:1.25rem;min-height:68px}
+.sunset-more-btn{background:linear-gradient(90deg,#ffd9a0,#ff9e6b 55%,#c97b8a)!important}
 #sunsetHint{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(16px);z-index:900;
- padding:12px 22px;border-radius:999px;background:rgba(36,26,18,.92);color:#fff3dd;
+ padding:12px 22px;border-radius:999px;background:rgba(255,243,221,.95);color:#3a2817;
  font:inherit;font-size:16px;font-weight:800;letter-spacing:.02em;pointer-events:none;
  opacity:0;transition:opacity .35s ease,transform .35s ease;box-shadow:0 18px 40px -16px rgba(0,0,0,.6)}
 #sunsetHint.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -16553,6 +16550,7 @@ body.elder #sunsetScrollBtn{width:52px;min-height:150px;font-size:16px}
  background:rgba(255,243,221,.25);overflow:hidden}
 #sunsetHint .sunset-fill{display:block;height:100%;width:0%;border-radius:999px;
  background:linear-gradient(90deg,#ffd9a0,#ff9e6b,#8a4b6b)}
+#sunsetHint.reverse .sunset-fill{background:linear-gradient(90deg,#8a4b6b,#ff9e6b,#ffd9a0)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:1s;animation-timing-function:linear;animation-fill-mode:both}
 ::view-transition-old(root){animation-name:sunset-wipe-old}
 ::view-transition-new(root){animation-name:sunset-wipe-new}
@@ -16571,15 +16569,38 @@ btn.setAttribute("aria-label","Sunset Scroll — scroll to change between Warm a
 var hint=document.createElement("div");
 hint.id="sunsetHint";hint.setAttribute("role","status");hint.setAttribute("aria-live","polite");
 hint.innerHTML='<span class="sunset-text"></span><span class="sunset-bar"><span class="sunset-fill"></span></span>';
-document.body.appendChild(btn);document.body.appendChild(hint);
+document.body.appendChild(hint);
+function placeBtn(){
+ var nav=document.querySelector(".master-nav")||document.querySelector(".wsh-nav");
+ if(nav&&btn.parentNode!==nav)nav.appendChild(btn);
+ var grid=document.querySelector(".mobile-more-grid");
+ if(grid&&!grid.querySelector(".sunset-more-btn")){
+   var m=document.createElement("button");m.type="button";m.className="sunset-more-btn";
+   m.textContent="🌇 Sunset Scroll";
+   m.addEventListener("click",function(){var w=document.querySelector(".mobile-more-wrap");if(w)w.hidden=true;btn.click()});
+   grid.appendChild(m);
+ }
+}
+placeBtn();setTimeout(placeBtn,700);setTimeout(placeBtn,2000);
 var text=hint.querySelector(".sunset-text"),fill=hint.querySelector(".sunset-fill");
 var armed=false,fromEvening=false,progress=0,target=0,raf=0,vt=null,anims=[],touchY=null,started=false;
 var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function clamp(v){return Math.max(0,Math.min(1,v))}
+function paintHint(){
+ /* Hint box itself travels light->dark (Warm->Evening) or dark->light (reverse),
+    following scroll progress, so the colour shows where the light is heading. */
+ var t=fromEvening?1-progress:progress; /* 0 = light box, 1 = dark box */
+ function mix(a,b){return Math.round(a+(b-a)*t)}
+ hint.style.background="rgba("+mix(255,36)+","+mix(243,26)+","+mix(221,18)+",.95)";
+ hint.style.color="rgb("+mix(58,255)+","+mix(40,243)+","+mix(23,221)+")";
+ hint.classList.toggle("reverse",fromEvening);
+}
 function showHint(){
+ if(!armed)return; /* hint appears ONLY after Sunset Scroll tap */
  var to=fromEvening?"Warm":"Evening";
  text.textContent=(fromEvening?"↑":"↓")+" Scroll to lock light — "+to;
  fill.style.width=(progress*100)+"%";
+ paintHint();
  hint.classList.add("show");
 }
 function setEveningClass(on){
@@ -16597,7 +16618,7 @@ function scrub(){
 function loop(){
  progress+=(target-progress)*0.16;           /* clean, smooth easing */
  if(Math.abs(target-progress)<0.0015)progress=target;
- scrub();fill.style.width=(progress*100)+"%";
+ scrub();fill.style.width=(progress*100)+"%";paintHint();
  if(armed&&target>=1&&progress>0.985){raf=0;finish(true);return}
  if(armed&&progress!==target)raf=requestAnimationFrame(loop);
  else raf=0;
@@ -16627,9 +16648,8 @@ function finish(lock){
  setEveningClass(lock?toEvening:fromEvening);
  armed=false;started=false;progress=0;target=0;touchY=null;
  btn.setAttribute("aria-pressed","false");
- text.textContent=lock?("🔒 "+(toEvening?"Evening":"Warm")+" light locked"):"Sunset Scroll cancelled";
- fill.style.width=lock?"100%":"0%";
- setTimeout(function(){hint.classList.remove("show")},1100);
+ /* Lock ayina ventane hint velipovali: disappears immediately on lock/cancel. */
+ hint.classList.remove("show");text.textContent="";fill.style.width="0%";
 }
 function arm(){
  fromEvening=document.body.classList.contains("evening");
