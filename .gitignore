@@ -25,8 +25,13 @@ out/
 .idea/
 .DS_Store
 Thumbs.db
-# Database and media
+
+# Runtime data — never publish (final deadline audit 2026-12-28)
 *.db
-*.sqlite*
+*.sqlite
+*.sqlite3
 backend/data/media/
 media/
+*.webm
+*.ogg
+*.m4a
