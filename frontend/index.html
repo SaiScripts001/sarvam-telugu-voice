@@ -16528,5 +16528,150 @@ load();
  body:not([data-route^="home"]) #notifCollapse{display:none!important}
 }
 </style>
+
+<!-- SUNSET-SCROLL 2026-12-28: fun Warm<->Evening scroll transition.
+     Existing Warm/Evening colours are NOT changed: this only scrubs a
+     View-Transition wipe between the two existing themes. -->
+<style id="sunset-scroll">
+#sunsetScrollBtn{display:none;position:fixed;left:8px;top:calc(50% + 92px);z-index:655;
+ width:34px;min-height:118px;padding:10px 0;border:1px solid #b8925a99;border-radius:999px;cursor:pointer;
+ background:linear-gradient(180deg,#ffd9a0,#ff9e6b 55%,#8a4b6b);color:#fff8ec;
+ font:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;
+ writing-mode:vertical-rl;box-shadow:0 14px 30px -14px rgba(60,38,18,.65);
+ transition:background .2s ease,box-shadow .2s ease}
+body[data-route^="home"] #sunsetScrollBtn{display:block}
+#sunsetScrollBtn:hover,#sunsetScrollBtn:focus-visible{box-shadow:0 0 0 3px #e3b35588,0 14px 30px -14px rgba(60,38,18,.65)}
+#sunsetScrollBtn[aria-pressed="true"]{background:linear-gradient(180deg,#8a4b6b,#ff9e6b 55%,#ffd9a0)}
+body.elder #sunsetScrollBtn{width:52px;min-height:150px;font-size:16px}
+@media(max-width:820px){#sunsetScrollBtn{left:6px;top:auto;bottom:96px;min-height:104px}}
+#sunsetHint{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(16px);z-index:900;
+ padding:12px 22px;border-radius:999px;background:rgba(36,26,18,.92);color:#fff3dd;
+ font:inherit;font-size:16px;font-weight:800;letter-spacing:.02em;pointer-events:none;
+ opacity:0;transition:opacity .35s ease,transform .35s ease;box-shadow:0 18px 40px -16px rgba(0,0,0,.6)}
+#sunsetHint.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#sunsetHint .sunset-bar{display:block;height:5px;margin-top:8px;border-radius:999px;
+ background:rgba(255,243,221,.25);overflow:hidden}
+#sunsetHint .sunset-fill{display:block;height:100%;width:0%;border-radius:999px;
+ background:linear-gradient(90deg,#ffd9a0,#ff9e6b,#8a4b6b)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:1s;animation-timing-function:linear;animation-fill-mode:both}
+::view-transition-old(root){animation-name:sunset-wipe-old}
+::view-transition-new(root){animation-name:sunset-wipe-new}
+@keyframes sunset-wipe-old{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}}
+@keyframes sunset-wipe-new{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@media(prefers-reduced-motion:reduce){#sunsetHint{transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+var btn=document.createElement("button");
+btn.id="sunsetScrollBtn";btn.type="button";
+btn.textContent="🌇 Sunset Scroll";
+btn.setAttribute("aria-pressed","false");
+btn.setAttribute("aria-label","Sunset Scroll — scroll to change between Warm and Evening light");
+var hint=document.createElement("div");
+hint.id="sunsetHint";hint.setAttribute("role","status");hint.setAttribute("aria-live","polite");
+hint.innerHTML='<span class="sunset-text"></span><span class="sunset-bar"><span class="sunset-fill"></span></span>';
+document.body.appendChild(btn);document.body.appendChild(hint);
+var text=hint.querySelector(".sunset-text"),fill=hint.querySelector(".sunset-fill");
+var armed=false,fromEvening=false,progress=0,target=0,raf=0,vt=null,anims=[],touchY=null,started=false;
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function clamp(v){return Math.max(0,Math.min(1,v))}
+function showHint(){
+ var to=fromEvening?"Warm":"Evening";
+ text.textContent=(fromEvening?"↑":"↓")+" Scroll to lock light — "+to;
+ fill.style.width=(progress*100)+"%";
+ hint.classList.add("show");
+}
+function setEveningClass(on){
+ document.body.classList.toggle("evening",on);
+ var l=document.getElementById("themeLabel");
+ if(l)l.textContent=on?"Morning":"Evening";
+ var t=document.getElementById("themeToggle");
+ if(t)t.setAttribute("aria-pressed",on?"true":"false");
+}
+function scrub(){
+ if(!anims.length)return;
+ var t=clamp(progress)*1000;
+ anims.forEach(function(a){try{a.currentTime=t}catch(e){}});
+}
+function loop(){
+ progress+=(target-progress)*0.16;           /* clean, smooth easing */
+ if(Math.abs(target-progress)<0.0015)progress=target;
+ scrub();fill.style.width=(progress*100)+"%";
+ if(armed&&target>=1&&progress>0.985){raf=0;finish(true);return}
+ if(armed&&progress!==target)raf=requestAnimationFrame(loop);
+ else raf=0;
+}
+function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+function beginTransition(){
+ if(started)return;started=true;
+ var toEvening=!fromEvening;
+ if(reduced||!document.startViewTransition){
+   /* Fallback: existing theme flips at the end; hint bar still scrubs. */
+   vt=null;anims=[];return;
+ }
+ vt=document.startViewTransition(function(){setEveningClass(toEvening)});
+ if(vt.ready&&vt.ready.then)vt.ready.then(function(){
+   anims=document.getAnimations().filter(function(a){
+     return a.effect&&a.effect.pseudoElement&&
+       /view-transition-(old|new)/.test(a.effect.pseudoElement);
+   });
+   anims.forEach(function(a){try{a.pause()}catch(e){}});
+   scrub();
+ }).catch(function(){anims=[]});
+}
+function finish(lock){
+ var toEvening=!fromEvening;
+ if(vt&&vt.skipTransition)try{vt.skipTransition()}catch(e){}
+ vt=null;anims=[];
+ setEveningClass(lock?toEvening:fromEvening);
+ armed=false;started=false;progress=0;target=0;touchY=null;
+ btn.setAttribute("aria-pressed","false");
+ text.textContent=lock?("🔒 "+(toEvening?"Evening":"Warm")+" light locked"):"Sunset Scroll cancelled";
+ fill.style.width=lock?"100%":"0%";
+ setTimeout(function(){hint.classList.remove("show")},1100);
+}
+function arm(){
+ fromEvening=document.body.classList.contains("evening");
+ armed=true;started=false;progress=0;target=0;
+ btn.setAttribute("aria-pressed","true");
+ showHint();
+}
+btn.addEventListener("click",function(){armed?finish(false):arm()});
+function feed(delta){
+ if(!armed)return;
+ /* Warm->Evening: scroll down. Evening->Warm: scroll up. Reverse scroll rewinds. */
+ var d=fromEvening?-delta:delta;
+ if(d>0)beginTransition();
+ target=clamp(target+d/620);
+ showHint();kick();
+
+}
+window.addEventListener("wheel",function(e){
+ if(!armed)return;
+ e.preventDefault();e.stopPropagation();
+ feed(e.deltaY*(e.deltaMode===1?33:1));
+},{passive:false,capture:true});
+window.addEventListener("touchstart",function(e){
+ if(armed&&e.touches.length===1)touchY=e.touches[0].clientY;
+},{passive:true,capture:true});
+window.addEventListener("touchmove",function(e){
+ if(!armed||touchY===null||e.touches.length!==1)return;
+ e.preventDefault();e.stopPropagation();
+ var y=e.touches[0].clientY;
+ feed((touchY-y)*2.2);touchY=y;
+},{passive:false,capture:true});
+window.addEventListener("touchend",function(){touchY=null},{passive:true,capture:true});
+window.addEventListener("keydown",function(e){
+ if(!armed)return;
+ if(e.key==="Escape")finish(false);
+ else if(e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();feed(140)}
+ else if(e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();feed(-140)}
+},true);
+window.AnvayaSunsetScroll={arm:arm,cancel:function(){if(armed)finish(false)},
+ state:function(){return{armed:armed,fromEvening:fromEvening,progress:progress,target:target}}};
+})();
+</script>
+<!-- /SUNSET-SCROLL -->
 </body>
 </html>
