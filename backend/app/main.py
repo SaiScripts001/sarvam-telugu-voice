@@ -84,12 +84,14 @@ _LOCAL_ORIGINS = [
     for host in ("127.0.0.1", "localhost")
     for port in (3000, 5173, 5500, 8000, 8080)
 ]
+_PAGES_ORIGINS = ["https://saiscripts001.github.io",
+                  "https://rohithyalla718-pixel.github.io"]
 _EXTRA_ORIGINS = [o.strip() for o in os.environ.get(
     "ANVAYA_CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_LOCAL_ORIGINS + _EXTRA_ORIGINS,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_origins=_LOCAL_ORIGINS + _PAGES_ORIGINS + _EXTRA_ORIGINS,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", access.SESSION_HEADER,
                    "X-World-Session", "Authorization"],
     expose_headers=["X-Anvaya-Mode", "X-Anvaya-Free-Remaining"],
