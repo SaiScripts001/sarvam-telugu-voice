@@ -129,3 +129,100 @@ def voice_turn(member,audio,filename,language="unknown",reply_language=None,api_
             "stages":{"saaras":"ok","sarvam_105b":"ok" if kind=="general" or result.get("live_ai") else "not_needed",
                       "mayura":mayura_stage,"bulbul":bulbul_stage},
             "retry":bool(speak and not audio_b64)}
+
+# --- Contextual intelligence (P1): minimum authorised screen context only ---
+CONTEXT_TYPES=("memory","message","event","experience")
+def _names(member):
+    c=p0.connect(); return {r["id"]:r["name"] for r in c.execute("SELECT id,name FROM members WHERE family_id=?",(member["family_id"],))}
+def _action(name,label,requires_confirmation=False,requires_key=False,endpoint=None):
+    return {"name":name,"label":label,"requires_confirmation":requires_confirmation,
+            "requires_sarvam_key":requires_key,"endpoint":endpoint,"auto_execute":False}
+def contextual(member,context_type,context_id,intent="explain",question="",api_key=None):
+    """Explain/suggest from one explicitly opened, authorised item.
+    Extractive/factual only: no invented details, no auto-send/action.
+    Invisible/cross-family items 404 via each system's own permission check."""
+    ctype=(context_type or "").strip().lower(); cid=(context_id or "").strip()
+    intent=(intent or "explain").strip().lower()[:40]
+    if ctype not in CONTEXT_TYPES: raise p0.P0Error(422,"Please check","That context type is not supported.",retry=False)
+    if not cid: raise p0.P0Error(422,"Context needed","Open a memory, message, event or experience first.",retry=False)
+    if len(question or "")>1000: raise p0.P0Error(422,"Question too long","Please shorten your question.",retry=False)
+    names=_names(member); draft=None; sources=[]; actions=[]; suggestions=[]
+    if ctype=="memory":
+        c=p0.connect(); row=family_ai._mem_row(c,member,cid)
+        if not family_ai._can_view(c,member,row): raise p0.P0Error(404,"Not found","That memory was not found.",retry=False)
+        item=family_ai._mem_dict(c,member,row); src=item.get("source") or {}
+        if src: sources=[src]
+        title=item["title"] or "Untitled memory"
+        answer=(f"This memory is “{title}” ({item['visibility']}, saved {item['created_at'][:10]}"
+                + (f", category {item['category']}" if item.get("category") else "")
+                + (f", happened {item['occurred_on']}" if item.get("occurred_on") else "") + ").")
+        if item.get("description"): answer+=f" Description: {item['description']}"
+        if src: answer+=f" Source: {src.get('sender','Family')} on {str(src.get('created_at',''))[:10]}: {src.get('excerpt') or '[voice message]'}"
+        else: answer+=" Its source message is no longer available, so I cannot describe more."
+        suggestions=["Create a story from this authorised memory","Add it to a collection","Share it with a chosen family member"]
+        actions=[_action("create_story","Create story",True),_action("organise","Organise into a collection",True),
+                 _action("share","Share with family",True)]
+        if intent in ("story","create_story"):
+            draft={"kind":"story_preview","text":f"{title}\n{src.get('excerpt','') if src else ''}".strip(),
+                   "requires_confirmation":True,"sent":False,"note":"Preview only — built only from this stored memory."}
+    elif ctype=="message":
+        row=p0.get_message(member,cid)  # sender/recipient/circle only
+        item=p0.msg_dict(row); sender=names.get(item["sender_id"],"Family")
+        text=item["body"] or item["transcript"] or ""
+        sources=[{"message_id":item["id"],"sender":sender,"created_at":item["created_at"],"excerpt":text[:240]}]
+        answer=f"{sender} sent this {item['kind']} message on {item['created_at'][:10]}"
+        answer+=f": {text}" if text else " (voice message; no transcript stored yet)."
+        if intent in ("summarise","summarize","summary") and item["scope"]=="direct":
+            other=item["recipient_id"] if item["sender_id"]==member["id"] else item["sender_id"]
+            hist=p0.history(member,other,limit=20)
+            lines=[f"- {names.get(h['sender_id'],'Family')}: {(h['body'] or h['transcript'] or '[voice]')[:160]}" for h in reversed(hist)]
+            answer="Authorised conversation summary (recent messages only):\n"+"\n".join(lines)
+            sources=[{"message_id":h["id"],"sender":names.get(h["sender_id"],"Family"),"created_at":h["created_at"]} for h in hist]
+        suggestions=["Draft a reply","Translate this message","Read it aloud"]
+        actions=[_action("draft_reply","Draft a reply"),_action("translate","Translate",False,True),
+                 _action("read_aloud","Read aloud",False,True),_action("send_reply","Send reply",True,False,"/anvi/draft")]
+        if intent in ("draft_reply","reply","suggest_response"):
+            recipient_id=item["sender_id"] if item["sender_id"]!=member["id"] else item["recipient_id"]
+            draft={"kind":"reply","recipient_id":recipient_id,"recipient":names.get(recipient_id,"Family"),
+                   "reply_to":item["id"],"text":"","requires_confirmation":True,"sent":False,
+                   "note":"Write or edit your reply, preview it, then explicitly confirm — Anvi never auto-sends."}
+        if intent in ("translate","read_aloud") and not api_key:
+            answer+=" Live translation/read-aloud needs the Sarvam key (NOT CONFIGURED); the original message above is unchanged."
+    elif ctype=="event":
+        from app.services import calendar as _cal
+        c=p0.connect(); _cal._init(c); item=_cal._dict(c,member,_cal._get(c,member,cid))
+        answer=(f"“{item['title']}” is a {item['kind_label']} on {str(item['starts_at'])[:10]}"
+                + (f" ({item['days_until']} days away)" if item.get("days_until") is not None else "")
+                + f". Visibility: {item['visibility']}. Your status: {item['my_status'] or 'not responded'}.")
+        if item.get("description"): answer+=f" {item['description']}"
+        suggestions=["Prepare a reminder","Draft an invitation","Suggest a family activity around it"]
+        actions=[_action("prepare_reminder","Prepare reminder",True),_action("draft_invitation","Draft invitation"),
+                 _action("send_invitation","Send invitation",True)]
+        if intent in ("reminder","prepare_reminder"):
+            draft={"kind":"reminder","text":f"Reminder: {item['title']} on {str(item['starts_at'])[:10]}",
+                   "requires_confirmation":True,"sent":False,"note":"Preview only — nothing scheduled or sent yet."}
+        if intent in ("invitation","draft_invitation"):
+            draft={"kind":"invitation","text":f"You are warmly invited: {item['title']} on {str(item['starts_at'])[:10]}.",
+                   "requires_confirmation":True,"sent":False,"note":"Preview only — confirm recipients before sending."}
+    else:  # experience
+        from app.services import experiences as _exp
+        c,row=_exp._get(member,cid); item=_exp._dict(c,row)
+        author=names.get(item["author_id"],"Family")
+        answer=f"“{item['title'] or item['kind_label']}” is a {item['kind_label']} shared by {author} on {item['created_at'][:10]}."
+        if item["body"]: answer+=f" {item['body']}"
+        if item["responses"]:
+            answer+=f" {len(item['responses'])} authorised response(s): " + "; ".join(
+                f"{names.get(r['author_id'],'Family')}: {r['body'][:120]}" for r in item["responses"][-5:])
+        else: answer+=" No responses yet."
+        suggestions=["Help me participate","Summarise responses","Suggest a follow-up activity"]
+        actions=[_action("participate","Help me participate"),_action("respond","Post a response",True,False,f"/experiences/{cid}/responses"),
+                 _action("follow_up","Suggest follow-up")]
+        if intent in ("participate","respond","follow_up"):
+            draft={"kind":"experience_response","experience_id":cid,"text":"",
+                   "requires_confirmation":True,"sent":False,
+                   "note":"Write your response and confirm before posting — nothing is posted automatically."}
+    _log(member,"contextual",ctype+":"+intent)
+    return {"context_type":ctype,"context_id":cid,"intent":intent,"answer":answer,
+            "item":item,"sources":sources,"suggestions":suggestions,"actions":actions,
+            "draft":draft,"auto_send":False,"live_ai":False,
+            "sarvam_configured":bool(api_key),"demo":False}
