@@ -15197,7 +15197,7 @@ function showMain(){panel.querySelector(".p0-auth").hidden=!!me;panel.querySelec
   var o=el("option",null,m.name+(m.relationship?" · "+m.relationship:""));o.value=m.id;sel.appendChild(o);});}
 function refresh(){if(!api){status("Demo preview — connect the Anvaya backend for real family messages.");return;}
  if(!token){status("Create your family or join with an invitation code.");showMain();return;}
- call("/p0/me").then(function(j){me=j.member;members=j.members;showMain();
+ return call("/p0/me").then(function(j){me=j.member;members=j.members;showMain();
   status("Connected as "+me.name+" · real family messages");
   return call("/p0/inbox");}).then(function(j){render(j.messages||[]);})
  .catch(function(e){status(e.message);});}
@@ -16330,7 +16330,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
-var me=null,members=[],scope="circle",otherId="",replyTo=null,rec=null,chunks=[],blob=null,recStart=0,lastClientId="",pendingFd=null;
+var me=null,members=[],scope="circle",otherId="",replyTo=null,rec=null,chunks=[],blob=null,recStart=0,lastClientId="",pendingFd=null,arrivalId=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function headers(json){var h={};var t=tok();if(t)h.Authorization="Bearer "+t;
  var s=sessionStorage.getItem("anvaya-session");if(s)h["X-Anvaya-Session"]=s;
@@ -16359,6 +16359,10 @@ panel.innerHTML="<h3>💬 Family Circle &amp; replies</h3><p class='cm-status' a
 var style=el("style");style.textContent=
 ".cm-panel{margin:16px;padding:18px;border-radius:20px}.cm-panel button,.cm-panel input,.cm-panel select{min-height:48px;margin:4px;padding:8px 12px;border-radius:12px;font-size:16px}"+
 ".cm-msg{padding:10px;border-top:1px solid #0002}.cm-quote{border-left:4px solid #c9973f;background:#00000008;padding:6px 10px;border-radius:8px;margin:6px 0;font-size:.92em}"+
+".cm-msg.cm-arrival{outline:2px solid #b8925a;outline-offset:2px;border-radius:16px;background:linear-gradient(160deg,#fff8ec,#f7ead2);box-shadow:0 18px 40px -18px rgba(92,58,33,.55);transition:background .6s,box-shadow .6s}"+
+"body.evening .cm-msg.cm-arrival{background:linear-gradient(160deg,#3a2c1e,#2c2117);color:#f7ead2}"+
+".cm-arrival-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700;color:#8a6428;margin-bottom:8px}"+
+"@media(prefers-reduced-motion:reduce){.cm-msg.cm-arrival{transition:none}}"+
 ".cm-replyctx{background:#fdf3df;border:1px solid #e5d3ae;padding:8px;border-radius:12px;margin:8px 0}.cm-unread{font-weight:700}";
 document.head.appendChild(style);
 function st(x){panel.querySelector(".cm-status").textContent=x;}
@@ -16387,7 +16391,14 @@ function render(list){
  var box=panel.querySelector(".cm-list");box.innerHTML="";
  if(!list.length){box.appendChild(el("p",null,scope==="circle"?"No Family Circle messages yet — say hello to everyone.":"No messages yet."));return;}
  list.forEach(function(m){
-  var d=el("div","cm-msg");
+  var d=el("div","cm-msg");d.dataset.mid=m.id;d.tabIndex=-1;
+  if(m.id===arrivalId){d.classList.add("cm-arrival");
+   var bar=el("div","cm-arrival-bar");
+   bar.appendChild(el("span",null,"✦ You arrived at this moment from home. Press play when you are ready."));
+   var mr=el("button",null,"Mark as read");mr.type="button";
+   (function(mid){mr.onclick=function(){call("/p0/read",{method:"POST",json:{message_ids:[mid]}})
+     .then(function(){arrivalId=null;load(true);}).catch(function(e){st(e.message);});};})(m.id);
+   bar.appendChild(mr);d.appendChild(bar);}
   d.appendChild(el("strong",null,nameOf(m.sender_id)+
    (m.scope==="circle"?" · Family Circle":" → "+nameOf(m.recipient_id))+
    " · "+new Date(m.created_at).toLocaleString()+
@@ -16419,10 +16430,10 @@ function render(list){
   }
   box.appendChild(d);});
  box.scrollTop=box.scrollHeight;}
-function load(){
+function load(peek){
  if(!api){st("Demo preview — connect the Anvaya backend for Family Circle.");return;}
  if(!tok()){st("Create or join your real family first (Real family messages).");return;}
- call("/p0/me").then(function(j){me=j.member;members=j.members;
+ return call("/p0/me").then(function(j){me=j.member;members=j.members;
   var sel=panel.querySelector(".cm-to");var keep=sel.value;sel.innerHTML="";
   var o0=el("option",null,"Direct message…");o0.value="";sel.appendChild(o0);
   members.filter(function(m){return m.id!==me.id;}).forEach(function(m){
@@ -16430,9 +16441,9 @@ function load(){
   sel.value=keep;
   return call("/p0/unread");}).then(function(u){
   panel.querySelector(".cm-unread").textContent=u.total?("Unread: "+u.total+(u.circle?" ("+u.circle+" in Circle)":"")):"";
-  if(scope==="circle")return call("/p0/circle");
+  if(scope==="circle")return call("/p0/circle"+(peek?"?peek=1":""));
   if(!otherId){render([]);st("Choose a family member, or use Family Circle.");return null;}
-  return call("/p0/conversations/"+otherId);
+  return call("/p0/conversations/"+otherId+(peek?"?peek=1":""));
  }).then(function(j){if(j){render(j.messages||[]);
   st(scope==="circle"?"Family Circle — everyone in your family can reply with text or voice.":
      "Direct conversation — reply with text or voice, whichever feels natural.");}})
@@ -16502,10 +16513,31 @@ panel.querySelector(".cm-send-voice").onclick=function(){
  fd.append("audio",blob,"voice.webm");
  sendFd(fd).then(function(){blob=null;panel.querySelector(".cm-preview").hidden=true;
   panel.querySelector(".cm-send-voice").disabled=true;st("Voice sent.");}).catch(function(){});};
-function mount(){var host=document.querySelector("main")||document.body;
+function mount(){var host=document.querySelector(".wsh-main")||document.querySelector("main")||document.body;
  if(!panel.isConnected)host.appendChild(panel);}
+/* Notification gateway: open the ACTUAL conversation, locate the exact
+   original message by stable ID, highlight it. Never autoplays. Peek
+   load does not mark the message read; explicit Mark-read does. */
+window.AnvayaMessages={open:function(scopeWanted,other,messageId){
+  scope=scopeWanted==="circle"?"circle":"direct"; if(other)otherId=other; clearReply();
+  arrivalId=messageId;
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+  return Promise.resolve(load(true)).then(function(){
+    return new Promise(function(res){setTimeout(function(){
+      var d=panel.querySelector('[data-mid="'+messageId+'"]');
+      if(!d){arrivalId=null;st("That exact message could not be found here.");res(false);return;}
+      d.classList.add("cm-arrival");d.scrollIntoView({behavior:"smooth",block:"center"});
+      try{d.focus({preventScroll:true});}catch(e){}
+      setTimeout(function(){if(arrivalId===messageId){arrivalId=null;
+        var x=panel.querySelector('[data-mid="'+messageId+'"]');
+        if(x){x.classList.remove("cm-arrival");
+          var b=x.querySelector(".cm-arrival-bar");if(b)b.remove();}}},9000);
+      res(true);
+    },350);});
+  });
+}};
 mount();setInterval(mount,3000);
-setInterval(function(){if(!document.hidden&&tok())load();},30000);
+setInterval(function(){if(!document.hidden&&tok())load(true);},30000);
 load();
 })();
 </script>
@@ -16804,5 +16836,212 @@ decorate();window.AnvayaGalleryStack={refresh:decorate};
 })();
 </script>
 <!-- /GALLERY-STACK -->
+<!-- LIVING-NOTIFICATIONS: Moments that find their way home.
+     Real notification records -> resolve -> exact original content.
+     A notification is a gateway, never the destination. No autoplay.
+     Demo sample only when no real family session, clearly labelled. -->
+<style id="living-notif-css">
+#wshContextBody .master-notifs.ln{font-family:inherit;color:#1e1915}
+.ln-head{padding:6px 2px 12px;border-bottom:1px solid #b8925a55}
+.ln-kicker{letter-spacing:.22em;text-transform:uppercase;font-size:11px;font-weight:800;color:#b8925a;margin:0}
+.ln-h3{display:block;color:#1e1915;font-size:26px;margin:4px 0 2px;font-weight:800;line-height:1.2}
+.ln-sub{color:#6e735b;margin:0;font-size:14px;line-height:1.5}
+.ln-unread{display:inline-block;background:#5c3a21;color:#f7f4ef;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:800;margin-top:8px}
+.ln-filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.ln-filters button{border:1px solid #b8925a88;background:#fffdf8;color:#5c3a21;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+.ln-filters button[aria-pressed="true"]{background:#5c3a21;color:#f7f4ef;border-color:#5c3a21}
+.ln-group{letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:800;color:#6e735b;margin:16px 2px 8px}
+.ln-card{display:flex;gap:12px;width:100%;text-align:left;border:1px solid #e4d5b8;background:linear-gradient(160deg,#fffdf8,#f7f4ef);border-radius:20px;padding:14px;margin:0 0 10px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 14px 30px -22px rgba(92,58,33,.55);transition:transform .35s cubic-bezier(.22,.8,.24,1),box-shadow .35s}
+.ln-card:hover,.ln-card:focus-visible{transform:translateY(-2px);box-shadow:0 22px 38px -20px rgba(92,58,33,.6);outline:2px solid #b8925a;outline-offset:2px}
+.ln-card.ln-lift{transform:translateY(-3px) scale(1.015)}
+.ln-card.unread{border-left:4px solid #b8925a}
+.ln-ava{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#e8cf9f,#b8925a);color:#fff;font-weight:900;font-size:19px;box-shadow:inset 0 -6px 12px rgba(92,58,33,.35)}
+.ln-main{flex:1;min-width:0}
+.ln-title{display:block;font-weight:800;font-size:15.5px;line-height:1.35}
+.ln-body{display:block;color:#5c4a36;font-size:13.5px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.ln-meta{display:block;color:#6e735b;font-size:12px;margin-top:5px}
+.ln-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b8925a;margin-right:6px}
+.ln-voice{display:flex;align-items:center;gap:10px;margin-top:9px;background:#f3ead8;border:1px solid #e4d5b8;border-radius:14px;padding:8px 11px}
+.ln-play{flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:0;background:#5c3a21;color:#f7f4ef;font-size:15px;cursor:pointer}
+.ln-wave{display:flex;align-items:center;gap:2.5px;height:26px;flex:1}
+.ln-wave i{width:3px;border-radius:3px;background:#b8925a;display:block}
+.ln-dur{font-size:12.5px;font-weight:800;color:#5c3a21;white-space:nowrap}
+.ln-featured{border:1px solid #b8925a;background:linear-gradient(155deg,#fff8ec,#f1e2c4 55%,#e7d3ac);padding:18px;border-radius:24px}
+.ln-featured .ln-title{font-size:18px}
+.ln-anvi{display:block;margin-top:10px;background:#eef0e6;border:1px solid #6e735b55;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#3c4230}
+.ln-anvi button{margin-top:7px;border:1px solid #6e735b;background:#fffdf8;color:#3c4230;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:36px}
+.ln-empty{text-align:center;padding:28px 14px;color:#6e735b}
+.ln-empty b{color:#5c3a21;font-size:17px}
+.ln-status{font-size:13.5px;color:#8a6428;min-height:20px;margin:8px 2px}
+.ln-markall{border:0;background:none;color:#8a6428;font:inherit;font-weight:800;cursor:pointer;padding:6px 2px;min-height:36px}
+body.evening #wshContextBody .master-notifs.ln{color:#f7ead2}
+body.evening .ln-card{background:linear-gradient(160deg,#332619,#241b12);border-color:#b8925a66;color:#f7ead2}
+body.evening .ln-featured{background:linear-gradient(155deg,#3d2d1b,#2c2117)}
+body.evening .ln-h3{color:#f7ead2}body.evening .ln-body{color:#e6d3ae}body.evening .ln-sub,body.evening .ln-meta{color:#b9c0a4}
+body.evening .ln-voice{background:#241b12;border-color:#b8925a55}
+body.evening .ln-filters button{background:#2c2117;color:#f7ead2}
+body.evening .ln-filters button[aria-pressed="true"]{background:#b8925a;color:#1e1915}
+body.evening .ln-anvi{background:#232a1e;color:#dfe6cf}
+body.elder .ln-card{padding:20px}.ln-card{min-height:56px}
+@media(prefers-reduced-motion:reduce){.ln-card{transition:none}.ln-card:hover{transform:none}}
+</style>
+<script>/*LIVING-NOTIFICATIONS:JS*/
+(function(){"use strict";
+var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
+ if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
+ if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ return "";}catch(e){return "";}})();
+function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
+function call(path,method,json){var h={Authorization:"Bearer "+tok(),"Content-Type":"application/json"};
+ return fetch(api+path,{method:method||"GET",headers:h,body:json?JSON.stringify(json):undefined}).then(function(r){
+  if((r.headers.get("content-type")||"").indexOf("audio")>=0){if(!r.ok)throw new Error("Recording unavailable.");return r.blob();}
+  return r.json().catch(function(){return{};}).then(function(j){
+   if(!r.ok)throw new Error((j.error&&j.error.message)||"Please try again.");return j;});});}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+var TYPES={voice:"Voice",message:"Messages",reply:"Replies",circle:"Family Circle",
+ memory:"Memories",experience:"Experiences",event:"Calendar",anvi:"Anvi",gallery:"Gallery"};
+var filter="all",items=[],unreadN=0,loading=false;
+function when(ts){var d=new Date(ts),now=new Date();
+ var day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();};
+ var diff=Math.round((day(now)-day(d))/864e5);
+ var time=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+ if(diff===0)return "Today · "+time; if(diff===1)return "Yesterday · "+time;
+ return d.toLocaleDateString([],{day:"numeric",month:"short"})+" · "+time;}
+function groupOf(ts){var d=new Date(ts),now=new Date();
+ var day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();};
+ var diff=Math.round((day(now)-day(d))/864e5);
+ return diff===0?"Today":diff===1?"Yesterday":"Earlier";}
+function wave(){var w=el("span","ln-wave");w.setAttribute("aria-hidden","true");
+ for(var i=0;i<22;i++){var b=el("i");b.style.height=(6+Math.round(17*Math.abs(Math.sin(i*1.35))))+"px";w.appendChild(b);}
+ return w;}
+function anviLine(n){
+ if(n.type==="voice")return "🪔 Anvi: "+(n.sender_name||"Family")+" sent you a voice message. Would you like to listen?";
+ if(n.type==="reply")return "🪔 Anvi: "+(n.sender_name||"Family")+" replied to your message.";
+ if(n.type==="circle")return "🪔 Anvi: A new moment arrived in your Family Circle.";
+ if(n.type==="memory")return "🪔 Anvi: A family memory was shared with you.";
+ if(n.type==="event")return "🪔 Anvi: A family event needs your attention.";
+ if(n.type==="experience")return "🪔 Anvi: A family experience is waiting for you.";
+ return null;}
+function card(n,featured){
+ var b=el("button","ln-card"+(n.read?"":" unread")+(featured?" ln-featured":""));b.type="button";
+ b.dataset.nid=n.id;b.setAttribute("aria-label",n.title+(n.read?"":", unread"));
+ var name=n.sender_name||"Anvaya";
+ b.appendChild(el("span","ln-ava",name.charAt(0).toUpperCase()));
+ var main=el("span","ln-main");
+ main.appendChild(el("span","ln-title",n.title));
+ if(n.body)main.appendChild(el("span","ln-body",n.body));
+ var isVoice=n.message&&n.message.kind==="voice"&&!n.message.deleted;
+ if(isVoice){
+  var v=el("span","ln-voice");
+  var play=el("span","ln-play","▶");play.setAttribute("role","button");
+  play.setAttribute("aria-label","Play voice preview");play.tabIndex=0;
+  var playIt=function(ev){ev.stopPropagation();ev.preventDefault();
+   if(!n.message_id)return;
+   call("/p0/messages/"+n.message_id+"/audio").then(function(bl){
+    new Audio(URL.createObjectURL(bl)).play();})
+   .catch(function(e){status(e.message);});};
+  play.addEventListener("click",playIt);
+  play.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" ")playIt(ev);});
+  v.appendChild(play);v.appendChild(wave());
+  v.appendChild(el("span","ln-dur",n.message.duration_ms?Math.max(1,Math.round(n.message.duration_ms/1000))+"s":"Voice"));
+  main.appendChild(v);
+  if(n.message.transcript)main.appendChild(el("span","ln-body","“"+n.message.transcript+"”"));
+ }
+ if(n.reply_to)main.appendChild(el("span","ln-meta","↩ Reply to your earlier message"));
+ var meta=el("span","ln-meta");
+ if(!n.read){var dot=el("span","ln-dot");meta.appendChild(dot);}
+ meta.appendChild(document.createTextNode((TYPES[n.type]||"Moment")+" · "+when(n.created_at)+(n.read?"":" · Unread")));
+ main.appendChild(meta);
+ if(featured){var line=anviLine(n);if(line){var a=el("span","ln-anvi",line);main.appendChild(a);}}
+ b.appendChild(main);
+ b.addEventListener("click",function(){openNotif(n,b);});
+ return b;}
+var sec=null;
+function status(x){if(sec){var s=sec.querySelector(".ln-status");if(s)s.textContent=x||"";}}
+function render(){
+ var body=document.querySelector("#wshContextBody");if(!body)return;
+ var old=body.querySelector(".master-notifs");if(old)old.remove();
+ sec=el("section","master-notifs ln");sec.setAttribute("aria-label","Your Family Moments");
+ var head=el("div","ln-head");
+ head.appendChild(el("p","ln-kicker","Moments that find their way home"));
+ head.appendChild(el("div","ln-h3","Your Family Moments"));
+ head.appendChild(el("p","ln-sub","Little moments from home, arriving gently. Tap one to step into the actual moment."));
+ var u=el("span","ln-unread master-unread",unreadN?unreadN+" unread":"All caught up");
+ head.appendChild(u);sec.appendChild(head);
+ var present={};items.forEach(function(n){present[n.type]=1;});
+ var filters=[["all","All"],["unread","Unread"]].concat(
+  Object.keys(TYPES).filter(function(t){return present[t];}).map(function(t){return[t,TYPES[t]];}));
+ var fbar=el("div","ln-filters");
+ filters.forEach(function(f){var fb=el("button",null,f[1]);fb.type="button";
+  fb.setAttribute("aria-pressed",String(filter===f[0]));
+  fb.onclick=function(){filter=f[0];render();};fbar.appendChild(fb);});
+ sec.appendChild(fbar);
+ if(unreadN){var ma=el("button","ln-markall","Mark all read");ma.type="button";
+  ma.onclick=function(){call("/notifications/read-all","POST",{}).then(load).catch(function(e){status(e.message);});};
+  sec.appendChild(ma);}
+ sec.appendChild(el("p","ln-status"));
+ var list=items.filter(function(n){return filter==="all"||(filter==="unread"?!n.read:n.type===filter);});
+ if(!list.length){
+  var em=el("div","ln-empty");em.appendChild(el("b",null,"Home is quiet, in a good way."));
+  em.appendChild(el("p",null,tok()?"No moments here yet. When family reaches out, it will find its way here."
+   :"Create or join your real family to receive moments from home."));
+  sec.appendChild(em);
+ }else{
+  var featuredId=null;
+  var firstUnread=list.filter(function(n){return !n.read;})[0];
+  if(firstUnread&&filter==="all")featuredId=firstUnread.id;
+  var lastGroup=null;
+  list.forEach(function(n){
+   var g=groupOf(n.created_at);
+   if(g!==lastGroup){sec.appendChild(el("p","ln-group",g));lastGroup=g;}
+   sec.appendChild(card(n,n.id===featuredId));});
+ }
+ if(!tok())sec.appendChild(el("p","ln-meta","Sample family — illustrated demo. Real moments appear after you create or join your family."));
+ body.appendChild(sec);
+}
+function load(){
+ if(loading)return; if(!api||!tok()){items=[];unreadN=0;render();return;}
+ loading=true;
+ call("/notifications/history").then(function(j){
+  items=j.notifications||[];unreadN=j.unread||0;loading=false;render();
+ }).catch(function(){loading=false;render();});
+}
+function scrollPanel(sel,label){
+ var p=document.querySelector(sel);
+ if(p){p.scrollIntoView({behavior:"smooth",block:"start"});
+  p.classList.add("cm-arrival");setTimeout(function(){p.classList.remove("cm-arrival");},4000);
+  status(label||"");}
+ else status("That part of home is still loading — try again in a moment.");
+}
+function openNotif(n,btn){
+ btn.classList.add("ln-lift");
+ var done=function(){btn.classList.remove("ln-lift");};
+ if(!tok()){status("Create or join your real family first — then this moment opens for real.");done();return;}
+ call("/notifications/"+n.id+"/resolve").then(function(r){
+  if(!r.available){status(r.message||"This moment is no longer available.");done();return;}
+  document.body.classList.remove("master-drawer-open");
+  var finish=function(){call("/notifications/"+n.id+"/read","POST",{}).then(load).catch(function(){});done();};
+  if(r.destination==="conversation"&&window.AnvayaMessages){
+   window.AnvayaMessages.open(r.scope,r.other_id,r.message_id).then(function(ok){
+    if(ok)finish();else{status("That exact message could not be found.");done();}});
+  }else if(r.destination==="event"){scrollPanel("#ecoPanel","Your family event — Anvi can help you prepare a reminder.");finish();}
+  else if(r.destination==="experience"){scrollPanel("#expPanel","Your family experience is here.");finish();}
+  else if(r.destination==="memory"){scrollPanel("#family-ai","Your shared memory is here.");finish();}
+  else if(r.destination==="anvi"){
+   if(window.AnvayaContextual&&r.target_id)window.AnvayaContextual.ask("message",r.target_id,"explain");
+   scrollPanel("#ai-general","Anvi is here with this moment's context.");finish();
+  }else{status("This moment is no longer available.");done();}
+ }).catch(function(e){status(e.message+" Nothing was changed — please try again.");done();});
+}
+window.AnvayaNotifications={refresh:load,open:function(id){
+ var n=items.filter(function(x){return x.id===id;})[0];
+ if(n){var b=sec&&sec.querySelector('[data-nid="'+id+'"]');if(b)openNotif(n,b);}}};
+load();setInterval(function(){if(!document.hidden)load();},30000);
+document.addEventListener("click",function(e){
+ if(e.target.closest&&e.target.closest("#masterNotifBtn"))setTimeout(load,60);});
+})();
+</script><!--/LIVING-NOTIFICATIONS-->
 <script>/*ANVI-CONTEXTUAL*/window.AnvayaContextual={ask:async function(type,id,intent){var api=(window.ANVAYA_API||'');var t=localStorage.getItem('anvaya-p0-token')||'';var r=await fetch(api+'/anvi/context',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({context_type:type,context_id:id,intent:intent||'explain'})});return r.json();}};</script></body>
 </html>
