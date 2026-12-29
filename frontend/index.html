@@ -17928,5 +17928,172 @@ window.AnvayaPerf={version:1};
 })();
 </script>
 <!-- /PERF-OPT -->
+
+<!-- SARVAM-TOOLS: visible Sarvam options on main page, wired to existing backend endpoints -->
+<style>
+#sarvamTools{max-width:880px;margin:18px auto;padding:20px;border-radius:24px;background:rgba(247,244,239,.94);color:#1E1915;box-shadow:0 18px 50px rgba(92,58,33,.25)}
+body.evening #sarvamTools{background:rgba(44,33,23,.94);color:#F7F4EF}
+#sarvamTools h2{margin:0 0 6px}#sarvamTools h3{margin:0 0 4px;color:#B8925A}
+#sarvamTools .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+#sarvamTools .st-card{border:1px solid rgba(184,146,90,.45);border-radius:18px;padding:16px;background:rgba(255,255,255,.35)}
+body.evening #sarvamTools .st-card{background:rgba(255,255,255,.06)}
+#sarvamTools button{border:0;border-radius:999px;padding:9px 16px;background:#B8925A;color:#fff;cursor:pointer;margin:3px;font:inherit}
+#sarvamTools button:disabled{opacity:.55;cursor:wait}
+#sarvamTools input,#sarvamTools select,#sarvamTools textarea{padding:9px;border-radius:12px;border:1px solid #B8925A;margin:3px;max-width:100%;font:inherit;box-sizing:border-box}
+#sarvamTools textarea{width:100%;min-height:64px}
+#sarvamTools .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#sarvamTools .st-out{min-height:22px;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+#sarvamTools audio{width:100%;margin-top:8px}
+#sarvamTools .st-model{font-size:.85em;opacity:.8}
+#stStatus{min-height:20px;opacity:.85}
+@media(max-width:700px){#sarvamTools{margin:16px 0;padding:16px}#sarvamTools .st-grid{grid-template-columns:1fr}}
+</style>
+<section id="sarvamTools" aria-label="Sarvam AI tools">
+<h2>✨ Sarvam AI Tools</h2>
+<p>Try the Sarvam products inside Anvaya — voice, language and Anvi, in one place.</p>
+<div class="row"><label>🌐 Language <select id="stLang" aria-label="Language selection"></select></label></div>
+<div id="stStatus" role="status" aria-live="polite"></div>
+<div class="st-grid">
+<div class="st-card">
+<h3>🎙 Voice to Text</h3><div class="st-model">Powered by Saaras</div>
+<p>Speak, and your words appear as text.</p>
+<label>Spoken language <select id="stSttLang"></select></label>
+<label class="row"><input type="checkbox" id="stConsent"> I agree to transcribe my voice</label>
+<div class="row"><button id="stRecord">● Record</button><label>or upload <input type="file" id="stAudioFile" accept="audio/*"></label></div>
+<div class="st-out" id="stTranscript" aria-live="polite"></div>
+</div>
+<div class="st-card">
+<h3>🔊 Text to Voice</h3><div class="st-model">Powered by Bulbul</div>
+<p>Type words, hear them spoken aloud.</p>
+<textarea id="stTtsText" placeholder="Type something warm…">Namaste, welcome home.</textarea>
+<label>Voice language <select id="stTtsLang"></select></label>
+<div class="row"><button id="stSpeak">▶ Speak</button></div>
+<audio id="stAudio" controls hidden></audio>
+<div class="st-out" id="stTtsOut" aria-live="polite"></div>
+</div>
+<div class="st-card">
+<h3>🌍 Translate</h3><div class="st-model">Powered by Mayura</div>
+<p>Your words, in your family's language.</p>
+<textarea id="stTrText" placeholder="Type to translate…">Did you eat? We kept your favourite curry warm.</textarea>
+<div class="row"><label>From <select id="stTrFrom"></select></label><button id="stSwap" type="button" aria-label="Swap languages">⇄</button><label>To <select id="stTrTo"></select></label></div>
+<div class="row"><button id="stTranslate">Translate</button><button id="stTrSpeak">▶ Hear translation</button></div>
+<div class="st-out" id="stTrOut" aria-live="polite"></div>
+</div>
+<div class="st-card">
+<h3>🪔 Ask Anvi</h3><div class="st-model">Powered by Sarvam 105B</div>
+<p>Anvi replies in your selected language.</p>
+<textarea id="stAnviText" placeholder="Ask Anvi anything…">Hi Anvi</textarea>
+<label>Reply language <select id="stAnviLang"></select></label>
+<div class="row"><button id="stAsk">Ask Anvi</button><button id="stAnviSpeak">▶ Hear reply</button></div>
+<div class="st-out" id="stAnviOut" aria-live="polite"></div>
+</div>
+</div>
+</section>
+<script>/*SARVAM-TOOLS*/
+(function(){
+var api=(function(){try{var q=new URLSearchParams(location.search).get('api');
+ if(q&&/^(https:\/\/sarvam-telugu-voice\.onrender\.com|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/.test(q.replace(/\/+$/,'')))return q.replace(/\/+$/,'');
+ if(location.hostname.endsWith('github.io'))return 'https://sarvam-telugu-voice.onrender.com';
+ return localStorage.getItem('anvaya-p0-origin')||'';}catch(e){return '';}})();
+function $(id){return document.getElementById(id);}
+function headers(json){var h={};if(json)h['Content-Type']='application/json';
+ try{var t=localStorage.getItem('anvaya-p0-token');if(t)h.Authorization='Bearer '+t;
+ var s=sessionStorage.getItem('anvaya-session');if(s)h['X-Anvaya-Session']=s;}catch(e){}return h;}
+function status(m){$('stStatus').textContent=m||'';}
+function errText(j,fallback){return (j&&(j.detail||j.message||(j.error&&j.error.message)))||fallback;}
+async function postJson(path,body){var r=await fetch(api+path,{method:'POST',headers:headers(true),body:JSON.stringify(body)});
+ var j=await r.json().catch(function(){return{};});if(!r.ok)throw new Error(errText(j,'Please try again in a moment.'));return j;}
+var langs=[['en-IN','English'],['te-IN','Telugu'],['hi-IN','Hindi'],['ta-IN','Tamil'],['kn-IN','Kannada'],['ml-IN','Malayalam'],['bn-IN','Bengali'],['gu-IN','Gujarati'],['or-IN','Odia'],['ur-IN','Urdu']];
+function fill(sel,extra){if(extra){var o=document.createElement('option');o.value=extra[0];o.textContent=extra[1];sel.appendChild(o);}
+ langs.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];sel.appendChild(o);});}
+fill($('stLang'));fill($('stSttLang'),['unknown','Auto-detect']);fill($('stTtsLang'));
+fill($('stTrFrom'),['auto','Auto-detect']);fill($('stTrTo'));fill($('stAnviLang'));
+var saved='te-IN';try{saved=localStorage.getItem('anvaya-language')||saved;}catch(e){}
+if(!langs.some(function(l){return l[0]===saved;}))saved='te-IN';
+$('stLang').value=saved;$('stTtsLang').value=saved;$('stTrTo').value=saved;$('stAnviLang').value=saved;
+$('stTrFrom').value='en-IN';
+$('stLang').onchange=function(){var v=$('stLang').value;
+ $('stTtsLang').value=v;$('stTrTo').value=v;$('stAnviLang').value=v;
+ try{localStorage.setItem('anvaya-language',v);}catch(e){}
+ status('Language set to '+$('stLang').selectedOptions[0].textContent+'.');};
+function busy(btn,on,label){btn.disabled=on;if(label)btn.textContent=label;}
+/* Voice to Text — Saaras via POST /transcribe */
+var recorder=null,chunks=[],stream=null;
+async function transcribe(blob,name){if(!$('stConsent').checked){status('Please tick the consent box first.');return;}
+ var fd=new FormData();fd.append('audio',blob,name||'voice.webm');
+ fd.append('language_code',$('stSttLang').value);fd.append('consent_confirmed','true');
+ status('Saaras is listening…');
+ var r=await fetch(api+'/transcribe',{method:'POST',headers:headers(false),body:fd});
+ var j=await r.json().catch(function(){return{};});
+ if(!r.ok)throw new Error(errText(j,'We could not hear that clearly. Please try again.'));
+ $('stTranscript').textContent=j.transcript||'';
+ status('Done — transcribed by Saaras'+(j.language_code?' ('+j.language_code+')':'')+'.');}
+$('stRecord').onclick=async function(){var btn=$('stRecord');
+ if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+ if(!$('stConsent').checked){status('Please tick the consent box first.');return;}
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];recorder=new MediaRecorder(stream);
+  recorder.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=async function(){stream.getTracks().forEach(function(t){t.stop();});
+   btn.textContent='● Record';
+   try{await transcribe(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}),'voice.webm');}
+   catch(e){status(e.message);}};
+  recorder.start();btn.textContent='■ Stop';status('Recording… tap Stop when done.');
+ }catch(e){status('Microphone permission is needed to record. You can upload audio instead.');}};
+$('stAudioFile').onchange=async function(){var f=$('stAudioFile').files[0];if(!f)return;
+ try{await transcribe(f,f.name);}catch(e){status(e.message);}};
+/* Text to Voice — Bulbul via POST /speak (audio/wav) */
+var audioUrl=null;
+async function speakText(text,lang,outEl){if(!text.trim()){status('Type some words first.');return;}
+ status('Bulbul is preparing the voice…');
+ var r=await fetch(api+'/speak',{method:'POST',headers:headers(true),
+  body:JSON.stringify({text:text,language_code:lang})});
+ if(!r.ok){var j=await r.json().catch(function(){return{};});
+  if(lang==='ur-IN'&&'speechSynthesis' in window){var u=new SpeechSynthesisUtterance(text);u.lang=lang;
+   speechSynthesis.cancel();speechSynthesis.speak(u);
+   if(outEl)outEl.textContent='Browser voice (demo) — Bulbul has no Urdu voice yet.';
+   status('Read aloud with the browser voice (demo).');return;}
+  throw new Error(errText(j,'Read-aloud could not be prepared just now.'));}
+ var blob=await r.blob();if(audioUrl)URL.revokeObjectURL(audioUrl);
+ audioUrl=URL.createObjectURL(blob);var a=$('stAudio');a.src=audioUrl;a.hidden=false;a.play();
+ if(outEl)outEl.textContent='';status('Speaking with Bulbul.');}
+$('stSpeak').onclick=async function(){var b=$('stSpeak');busy(b,true);
+ try{await speakText($('stTtsText').value,$('stTtsLang').value,$('stTtsOut'));}
+ catch(e){status(e.message);}busy(b,false);};
+/* Translate — Mayura via POST /translate */
+$('stSwap').onclick=function(){var f=$('stTrFrom').value,t=$('stTrTo').value;
+ if(f==='auto'){status('Choose a From language first, then swap.');return;}
+ $('stTrFrom').value=t;$('stTrTo').value=f;};
+$('stTranslate').onclick=async function(){var b=$('stTranslate');busy(b,true);
+ try{status('Mayura is translating…');
+  var j=await postJson('/translate',{text:$('stTrText').value,
+   source_language_code:$('stTrFrom').value,target_language_code:$('stTrTo').value});
+  $('stTrOut').textContent=j.translated_text||'';status('Translated by Mayura.');}
+ catch(e){status(e.message);}busy(b,false);};
+$('stTrSpeak').onclick=async function(){try{
+  await speakText($('stTrOut').textContent,$('stTrTo').value,$('stTrOut'));}
+ catch(e){status(e.message);}};
+/* Ask Anvi — Sarvam 105B via POST /companion/chat */
+$('stAsk').onclick=async function(){var b=$('stAsk');busy(b,true);
+ try{status('Anvi is thinking…');
+  var j=await postJson('/companion/chat',{messages:[{role:'user',content:$('stAnviText').value}],
+   language_code:$('stAnviLang').value,purpose:'companion'});
+  $('stAnviOut').textContent=j.reply||'';status('Anvi replied (Sarvam 105B).');}
+ catch(e){status(e.message);}busy(b,false);};
+$('stAnviSpeak').onclick=async function(){try{
+  await speakText($('stAnviOut').textContent,$('stAnviLang').value,null);}
+ catch(e){status(e.message);}};
+/* Place on the main page, before Family Everyday when present */
+function place(){var main=document.querySelector('.wsh-main');var p=$('sarvamTools');
+ if(!main||!p||p.parentNode===main)return;
+ var master=$('masterPanel');
+ if(master&&master.parentNode===main)main.insertBefore(p,master);else main.appendChild(p);}
+place();var raf=0;
+new MutationObserver(function(){if(raf)return;
+ raf=requestAnimationFrame(function(){raf=0;place();});}).observe(document.body,{childList:true,subtree:true});
+window.AnvayaSarvamTools={version:1};
+})();
+</script>
+<!-- /SARVAM-TOOLS -->
 </body>
 </html>
