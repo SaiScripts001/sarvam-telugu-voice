@@ -17714,5 +17714,78 @@ watchLists();arrange();window.AnvayaVoiceShelf={refresh:arrange};
 })();
 </script>
 <!-- /VOICE-SHELF -->
+<!-- MASTER-UPGRADE: voice prefs, text-to-voice, connect, everyday family, timeline; small heart cursor -->
+<style>
+#anvayaCursor .ac-scale{left:-13px;top:-14px;width:26px;height:26px}
+#anvayaCursor .ac-svg{width:26px;height:26px}
+#anvayaCursor .ac-glow{left:-24px;top:-24px;width:48px;height:48px}
+#anvayaCursor .ac-shadow{left:-10px;top:11px;width:20px;height:7px}
+html.anvaya-cursor-on,html.anvaya-cursor-on *{cursor:none!important}
+#masterPanel{max-width:880px;margin:18px auto;padding:20px;border-radius:24px;background:rgba(247,244,239,.92);color:#1E1915;box-shadow:0 18px 50px rgba(92,58,33,.25)}
+body.evening #masterPanel{background:rgba(44,33,23,.94);color:#F7F4EF}
+#masterPanel h2{margin:0 0 6px}#masterPanel h3{margin:18px 0 8px;color:#B8925A}
+#masterPanel button{border:0;border-radius:999px;padding:9px 16px;background:#B8925A;color:#fff;cursor:pointer;margin:3px}
+#masterPanel input,#masterPanel select,#masterPanel textarea{padding:9px;border-radius:12px;border:1px solid #B8925A;margin:3px;max-width:100%}
+#masterPanel .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#masterStatus{min-height:20px;opacity:.85}
+</style>
+<section id="masterPanel" aria-label="Family everyday">
+<h2>🏠 Family Everyday</h2><p>Voice, language, check-ins, lists, ideas and togetherness — in one place.</p>
+<div id="masterStatus" role="status"></div>
+<h3>🎙 Voice &amp; Language</h3>
+<div class="row"><label>Speaking voice <select id="muVoice"><option value="female">Female Voice</option><option value="male">Male Voice</option></select></label>
+<label>Anvi voice <select id="muAnvi"><option value="female">Female</option><option value="male">Male</option></select></label>
+<label>Language <select id="muLang"></select></label>
+<label>Phone <input id="muPhone" placeholder="+91…" autocomplete="tel"></label>
+<button id="muSave">Save</button><button id="muPreview">▶ Preview voice</button></div>
+<h3>✉️ Type → Voice message</h3>
+<div class="row"><input id="muText" placeholder="Type a message…" size="32"><select id="muScope"><option value="circle">Family Circle</option><option value="direct">Direct (member ID)</option></select><input id="muRecipient" placeholder="Member ID (direct)"><button id="muSendVoice">Send as Voice</button></div>
+<p><small>AI-generated speech is labelled. If voice fails, your text stays here to send as text.</small></p>
+<h3>👨‍👩‍👧 Connect Family</h3>
+<div class="row"><button id="muConnect">Create invite link</button><span id="muInvite"></span></div>
+<h3>💛 Family Check-in</h3>
+<div class="row"><button data-check="home">I'm home</button><button data-check="reached_safely">Reached safely</button><button data-check="fine">I'm fine</button><button data-check="need_help">Need help</button></div>
+<h3>🌅 Family Today</h3><div id="muToday">Loading…</div>
+<h3>🛒 Shared Family List</h3>
+<div class="row"><input id="muItem" placeholder="Add item…"><button id="muAddItem">Add</button></div><ul id="muList"></ul>
+<h3>❓ Today's Family Question</h3><div id="muQuestion"></div>
+<div class="row"><input id="muAnswer" placeholder="Your answer…" size="32"><label><input type="checkbox" id="muSaveMem"> Save as memory</label><button id="muAnswerBtn">Answer</button></div>
+<h3>💡 Ideas Vault</h3>
+<div class="row"><input id="muIdea" placeholder="Idea title…"><select id="muIdeaVis"><option value="private">Private</option><option value="family">Family</option></select><button id="muAddIdea">Save idea</button></div><ul id="muIdeas"></ul>
+<h3>🕰 Living Family Timeline</h3><ul id="muTimeline"></ul>
+</section>
+<script>/*MASTER-UPGRADE*/
+(function(){var api=window.ANVAYA_API||(location.hostname.indexOf('github.io')>-1?'https://sarvam-telugu-voice.onrender.com':'');
+function tok(){return localStorage.getItem('anvaya-p0-token')||'';}
+function st(m){document.getElementById('masterStatus').textContent=m;}
+async function call(p,o){o=o||{};o.headers=Object.assign({'Content-Type':'application/json','Authorization':'Bearer '+tok()},o.headers||{});
+ var r=await fetch(api+p,o);var j=await r.json().catch(function(){return{};});
+ if(!r.ok)throw new Error((j.error&&j.error.message)||'Please create or join your family first.');return j;}
+var langs=[['en-IN','English'],['te-IN','Telugu'],['hi-IN','Hindi'],['ta-IN','Tamil'],['kn-IN','Kannada'],['ml-IN','Malayalam'],['bn-IN','Bengali'],['gu-IN','Gujarati'],['mr-IN','Marathi'],['pa-IN','Punjabi'],['od-IN','Odia'],['ur-IN','Urdu']];
+var sel=document.getElementById('muLang');langs.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];sel.appendChild(o);});
+async function load(){try{var p=(await call('/master/voice-prefs')).preferences;
+ document.getElementById('muVoice').value=p.speaking_voice;document.getElementById('muAnvi').value=p.anvi_voice;
+ sel.value=p.spoken_language;document.getElementById('muPhone').value=p.phone||'';
+ var t=await call('/master/today');document.getElementById('muToday').textContent=t.date+' · Unread '+t.unread+' · Open list items '+t.list_open+' · Check-ins: '+(t.checkins.map(function(c){return c.name+' '+c.status;}).join(', ')||'none yet');
+ var q=await call('/master/question');document.getElementById('muQuestion').textContent=q.question;
+ var li=await call('/master/list');document.getElementById('muList').innerHTML=li.items.map(function(i){return '<li>'+(i.done?'✓ ':'')+i.title.replace(/</g,'&lt;')+' <button data-toggle="'+i.id+'">'+(i.done?'Reopen':'Done')+'</button></li>';}).join('');
+ document.querySelectorAll('[data-toggle]').forEach(function(b){b.onclick=async function(){await call('/master/list/'+b.dataset.toggle+'/toggle',{method:'POST',body:JSON.stringify({done:true})});load();};});
+ var id=await call('/master/ideas');document.getElementById('muIdeas').innerHTML=id.ideas.map(function(i){return '<li>'+i.title.replace(/</g,'&lt;')+' ('+i.visibility+')</li>';}).join('');
+ var tl=await call('/master/timeline');document.getElementById('muTimeline').innerHTML=tl.items.slice(0,20).map(function(i){return '<li>'+i.type+' · '+String(i.title||'').replace(/</g,'&lt;')+'</li>';}).join('');
+ }catch(e){st(e.message);}}
+document.getElementById('muSave').onclick=async function(){try{await call('/master/voice-prefs',{method:'PUT',body:JSON.stringify({speaking_voice:document.getElementById('muVoice').value,anvi_voice:document.getElementById('muAnvi').value,spoken_language:sel.value,ui_language:sel.value,phone:document.getElementById('muPhone').value})});localStorage.setItem('anvaya-language',sel.value);st('Voice & language saved for all your devices.');}catch(e){st(e.message);}};
+document.getElementById('muPreview').onclick=async function(){try{var j=await call('/master/voice-preview',{method:'POST',body:JSON.stringify({voice:document.getElementById('muVoice').value,language:sel.value})});new Audio('data:'+j.mime+';base64,'+j.audio_base64).play();}catch(e){st(e.message);}};
+document.getElementById('muSendVoice').onclick=async function(){try{await call('/master/text-to-voice',{method:'POST',body:JSON.stringify({text:document.getElementById('muText').value,language:sel.value,scope:document.getElementById('muScope').value,recipient_id:document.getElementById('muRecipient').value,client_id:'mu-'+Date.now()})});st('Voice message sent (AI-generated, labelled).');document.getElementById('muText').value='';}catch(e){st(e.message+' Your text is still in the box.');}};
+document.getElementById('muConnect').onclick=async function(){try{var j=await call('/master/connect',{method:'POST',body:JSON.stringify({base:location.origin+location.pathname})});
+ document.getElementById('muInvite').innerHTML='Code <b>'+j.invite_code+'</b> · <a target="_blank" href="'+j.whatsapp_url+'">WhatsApp</a> · <a href="'+j.sms_url+'">SMS</a>';}catch(e){st(e.message);}};
+document.querySelectorAll('[data-check]').forEach(function(b){b.onclick=async function(){try{await call('/master/checkin',{method:'POST',body:JSON.stringify({status:b.dataset.check})});st('Checked in 💛');load();}catch(e){st(e.message);}};});
+document.getElementById('muAddItem').onclick=async function(){try{await call('/master/list',{method:'POST',body:JSON.stringify({title:document.getElementById('muItem').value})});load();}catch(e){st(e.message);}};
+document.getElementById('muAnswerBtn').onclick=async function(){try{await call('/master/question/answer',{method:'POST',body:JSON.stringify({answer:document.getElementById('muAnswer').value,save_memory:document.getElementById('muSaveMem').checked})});st('Answer saved.');}catch(e){st(e.message);}};
+document.getElementById('muAddIdea').onclick=async function(){try{await call('/master/ideas',{method:'POST',body:JSON.stringify({title:document.getElementById('muIdea').value,visibility:document.getElementById('muIdeaVis').value})});load();}catch(e){st(e.message);}};
+function place(){var main=document.querySelector('.wsh-main');var p=document.getElementById('masterPanel');if(main&&p&&p.parentNode!==main)main.appendChild(p);}
+place();new MutationObserver(place).observe(document.body,{childList:true,subtree:true});load();window.AnvayaMaster={refresh:load};
+})();
+</script>
+<!-- /MASTER-UPGRADE -->
 </body>
 </html>
