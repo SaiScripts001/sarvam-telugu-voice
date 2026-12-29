@@ -145,7 +145,7 @@ def _preview(r):
     if r is None: return None
     deleted=bool(r.get("deleted_at")) if isinstance(r,dict) else bool(r["deleted_at"])
     return {"id":r["id"],"sender_id":r["sender_id"],"kind":r["kind"],
-            "scope":r["scope"] or "direct","deleted":deleted,
+            "scope":r["scope"] or "direct","deleted":deleted,"ai_generated":bool(r["ai_generated"]) if "ai_generated" in r.keys() else False,
             "body":"" if deleted else (r["body"] or "")[:200],
             "has_audio":bool(r["audio_name"]) and not deleted,
             "audio_url":f"/p0/messages/{r['id']}/audio" if r["audio_name"] and not deleted else None,
@@ -161,7 +161,7 @@ def msg_dict(r, reply=None, read_by=None):
     "transcript":None if deleted else r["transcript"],"transcript_language":r["transcript_language"],
     "translation":None if deleted else r["translation"],"translation_language":r["translation_language"],
     "reply_to":r["reply_to"],"reply_to_message":reply,"client_id":r["client_id"],
-    "deleted":deleted,"created_at":r["created_at"],"read_at":r["read_at"],
+    "deleted":deleted,"ai_generated":bool(r["ai_generated"]) if "ai_generated" in r.keys() else False,"created_at":r["created_at"],"read_at":r["read_at"],
     "delivered_at":r["delivered_at"],"status":"read" if r["read_at"] else ("delivered" if r["delivered_at"] else "sent"),"demo":False}
     if read_by is not None: out["read_by"]=read_by
     return out
