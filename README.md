@@ -118,3 +118,20 @@ local checklist.
 ---
 
 <p align="center"><strong>Anvaya — because a family's voice should never become a forgotten memory.</strong></p>
+
+## 🎬 Watch Anvaya in 80 seconds
+
+[![Anvaya demo video](assets/anvaya-door.gif)](assets/anvaya-demo-80s.mp4)
+
+**[▶ Play the full demo video](assets/anvaya-demo-80s.mp4)** · **[🏠 Open the live home](https://saiscripts001.github.io/sarvam-telugu-voice/frontend/)**
+
+| Enter your Family Door | Voice, in Amma's language |
+|---|---|
+| ![Family Door](assets/anvaya-door.gif) | ![Voice messages](assets/anvaya-voice.gif) |
+| Landing → Door → Family World. One home, three pages. | Text to voice (Bulbul), voice to text (Saaras), translate (Mayura) — inside the message itself. |
+
+| Family Gallery | Meet Anvi, the little light |
+|---|---|
+| ![Family Gallery](assets/anvaya-gallery.gif) | ![Anvi](assets/anvaya-anvi.gif) |
+| Albums that fan out, open, and tell their stories. | A family-member guide who speaks back in your language. |
+
