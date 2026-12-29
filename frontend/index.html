@@ -18433,7 +18433,7 @@ body.evening .op textarea.op-flow-text{background:#ffffff!important;color:#24140
 .op-elder .op-flow-steps span{font-size:17px;padding:11px 16px}
 @media(max-width:640px){.op-flow-btns{grid-template-columns:1fr}.op-flow{padding:13px}}
 </style>
-<style>/*RIGHT-RECEIVER-MOMENT: receiver preview right side, Moment nee mundu, reply ikkada, dynamic*/
+<style>/*RIGHT-RECEIVER-MOMENT: receiver preview right side, The moment before you, reply here, dynamic*/
 .op-grid{grid-template-columns:minmax(0,1fr)!important}
 .op-mainrow{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(270px,.92fr);gap:18px;align-items:start;min-width:0}
 .op-mainrow>*{min-width:0}.op-preview{grid-column:auto;position:sticky;top:14px}
@@ -18473,6 +18473,201 @@ body.evening .wsh-main section.op textarea.op-reply-text,body .op textarea.op-re
 .op-quote{border-left:5px solid #e8a13d;background:#fff8ea;border-radius:10px;padding:8px 11px;margin:8px 0;color:#6d4b2c!important;overflow-wrap:anywhere}
 .op-elder .op-reply-ctx b{font-size:22px}.op-elder .op-reply-ctx p{font-size:19px}
 </style>
+<style>/*ENGLISH-BASE-SIMPLE-PREMIUM: premium colouring, fewer words, English base*/
+.op{background:radial-gradient(900px 420px at 12% -10%,rgba(255,179,71,.55),transparent 60%),radial-gradient(800px 420px at 95% 0%,rgba(255,122,102,.42),transparent 58%),radial-gradient(700px 500px at 85% 110%,rgba(126,184,135,.42),transparent 60%),linear-gradient(135deg,#2e1a08,#6b3410 48%,#1f3d2a);border:1px solid rgba(255,213,138,.65);box-shadow:0 34px 80px -28px rgba(30,15,2,.85),inset 0 1px 0 rgba(255,255,255,.28)}
+.op-eyebrow{color:#ffe1a3}.op h2{letter-spacing:-.01em;text-shadow:0 3px 24px rgba(0,0,0,.35)}
+.op-mix{background:linear-gradient(150deg,rgba(255,248,234,.22),rgba(255,214,170,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 44px -24px rgba(0,0,0,.7)}
+.op-person,.op-mode,.op-mix-tog,.op-mix-card{box-shadow:0 14px 30px -18px rgba(30,15,2,.65),inset 0 1px 0 #fff}
+.op-person.sel,.op-mix-tog.sel{border-color:#ffb347;background:linear-gradient(150deg,#fff6df,#ffe3ba)}
+.op-mode.sel{border-color:#7eb887;background:linear-gradient(150deg,#f2f9e6,#dff0d2)}
+.op-composer{background:linear-gradient(165deg,#fffdf6,#fff1d8 70%,#ffe7c4);border:1px solid rgba(217,138,61,.35)}
+.op-preview{background:linear-gradient(165deg,#fffdf6,#ffe9c9 65%,#ffdcc0);border:1px solid rgba(217,138,61,.4)}
+.op-send{background:linear-gradient(90deg,#ffb347,#ff7a66 70%,#f2604d);box-shadow:0 18px 38px -14px rgba(242,96,77,.85)}
+.op-approve{background:linear-gradient(90deg,#7eb887,#4f7d5a);box-shadow:0 18px 38px -16px rgba(79,125,90,.9)}
+.op-lang.sel{background:linear-gradient(145deg,#ffb347,#ff7a66)}
+.op-prod{border-top:5px solid #ffb347;box-shadow:0 16px 34px -20px rgba(30,15,2,.65)}
+.op-prod:nth-child(2){border-top-color:#5aa7a0}.op-prod:nth-child(3){border-top-color:#ff7a66}
+.op-prod:nth-child(4){border-top-color:#e8a13d}.op-prod:nth-child(5){border-top-color:#b07cc6}
+.op-prod:nth-child(6){border-top-color:#7eb887}
+.op-ask,.op-history{background:linear-gradient(160deg,#fffdf6,#ffeedd);border:1px solid rgba(217,138,61,.35)}
+.op-moment-now.featured{background:linear-gradient(160deg,#fffdf6,#ffe3ba);border-color:#ffb347}
+body.evening .op{background:radial-gradient(900px 420px at 12% -10%,rgba(255,160,80,.4),transparent 60%),radial-gradient(800px 420px at 95% 0%,rgba(200,90,90,.34),transparent 58%),linear-gradient(135deg,#241207,#4a2410 50%,#16281c)}
+.op-text,.op-flow-text,.op-reply-text{box-sizing:border-box}
+@media(prefers-reduced-motion:reduce){.op:before,.op-hearts i{animation:none!important}}
+</style>
+<style>/*CHAT-REPLY-SAME-PLACE: history + reply in one chat, no separate reply, fewer cards/tabs*/
+.op:not(.op-elder) .op-grid{grid-template-columns:260px minmax(0,1fr)!important}
+.op:not(.op-elder) .op-who{grid-template-columns:1fr 1fr}
+.op:not(.op-elder) .op-modes{grid-template-columns:1fr}
+.op-history{margin-top:0;background:linear-gradient(165deg,#fffdf6,#ffeedd 75%,#ffe3c2);border:1px solid rgba(217,138,61,.45);border-radius:26px;box-shadow:0 24px 54px -24px rgba(30,15,2,.65);min-width:0}
+.op-history .op-eyebrow{color:#b96a1e}
+.op-thread{border-left:0;margin-left:0;padding:14px 6px 6px;max-height:540px;overflow-y:auto;display:flex;flex-direction:column}
+.op-moment-card{max-width:78%;width:fit-content;border-radius:20px 20px 20px 6px;background:#ffffff;border:1px solid rgba(217,138,61,.3);box-shadow:0 10px 26px -16px rgba(90,52,20,.5)}
+.op-moment-card:before{display:none}
+.op-moment-card.mine{align-self:flex-end;background:linear-gradient(150deg,#e6f2d8,#cfe6bd);border-color:rgba(126,184,135,.55);border-radius:20px 20px 6px 20px}
+.op-moment-card.theirs{align-self:flex-start}
+.op-moment-card .when{display:block;margin:2px 0 0}
+.op-history .op-composer{margin-top:14px;border:1px solid rgba(217,138,61,.4)}
+.op-preview{margin-top:18px;position:static}
+.op-moment-strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid rgba(217,138,61,.4);border-radius:18px;padding:12px 14px;margin-top:12px}
+.op-moment-strip b{color:#35200f}.op-moment-strip span{color:#6d4b2c;flex:1 1 220px;line-height:1.45}
+.op-moment-strip button{border:0;border-radius:999px;padding:11px 16px;font-weight:900;cursor:pointer;min-height:48px;background:linear-gradient(90deg,#ffb347,#ff7a66);color:#351a05}
+.op-moment-strip button.reply{background:linear-gradient(90deg,#7eb887,#4f7d5a);color:#fff}
+.op-hist-find input{background:#ffffff!important;color:#35200f!important}.op-pipe-line{margin-top:14px;font-weight:800;color:#6d4b2c;line-height:1.6}
+.op-elder .op-thread{max-height:none}.op-elder .op-moment-card{max-width:92%}
+@media(max-width:900px){.op:not(.op-elder) .op-grid{grid-template-columns:minmax(0,1fr)!important}.op:not(.op-elder) .op-who{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.op:not(.op-elder) .op-modes{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.op-moment-card{max-width:88%}.op-thread{max-height:460px;padding:10px 2px 4px}.op:not(.op-elder) .op-modes{grid-template-columns:repeat(3,1fr)}}
+</style>
+<style>/*MODE-COLORS: Warm / Evening / Elder each set to its mode, premium, readable*/
+.op{--op-ink:#35200f;--op-soft:#6d4b2c;--op-card:#fffdf6;--op-line:rgba(190,132,56,.42);color:var(--op-ink);
+background:radial-gradient(900px 420px at 12% -10%,rgba(255,179,71,.5),transparent 60%),radial-gradient(800px 420px at 95% 0%,rgba(255,150,120,.38),transparent 58%),radial-gradient(700px 500px at 85% 110%,rgba(126,148,116,.38),transparent 60%),linear-gradient(135deg,#fff6e3,#f8ead0 52%,#eef2e2);
+border:1px solid rgba(190,132,56,.55);box-shadow:0 34px 80px -34px rgba(96,70,38,.55),inset 0 1px 0 #fff}
+.op h2{color:#3d2a16;text-shadow:none}.op h2 em{background:linear-gradient(90deg,#9e6c2a,#d96f4e,#5f7d55);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op-eyebrow,.op-step{color:#9e6c2a}.op-sub,.op-mix h3{color:#4a351e}.op-mix-sub,.op-feel span{color:#6d4b2c}
+.op-feel span{background:rgba(255,253,248,.72);border-color:rgba(190,132,56,.45)}
+.op-mix{background:linear-gradient(150deg,rgba(255,253,248,.78),rgba(255,238,210,.55));border-color:var(--op-line)}
+.op-grid>div>.op-hint{color:#6d4b2c!important}
+.op-quick button{background:linear-gradient(150deg,#4a351e,#6b4a24);color:#ffeeda}
+body.evening .op{--op-ink:#f0e5d3;--op-soft:#d8c3a0;--op-card:#3a2d20;--op-line:rgba(211,163,92,.5);color:var(--op-ink);
+background:radial-gradient(900px 420px at 12% -10%,rgba(255,160,80,.42),transparent 60%),radial-gradient(800px 420px at 95% 0%,rgba(200,90,90,.36),transparent 58%),radial-gradient(700px 500px at 85% 110%,rgba(94,122,90,.34),transparent 60%),linear-gradient(135deg,#241a12,#3d2a18 52%,#1d2b20);
+border-color:rgba(211,163,92,.6);box-shadow:0 34px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+body.evening .op h2{color:#fff3da;text-shadow:0 3px 24px rgba(0,0,0,.4)}
+body.evening .op h2 em{background:linear-gradient(90deg,#ffd58a,#ff9d7a,#b7d8a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.evening .op-eyebrow,body.evening .op-step{color:#ffd58a}
+body.evening .op-sub,body.evening .op-mix h3{color:#fff0d6}body.evening .op-mix-sub,body.evening .op-feel span{color:#ffe3c2}
+body.evening .op-feel span{background:rgba(255,244,220,.14);border-color:rgba(255,213,138,.45)}
+body.evening .op-mix{background:linear-gradient(150deg,rgba(255,248,234,.16),rgba(255,214,170,.08));border-color:rgba(255,213,138,.45)}
+body.evening .op-grid>div>.op-hint{color:#ffe3c2!important}
+body.evening .op-history{background:linear-gradient(165deg,#3a2d20,#453322 75%,#2e3a2a);border-color:rgba(211,163,92,.5)}
+body.evening .op-history .op-eyebrow{color:#ffd58a}
+body.evening .op-history h3,body.evening .op-history .op-hist-sub{color:#fff0d6!important}
+body.evening .op-moment-card{background:#fff8ea}
+body.evening .op-moment-card.mine{background:linear-gradient(150deg,#dcecc9,#bcd8a6)}
+body.evening .op-composer,body.evening .op-preview,body.evening .op-ask{background:linear-gradient(165deg,#fff8ea,#ffe9c9 70%,#ffdcc0)}
+body.elder .op,body.elder.evening .op{--op-ink:#2e2114;--op-soft:#54402a;color:var(--op-ink);
+background:linear-gradient(160deg,#fffdf4,#fff3d9 58%,#edf3e2);border:2px solid #be8438;
+box-shadow:0 24px 54px -30px rgba(96,70,38,.5)}
+body.elder .op h2,body.elder.evening .op h2{color:#33240f;text-shadow:none}
+body.elder .op h2 em,body.elder.evening .op h2 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:#8a5a16}
+body.elder .op-eyebrow,body.elder .op-step,body.elder.evening .op-eyebrow,body.elder.evening .op-step{color:#7c5314}
+body.elder .op-sub,body.elder .op-mix h3,body.elder.evening .op-sub,body.elder.evening .op-mix h3{color:#3d2c17}
+body.elder .op-mix-sub,body.elder .op-feel span,body.elder.evening .op-mix-sub,body.elder.evening .op-feel span{color:#54402a}
+body.elder .op-mix,body.elder.evening .op-mix{background:#fffaf0;border:2px solid #d9ae72}
+body.elder .op-feel span,body.elder.evening .op-feel span{background:#fff;border-color:#be8438}
+body.elder .op-history,body.elder.evening .op-history{background:#fffaf0;border:2px solid #d9ae72}
+body.elder .op-history h3,body.elder.evening .op-history h3,body.elder .op-history .op-hist-sub,body.elder.evening .op-history .op-hist-sub{color:#33240f!important}
+body.elder .op:before,body.elder .op-hearts i,body.elder .op-eq i{animation:none!important}
+body.elder .op-send{background:linear-gradient(90deg,#e09a3e,#d96f4e);color:#2e1a05}
+body.elder .op-approve{background:linear-gradient(90deg,#5f7d55,#425c3c);color:#fff}
+body.evening .op-composer h3,body.evening .op-preview h3,body.evening .op-history .op-composer h3{color:#35200f!important}
+body.evening .op-moment-opt{background:rgba(255,248,234,.92)}
+body.evening .op-moment-opt h4,body.evening .op-moment-opt p{color:#3b2413!important}
+</style>
+<style>/*PREMIUM-MATCHED-COLOR: ONE matched premium palette at all costs — Warm, Evening and Elder share the same colours; only depth changes, never separate mode colours*/
+.op,body.evening .op,body.elder .op,body.elder.evening .op{--op-gold:#d9a441;--op-marigold:#e8a13d;--op-coral:#e76f51;--op-sage:#7a9e7e;--op-espresso:#3d2a16;--op-cream:#fff8ea;--op-ink:#35200f;--op-soft:#6d4b2c;--op-line:rgba(190,132,56,.5);color:var(--op-ink);
+background:radial-gradient(900px 420px at 12% -10%,rgba(232,161,61,.5),transparent 60%),radial-gradient(800px 420px at 95% 0%,rgba(231,111,81,.38),transparent 58%),radial-gradient(700px 500px at 85% 110%,rgba(122,158,126,.38),transparent 60%),linear-gradient(135deg,#fff6e3,#f8ead0 52%,#eef2e2);
+border:1px solid rgba(190,132,56,.6);box-shadow:0 34px 80px -34px rgba(96,70,38,.55),inset 0 1px 0 #fff}
+body.evening .op,body.elder.evening .op{background:radial-gradient(900px 420px at 12% -10%,rgba(232,161,61,.5),transparent 60%),radial-gradient(800px 420px at 95% 0%,rgba(231,111,81,.38),transparent 58%),radial-gradient(700px 500px at 85% 110%,rgba(122,158,126,.38),transparent 60%),linear-gradient(135deg,#f3e2c2,#ecd9b4 52%,#e2ead2)}
+.op h2,body.evening .op h2,body.elder .op h2{color:#3d2a16;text-shadow:none}
+.op h2 em,body.evening .op h2 em,body.elder .op h2 em{background:linear-gradient(90deg,#9e6c2a,#d96f4e,#5f7d55);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op-eyebrow,.op-step,body.evening .op-eyebrow,body.evening .op-step,body.elder .op-eyebrow,body.elder .op-step{color:#9e6c2a}
+.op-sub,.op-mix h3,body.evening .op-sub,body.evening .op-mix h3,body.elder .op-sub{color:#4a351e}
+.op-mix-sub,.op-feel span,body.evening .op-mix-sub,body.evening .op-feel span{color:#6d4b2c}
+.op-mix,body.evening .op-mix,body.elder .op-mix{background:linear-gradient(150deg,rgba(255,253,248,.82),rgba(255,238,210,.6));border-color:var(--op-line)}
+.op-feel span,body.evening .op-feel span{background:rgba(255,253,248,.78);border-color:rgba(190,132,56,.5)}
+.op-history,body.evening .op-history,body.elder .op-history{background:linear-gradient(165deg,#fffdf6,#ffeedd 75%,#ffe3c2);border:1px solid rgba(190,132,56,.5)}
+.op-history .op-eyebrow,body.evening .op-history .op-eyebrow{color:#9e6c2a}
+.op-history h3,.op-history .op-hist-sub,body.evening .op-history h3,body.evening .op-history .op-hist-sub,body.elder .op-history h3{color:#3d2a16!important}
+.op-composer,.op-preview,.op-ask,body.evening .op-composer,body.evening .op-preview,body.evening .op-ask{background:linear-gradient(165deg,#fffdf6,#fff1d8 70%,#ffe7c4);border:1px solid rgba(190,132,56,.45)}
+.op-composer h3,.op-preview h3,body.evening .op-composer h3,body.evening .op-preview h3{color:#35200f!important}
+.op-person.sel,.op-mix-tog.sel{border-color:#e8a13d;background:linear-gradient(150deg,#fff6df,#ffe3ba)}
+.op-mode.sel{border-color:#7a9e7e;background:linear-gradient(150deg,#f2f9e6,#dff0d2)}
+.op-send,body.elder .op-send{background:linear-gradient(90deg,#e8a13d,#e76f51);color:#2e1a05;box-shadow:0 18px 38px -14px rgba(231,111,81,.8)}
+.op-approve,body.elder .op-approve{background:linear-gradient(90deg,#7a9e7e,#4f7d5a);color:#fff;box-shadow:0 18px 38px -16px rgba(79,125,90,.85)}
+.op-lang.sel{background:linear-gradient(145deg,#e8a13d,#e76f51);color:#2e1a05}
+.op-prod,.op-prod:nth-child(2),.op-prod:nth-child(3),.op-prod:nth-child(4),.op-prod:nth-child(5),.op-prod:nth-child(6){border-top:5px solid #d9a441}
+.op-moment-card,body.evening .op-moment-card{background:#fffdf8}
+.op-moment-card.mine,body.evening .op-moment-card.mine{background:linear-gradient(150deg,#e6f2d8,#cfe6bd)}
+.op-quick button{background:linear-gradient(150deg,#4a351e,#6b4a24);color:#ffeeda}
+.op-grid>div>.op-hint,body.evening .op-grid>div>.op-hint,body.elder .op-grid>div>.op-hint{color:#6d4b2c!important}
+/*VOICE-SEPARATE-PLACE: voice messages have their own place, apart from the chat and everything else*/
+.op-voices{margin-top:22px;background:linear-gradient(160deg,#fffdf6,#ffeedd 70%,#eef2e2);border:1px solid rgba(190,132,56,.55);border-radius:26px;padding:20px;box-shadow:0 24px 54px -26px rgba(96,70,38,.6)}
+.op-voices h3{font-family:Georgia,serif;font-size:28px;margin:2px 0;color:#3d2a16}
+.op-voices .op-hist-sub{color:#6d4b2c;margin:0 0 14px}
+.op-voice-row{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.op-voice-card{flex:0 0 260px;scroll-snap-align:start;background:#fffdf8;border:1px solid rgba(190,132,56,.45);border-radius:22px;padding:16px;box-shadow:0 14px 30px -18px rgba(96,70,38,.55)}
+.op-voice-card .who{font-weight:900;color:#3d2a16}.op-voice-card .when{display:block;color:#6d4b2c;font-size:13px;margin:2px 0 8px}
+.op-voice-card p{color:#4a351e;line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
+.op-voice-card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.op-voice-card .acts button{border:0;border-radius:999px;padding:10px 15px;font-weight:900;cursor:pointer;min-height:46px;background:linear-gradient(90deg,#e8a13d,#e76f51);color:#2e1a05}
+.op-voice-card .acts button.reply{background:linear-gradient(90deg,#7a9e7e,#4f7d5a);color:#fff}
+.op-elder .op-voices h3{font-size:36px}.op-elder .op-voice-card{flex-basis:320px;font-size:20px;padding:20px}
+.op-elder .op-voice-card .acts button{padding:14px 18px;font-size:18px;min-height:56px}
+@media(max-width:640px){.op-voices{padding:16px}.op-voice-card{flex-basis:82vw}}
+</style>
+<style>/*VOICE-BUTTON: chinna button — voice messages separate place, one small tap*/
+.op-voice-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(190,132,56,.65);border-radius:999px;
+background:linear-gradient(145deg,#fff8ea,#ffe3ba);color:#4a2c10;font-weight:900;font-size:14px;
+padding:8px 15px;min-height:40px;cursor:pointer;box-shadow:0 10px 22px -14px rgba(96,70,38,.7);margin:2px 0 14px}
+.op-voice-btn:hover{border-color:#e8a13d}
+.op-voice-btn.on{background:linear-gradient(90deg,#e8a13d,#e76f51);color:#2e1a05}
+.op-voice-btn .n{background:#4f7d5a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.op-elder .op-voice-btn{font-size:19px;padding:12px 20px;min-height:56px}
+.op-voices[hidden]{display:none!important}
+</style>
+<style>/*PANEL-BUTTONS-ONE: panel buttons as ONE family — left panel, right panel, panel dialog, mobile nav, More sheet and edge bars share the same matched premium aesthetics (marigold gold + coral + sage + cream + espresso) in Warm, Evening and Elder; no separate mode colours*/
+body{--pb-gold:#d9a441;--pb-marigold:#e8a13d;--pb-coral:#e76f51;--pb-sage:#7a9e7e;--pb-espresso:#3d2a16;--pb-cream:#fff8ea;--pb-line:rgba(190,132,56,.55)}
+.wsh-nav button,.wsh-context button:not(.ln-card),.wsh-panel button,.wsh-mobile button,.mobile-more-grid button,.panel-edge-btn{
+ font:inherit;font-weight:800;color:var(--pb-espresso)!important;
+ background:linear-gradient(150deg,rgba(255,253,248,.94),rgba(255,238,210,.82))!important;
+ border:1px solid var(--pb-line)!important;border-radius:16px;
+ box-shadow:0 10px 22px -16px rgba(96,70,38,.65),inset 0 1px 0 #fff;cursor:pointer;
+ transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .25s cubic-bezier(.22,.8,.24,1)}
+/* left panel: menu + master nav + bottom = one stack, one look */
+.wsh-menu,.master-nav,.wsh-nav-bottom{display:grid;gap:6px}
+.wsh-nav-bottom{border-top:1px solid var(--pb-line)}
+.wsh-nav button{width:100%;min-height:50px;padding:12px 16px;text-align:left;display:flex;align-items:center;gap:10px}
+.wsh-nav button:hover,.wsh-nav button:focus-visible,.mobile-more-grid button:hover,.mobile-more-grid button:focus-visible{
+ background:linear-gradient(150deg,#fff6df,#ffe3ba)!important;border-color:var(--pb-marigold)!important;
+ box-shadow:0 14px 28px -16px rgba(96,70,38,.75),inset 0 1px 0 #fff}
+.wsh-nav button:hover{transform:translateX(3px)}
+.wsh-nav button[aria-current="page"],.wsh-nav button.active,.wsh-mobile button[aria-current="page"],.wsh-context .ln-filters button[aria-pressed="true"]{
+ background:linear-gradient(120deg,var(--pb-marigold),var(--pb-coral))!important;color:#2e1a05!important;border-color:rgba(190,132,56,.7)!important;
+ box-shadow:0 16px 32px -16px rgba(231,111,81,.8),inset 0 1px 0 rgba(255,255,255,.6)}
+.wsh-nav .wsh-avatar{background:linear-gradient(145deg,var(--pb-marigold),var(--pb-coral))!important;color:#2e1a05!important;border:1px solid var(--pb-line)}
+#sunsetScrollBtn,.sunset-more-btn{background:linear-gradient(120deg,#ffd9a0,#ff9e6b 55%,#e76f51)!important;color:#2e1a05!important;border-color:var(--pb-line)!important}
+/* right panel (notifications): same family, pill actions; cards matched cream in every mode */
+.wsh-context button:not(.ln-card){border-radius:999px;min-height:40px;padding:8px 15px}
+.wsh-context .ln-card,body.evening .wsh-context .ln-card,body.elder .wsh-context .ln-card{
+ background:linear-gradient(160deg,#fffdf6,#ffeedd 75%,#ffe3c2)!important;border:1px solid var(--pb-line)!important;
+ border-radius:20px;color:var(--pb-espresso)!important;box-shadow:0 14px 30px -20px rgba(96,70,38,.6)}
+.wsh-context .ln-card.unread{border-left:4px solid var(--pb-coral)!important}
+.wsh-context .ln-play{background:linear-gradient(145deg,var(--pb-marigold),var(--pb-coral))!important;color:#2e1a05!important;border:0!important;border-radius:50%}
+.wsh-context .ln-voice{background:rgba(255,248,234,.9)!important;border-color:var(--pb-line)!important}
+/* panel dialog + mobile nav + More sheet: same buttons */
+.wsh-panel button{min-height:48px;padding:11px 18px;border-radius:999px}
+.wsh-mobile button{min-height:56px;padding:8px 4px;border-radius:14px;font-size:12px;line-height:1.2}
+.mobile-more-grid button{min-height:56px;padding:12px;text-align:left}
+/* edge bars: same colours, position pinned — no fluctuation on hover */
+.panel-edge-btn{border-radius:999px;background:linear-gradient(160deg,#fff8ea,#ffe3ba)!important}
+.panel-edge-btn:hover,.panel-edge-btn:active,.panel-edge-btn:focus-visible{transform:translateY(-50%)!important;border-color:var(--pb-marigold)!important}
+.wsh-nav button:focus-visible,.wsh-context button:focus-visible,.wsh-panel button:focus-visible,.wsh-mobile button:focus-visible,.mobile-more-grid button:focus-visible,.panel-edge-btn:focus-visible{outline:3px solid rgba(232,161,61,.65);outline-offset:2px}
+/* Elder: same matched colours, bigger and still */
+body.elder .wsh-nav button,body.elder .mobile-more-grid button{min-height:72px;font-size:22px;padding:16px 18px}
+body.elder .wsh-context button:not(.ln-card),body.elder .wsh-panel button{min-height:60px;font-size:20px;padding:13px 20px}
+body.elder .wsh-nav button:hover{transform:none}
+/* evening/elder: same matched buttons, never light text on cream */
+body.evening .wsh-nav button,body.evening .wsh-context button:not(.ln-card),body.evening .wsh-panel button,body.evening .wsh-mobile button,body.evening .mobile-more-grid button,body.evening .panel-edge-btn,
+body.elder .wsh-nav button,body.elder .wsh-context button:not(.ln-card),body.elder .wsh-panel button,body.elder .wsh-mobile button{
+ color:var(--pb-espresso)!important;background:linear-gradient(150deg,rgba(255,253,248,.94),rgba(255,238,210,.82))!important;border-color:var(--pb-line)!important}
+body.evening .wsh-nav button[aria-current="page"],body.evening .wsh-nav button.active,body.evening .wsh-mobile button[aria-current="page"],body.evening .wsh-context .ln-filters button[aria-pressed="true"],
+body.evening #sunsetScrollBtn,body.evening .sunset-more-btn{
+ background:linear-gradient(120deg,var(--pb-marigold),var(--pb-coral))!important;color:#2e1a05!important}
+.wsh-profile-text strong,.wsh-profile-text small{color:var(--pb-espresso)!important}
+.wsh-context .ln-card .ln-title,.wsh-context .ln-card .ln-body{color:var(--pb-espresso)!important}
+.wsh-context .ln-card .ln-meta{color:#6d4b2c!important}
+@media(prefers-reduced-motion:reduce){.wsh-nav button,.wsh-context button,.wsh-panel button,.wsh-mobile button,.mobile-more-grid button,.panel-edge-btn{transition:none!important}.wsh-nav button:hover{transform:none}}
+</style>
 <script id="one-place-js">
 (function(){"use strict";
 var LANGS=[["te-IN","తెలుగు · Telugu"],["hi-IN","हिन्दी · Hindi"],["en-IN","English"],["ta-IN","தமிழ் · Tamil"],["kn-IN","ಕನ್ನಡ · Kannada"],["ml-IN","മലയാളം · Malayalam"],["bn-IN","বাংলা · Bengali"],["gu-IN","ગુજરાતી · Gujarati"],["or-IN","ଓଡ଼ିଆ · Odia"],["ur-IN","اردو · Urdu"]];
@@ -18481,9 +18676,9 @@ var DEMO=[{id:"demo-amma",name:"Amma",sub:"Voice · Telugu",img:"images/img-02.w
 {id:"demo-thatha",name:"Thatha",sub:"Big Play · Reply",img:"images/img-05.webp",lang:"te-IN"},
 {id:"demo-meera",name:"Meera",sub:"Text + voice",img:"images/img-06.webp",lang:"en-IN"}];
 var S={members:null,me:null,target:{id:"demo-amma",name:"Amma",demo:true,lang:"te-IN"},whole:false,
- mode:"type-voice",lang:"te-IN",voice:"female",text:"",translated:"",previewed:false,blob:null,rec:null,chunks:[],recStart:0,consent:false,ask:"",result:"",status:"",history:null,histFilter:"all",histQuery:"",momentOn:false,momentTitle:"",momentImg:"images/img-03.webp",reply:null};
-try{S.lang=localStorage.getItem("anvaya-language")||"te-IN";S.voice=localStorage.getItem("anvaya-speaking-voice")||"female";}catch(e){}
-if(!LANGS.some(function(l){return l[0]===S.lang}))S.lang="te-IN";
+ mode:"type-voice",lang:"en-IN",voice:"female",text:"",translated:"",previewed:false,blob:null,rec:null,chunks:[],recStart:0,consent:false,ask:"",result:"",status:"",history:null,histFilter:"all",histQuery:"",momentOn:false,momentTitle:"",momentImg:"images/img-03.webp",reply:null,voicesOpen:false};
+try{S.lang=localStorage.getItem("anvaya-language")||"en-IN";S.voice=localStorage.getItem("anvaya-speaking-voice")||"female";}catch(e){}
+if(!LANGS.some(function(l){return l[0]===S.lang}))S.lang="en-IN";
 var roots=[];
 function api(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
@@ -18506,12 +18701,12 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function langName(){var l=LANGS.find(function(x){return x[0]===S.lang});return l?l[1]:S.lang;}
 function targetName(){return S.whole?"Whole Family":S.target.name;}
 /* REPLY-SAME-THREAD: reply goes back to the exact place/thread the message came from */
-function replyThreadLabel(){if(!S.reply)return "";return S.reply.scope==="circle"?"👥 Whole Family thread lone":"💬 "+S.reply.sender+" personal thread lone";}
+function replyThreadLabel(){if(!S.reply)return "";return S.reply.scope==="circle"?"👥 in the Whole Family thread":"💬 "+S.reply.sender+" personal thread";}
 function replyCtxEl(){if(!S.reply)return null;var d=el("div","op-reply-ctx");d.setAttribute("aria-label","Replying in the same thread");
- d.appendChild(el("b",null,"↩ "+S.reply.sender+" message ke reply — "+replyThreadLabel()+" vellipothundi"));
- d.appendChild(el("p",null,"“"+(S.reply.preview||"Voice message")+"” · Ekkada nunchi vachindo, akkadike reply. Vere chat ki velladu."));
- var x=el("button",null,"✕ Kotta message ga pampu");x.type="button";
- x.onclick=function(){S.reply=null;invalidate();render();setStatus("Reply cancel — kotta message ga pampochu.");};d.appendChild(x);return d;}
+ d.appendChild(el("b",null,"↩ "+"Reply to "+S.reply.sender+" — same chat"));
+ d.appendChild(el("p",null,"“"+(S.reply.preview||"Voice message")+"”"));
+ var x=el("button",null,"✕ Send as a new message");x.type="button";
+ x.onclick=function(){S.reply=null;invalidate();render();setStatus("Reply cancelled — you can send this as a new message.");};d.appendChild(x);return d;}
 function startReply(m,elder){if(!m)return;
  var scope=m.scope||(S.whole?"circle":"direct");
  var otherId=(S.me&&m.sender_id===S.me.id)?m.recipient_id:m.sender_id;
@@ -18521,18 +18716,18 @@ function startReply(m,elder){if(!m)return;
  S.reply={id:m.demo?null:m.id,sender:m.sender||targetName(),scope:scope,kind:m.kind,
   preview:(m.transcript||m.body||"Voice message").slice(0,140)};
  invalidate();render();loadHistory();
- setStatus("↩ "+S.reply.sender+" ki reply — "+replyThreadLabel()+". Type chey leda voice, Preview, Approve.");
- setTimeout(function(){var t=document.querySelector((elder?".op-elder ":"")+".op-reply-text")||document.querySelector(".op-reply-text");
+ setStatus("↩ "+"Reply to "+S.reply.sender+" — "+replyThreadLabel()+". Type or use your voice, Preview, then Approve.");
+ setTimeout(function(){var t=document.querySelector((elder?".op-elder ":"")+".op-history .op-text")||document.querySelector(".op-history .op-text");
   if(t){t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){t.focus();},350);}},80);}
 function peopleList(){return S.members&&S.members.length?S.members:DEMO;}
 function groupNames(){return peopleList().map(function(p){return p.name;}).join(" · ");}
-function momentCaption(){return S.momentOn?("🌸 Moment: "+(S.momentTitle.trim()||"Mana family moment")):"";}
+function momentCaption(){return S.momentOn?("🌸 Moment: "+(S.momentTitle.trim()||"Our family moment")):"";}
 function setStatus(x){S.status=x;roots.forEach(function(r){r.querySelectorAll(".op-status,.op-flow-status").forEach(function(n){n.textContent=x;});});}
 function syncInputs(from){roots.forEach(function(r){
- r.querySelectorAll(".op-text,.op-flow-text,.op-reply-text").forEach(function(t){if(t.value!==S.text)t.value=S.text;});
+ r.querySelectorAll(".op-text").forEach(function(t){if(t.value!==S.text)t.value=S.text;});
  var c=r.querySelector(".op-count");if(c)c.textContent=S.text.length+" / 2000";
  var a=r.querySelector(".op-ask input");if(a&&a.value!==S.ask)a.value=S.ask;
- var pv=r.querySelector(".op-translated");if(pv)pv.textContent=S.translated||S.text||"Nee message ikkada kanipistundi — type chesi Preview tap chey.";
+ var pv=r.querySelector(".op-translated");if(pv)pv.textContent=S.translated||S.text||"Your message will appear here — type it, then tap Preview.";
  var du=r.querySelector(".op-duration");if(du)du.textContent=durationLabel();});}
 function durationLabel(){var n=(S.translated||S.text||"").trim().length;var s=S.mode==="original"&&S.blob?Math.max(1,Math.round((Date.now()-S.recStart)/1000)):Math.max(3,Math.round(n/14)||3);return "0:"+String(s).padStart(2,"0");}
 function render(){roots.forEach(function(r){build(r);});}
@@ -18541,12 +18736,12 @@ function personBtn(p,wide){var b=el("button","op-person"+(wide?" wide":"")+((!S.
  b.type="button";b.setAttribute("aria-pressed",b.className.indexOf("sel")>=0?"true":"false");
  var im=el("img","op-arch");im.src=p.img||"images/img-03.webp";im.alt="";im.loading="lazy";b.appendChild(im);
  var d=el("div");d.appendChild(el("b",null,wide?"👨‍👩‍👧‍👦 Whole Family":p.name));
- d.appendChild(el("span",null,wide?("Group lo unnavallu: "+groupNames()):p.sub));
+ d.appendChild(el("span",null,wide?groupNames():p.sub));
  if(wide){var faces=el("div","op-group-faces");peopleList().forEach(function(m){var fi=el("img");fi.src=m.img;fi.alt=m.name;fi.title=m.name;faces.appendChild(fi);});d.appendChild(faces);
-  d.appendChild(el("span","op-group-names",(S.members?"Real group · ":"Sample group · ")+peopleList().length+" members — evaru join ayithe valle ikkada kanipistaru"));}
+  d.appendChild(el("span","op-group-names",(S.members?"Live · ":"Sample · ")+peopleList().length+" members"));}
  b.appendChild(d);
  b.onclick=function(){S.reply=null;if(wide){S.whole=true;}else{S.whole=false;S.target=p;if(p.lang)S.lang=p.lang;}
-  invalidate();setStatus(wide?"Whole Family ki okka message — okkokkariki vaalla bhasha, vaalla format.":p.name+" ki pampistunnavu.");render();loadHistory();};
+  invalidate();setStatus(wide?"One message to the Whole Family — each person receives it in their own language and format.":"Sending to "+p.name+".");render();loadHistory();};
  return b;}
 function modeBtn(id,title,desc){var b=el("button","op-mode"+(S.mode===id?" sel":""));b.type="button";
  b.setAttribute("aria-pressed",S.mode===id?"true":"false");
@@ -18557,86 +18752,64 @@ function modeBtn(id,title,desc){var b=el("button","op-mode"+(S.mode===id?" sel":
 function build(root){
  var elder=root.classList.contains("op-elder");root.innerHTML="";
  root.appendChild(el("div","op-eyebrow","ANVAYA · ONE PLACE · ALL SARVAM, NATURALLY"));
- var h=el("h2");h.innerHTML="Time ledu. Family ante <em>pranam.</em>";root.appendChild(h);
- var hearts=el("div","op-hearts");hearts.setAttribute("aria-hidden","true");
- hearts.innerHTML="<i>💛</i><i>✨</i><i>❤️</i><i>🌿</i><i>🪔</i>";root.appendChild(hearts);
- root.appendChild(el("p","op-sub","30 seconds chaalu. Evariki kavalo vallaki — leda andariki kalipi — ikkade type chey, matladu, leda original voice pampu. Preview vini, nee approval thone vellipothundi."));
- var feel=el("div","op-feel");
- ["💌 Oka chinna message, pedda smile","🏠 Dooram unna, intlo unna feeling","🪔 Anvi nee pakkane"].forEach(function(x){feel.appendChild(el("span",null,x));});
- root.appendChild(feel);
- /* MIXED: Voice + Moments, anni ikkade, convenient */
- var mix=el("div","op-mix");mix.setAttribute("aria-label","Voice and Moments, everything in one place");
- mix.appendChild(el("h3",null,"🎙️ Voice + Moments · anni ikkade"));
- mix.appendChild(el("p","op-mix-sub","Pampadam, vinali, gurthu techukovadam — search cheyyakkarledu, chat scroll cheyyakkarledu. Okka tap chaalu."));
- var tog=el("div","op-mix-toggle");
- [["together","👥 Together threads","Whole Family · andariki kalipi"],["one","💬 One-to-one at home","Okkariki · personal ga"]].forEach(function(t){
-  var b=el("button","op-mix-tog"+(((t[0]==="together")===!!S.whole)?" sel":""));b.type="button";
-  b.setAttribute("aria-pressed",((t[0]==="together")===!!S.whole)?"true":"false");
-  b.appendChild(el("b",null,t[1]));b.appendChild(el("span",null,t[2]));
-  b.onclick=function(){S.reply=null;S.whole=(t[0]==="together");invalidate();render();loadHistory();};
-  tog.appendChild(b);});
- mix.appendChild(tog);
- var cards=el("div","op-mix-cards");
- [["❤️ Waiting for you","Reply kosam waiting unna moments, Anvi gentle ga techistundi. Spam ledu, guilt ledu.","❤️ Chupinchu",function(){waiting();var r=root.querySelector(".op-result");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});}],
-  ["🎙️ Voice moments","Voice vachina, pampina — anni moments ikkade. Sagam gurthunna chaalu, Anvi exact moment techistundi.","🪔 Anvi, techivvu",function(){var a=root.querySelector(".op-ask input");if(a){a.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){a.focus();},350);}}],
-  ["🌸 Happy memories","Gallery lo happy moments — elders feelings ki respect, smile tho gurthu.","🌸 Gallery chudu",function(){var g=root.querySelector(".op-gallery");if(g)g.scrollIntoView({behavior:"smooth",block:"center"});else{var all=document.getElementById("erAll");if(all)all.click();}}]
- ].forEach(function(c){var b=el("button","op-mix-card");b.type="button";
-  b.appendChild(el("b",null,c[0]));b.appendChild(el("span",null,c[1]));b.appendChild(el("em",null,c[2]));
-  b.onclick=c[3];cards.appendChild(b);});
- mix.appendChild(cards);
- var quick=el("div","op-mix-quick");
- [["✍️ Type chey",function(){var t=root.querySelector(".op-text");if(t){t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){t.focus();},350);}}],
-  ["🎙️ Matladu",function(){S.mode="speak-text";render();setTimeout(function(){var r=document.querySelectorAll(".op-row .op-pill");},50);}],
-  ["👨‍👩‍👧‍👦 Andariki pampu",function(){S.whole=true;invalidate();render();var t=root.querySelector(".op-text");if(t)t.scrollIntoView({behavior:"smooth",block:"center"});}]
- ].forEach(function(q){var b=el("button",null,q[0]);b.type="button";b.onclick=q[1];quick.appendChild(b);});
- mix.appendChild(quick);root.appendChild(mix);
+ var h=el("h2");h.innerHTML="No time. But family is <em>everything.</em>";root.appendChild(h);
+ root.appendChild(el("p","op-sub","30 seconds. One person, or everyone. Type, speak, or send your voice. Preview, then approve."));
+ var vb=el("button","op-voice-btn"+(S.voicesOpen?" on":""));vb.type="button";
+ vb.setAttribute("aria-expanded",S.voicesOpen?"true":"false");
+ vb.setAttribute("aria-label","Voice messages — separate place");
+ var vcount=(S.history&&S.history.length?S.history:sampleHistory()).filter(function(m){return m.kind==="voice";}).length;
+ vb.innerHTML="🎵 Voice messages <span class='n'>"+vcount+"</span> "+(S.voicesOpen?"▾":"▸");
+ vb.onclick=function(){S.voicesOpen=!S.voicesOpen;render();
+  if(S.voicesOpen)setTimeout(function(){var v=document.querySelector((elder?".op-elder ":"")+".op-voices")||document.querySelector(".op-voices");
+   if(v)v.scrollIntoView({behavior:"smooth",block:"start"});},60);};
+ root.appendChild(vb);
  var grid=el("div","op-grid");root.appendChild(grid);
- var left=el("div");left.appendChild(el("div","op-step","1 · EVARIKI? TAP CHEY"));
+ var left=el("div");left.appendChild(el("div","op-step","1 · WHO IS IT FOR? TAP"));
  var who=el("div","op-who");
  var people=S.members&&S.members.length?S.members:DEMO;
  people.forEach(function(p,i){who.appendChild(personBtn(p,false));});
  who.appendChild(personBtn({id:"whole",name:"Whole Family",img:"images/img-03.webp"},true));
  left.appendChild(who);
- left.appendChild(el("p","op-hint",S.members?("● Dynamic: nee real family members ("+S.members.length+") + group — join ayina vallu automatic ga ikkada vastaru."):"Sample family preview — create or join your real family at the Door, appudu evaru unte valle ikkada dynamic ga vastaru."));
- left.appendChild(el("div","op-step","2 · ELA? NEE ISTAM"));
+ left.appendChild(el("p","op-hint",S.members?("● Live: your real family members ("+S.members.length+") + group — whoever joins appears here automatically."):"Sample family — join your real family at the Door."));
+ left.appendChild(el("div","op-step","2 · HOW? YOUR CHOICE"));
  var modes=el("div","op-modes");
- modes.appendChild(modeBtn("type-voice","✍️ Type → 🔊 Voice","Busy ga unna type chey. Vaallu nee maatalu voice lo vintaru."));
- modes.appendChild(modeBtn("speak-text","🎙️ Speak → 📝 Text","Matladu chaalu. Typed message ga vellipothundi, original voice kuda untundi."));
- modes.appendChild(modeBtn("original","🎙️ Original Voice","Nee nijamaina voice, as-is — leda Voice + Moment (optional). Eppudu replace / imitate cheyyamu."));
+ modes.appendChild(modeBtn("type-voice","✍️ Type → 🔊 Voice","Type it. They hear it as voice."));
+ modes.appendChild(modeBtn("speak-text","🎙️ Speak → 📝 Text","Speak. It goes as text; voice stays too."));
+ modes.appendChild(modeBtn("original","🎙️ Original Voice","Your real voice, as-is. Never imitated."));
  left.appendChild(modes);
  var mo=el("div","op-moment-opt");mo.setAttribute("aria-label","Original voice or voice plus moment, optional");
- mo.appendChild(el("h4",null,"🎙️ Original Voice — leda 🌸 Voice + Moment (optional)"));
- mo.appendChild(el("p",null,"Voice matrame pampochu. Kavali ante oka happy moment (photo + chinna caption) kuda kalipi pampochu — interactive ga, elders smile kosam. Compulsory kaadu."));
+ mo.appendChild(el("h4",null,"🎙️ Original Voice — or 🌸 Voice + Moment (optional)"));
+ mo.appendChild(el("p",null,"Voice alone, or add a happy photo moment. Optional."));
  var mt=el("div","op-moment-toggle");
- [[false,"🎙️ Original voice matrame","Nee voice as-is, simple ga"],[true,"🌸 Voice + Moment","Voice + photo moment kalipi"]].forEach(function(o){
+ [[false,"🎙️ Original only",""],[true,"🌸 Voice + Moment",""]].forEach(function(o){
   var b=el("button",S.momentOn===o[0]?"sel":"");b.type="button";b.setAttribute("aria-pressed",S.momentOn===o[0]?"true":"false");
-  b.appendChild(el("b",null,o[1]));b.appendChild(el("span",null," — "+o[2]));
+  b.appendChild(el("b",null,o[1]));
   b.onclick=function(){S.momentOn=o[0];if(o[0])S.mode="original";invalidate();render();};mt.appendChild(b);});
  mo.appendChild(mt);
- if(S.momentOn){var mi=el("input","op-moment-title");mi.placeholder="Moment caption — example: Sunday intlo andaram kalisi ❤️";mi.value=S.momentTitle;
+ if(S.momentOn){var mi=el("input","op-moment-title");mi.placeholder="Moment caption — for example: All of us together at home on Sunday ❤️";mi.value=S.momentTitle;
   mi.setAttribute("aria-label","Moment caption, optional");mi.oninput=function(){S.momentTitle=mi.value;invalidate();};mo.appendChild(mi);
   var mph=el("div","op-moment-photos");
   [["images/img-03.webp","Festivals"],["images/img-02.webp","Amma kitchen"],["images/img-05.webp","Thatha stories"],["images/img-08.webp","Whole family"]].forEach(function(g){
    var pb=el("button",S.momentImg===g[0]?"sel":"");pb.type="button";pb.title=g[1];pb.setAttribute("aria-label","Moment photo: "+g[1]);
    var pim=el("img");pim.src=g[0];pim.alt=g[1];pb.appendChild(pim);
    pb.onclick=function(){S.momentImg=g[0];if(!S.momentTitle)S.momentTitle=g[1];invalidate();render();};mph.appendChild(pb);});
-  mo.appendChild(mph);mo.appendChild(el("p",null,"Preview lo moment kanipistundi — approve chesthene vellipothundi."));}
+  mo.appendChild(mph);mo.appendChild(el("p",null,"The moment appears in the preview — it is sent only when you approve."));}
  left.appendChild(mo);grid.appendChild(left);
  var comp=el("div","op-composer");
- comp.appendChild(el("h3",null,"Okka place. Anni jaruguthayi."));
- comp.appendChild(el("p","op-hint","Separate tools ledu. Separate pages ledu. Ikkade anni Sarvam products pani chestayi."));
- var lab=el("label","op-type-label","3 · ✍️ Ikkada nee message type chey");lab.htmlFor=elder?"opTextElder":"opText";comp.appendChild(lab);
+ comp.appendChild(el("h3",null,S.reply?"↩ Reply here — same chat":"💬 Message "+targetName()+" here"));
+ comp.appendChild(el("p","op-hint","History above, reply below — same chat. All options here."));
+ var lab=el("label","op-type-label","✍️ Type here");lab.htmlFor=elder?"opTextElder":"opText";comp.appendChild(lab);
  var rcx=replyCtxEl();if(rcx)comp.appendChild(rcx);
- comp.appendChild(el("p","op-type-help","Tanglish / English / Telugu — edi aina type chey. Example: “Amma, Sunday intiki vastanu ❤️”"));
+ comp.appendChild(el("p","op-type-help","Any language. Example: “Amma, coming home Sunday ❤️”"));
  var ta=el("textarea","op-text");ta.id=elder?"opTextElder":"opText";ta.maxLength=2000;ta.rows=elder?5:4;
- ta.placeholder="Ikkada type chey…  Amma, Sunday intiki vastanu ❤️";
+ ta.placeholder="Type here…  Amma, I am coming home this Sunday ❤️";
  ta.setAttribute("aria-label","Type your message here");ta.value=S.text;ta.lang=S.lang;ta.dir=S.lang==="ur-IN"?"rtl":"ltr";
  ta.oninput=function(){S.text=ta.value;invalidate();
   var c=root.querySelector(".op-count");if(c)c.textContent=S.text.length+" / 2000";syncInputs(root);
   document.querySelectorAll(".op-approve").forEach(function(ap){ap.disabled=true;});};
  comp.appendChild(ta);
  comp.appendChild(el("div","op-count",S.text.length+" / 2000"));
- comp.appendChild(el("div","op-lang-label","🌐 Anni languages — vaalla bhasha tap chey (10)"));
+ comp.appendChild(el("div","op-lang-label","🌐 All languages — tap their language (10)"));
  var langs=el("div","op-langs");langs.setAttribute("role","group");langs.setAttribute("aria-label","All 10 languages");
  LANGS.forEach(function(l){var parts=l[1].split(" · ");var b=el("button","op-lang"+(S.lang===l[0]?" sel":""));
   b.type="button";b.dataset.lang=l[0];b.lang=l[0];if(l[0]==="ur-IN")b.dir="rtl";
@@ -18644,16 +18817,11 @@ function build(root){
   b.appendChild(el("b",null,parts[0]));b.appendChild(el("span",null,parts[1]||parts[0]));
   b.onclick=function(){S.lang=l[0];try{localStorage.setItem("anvaya-language",S.lang);}catch(e){}
    document.querySelectorAll(".cm-lang,.p0-lang").forEach(function(x){x.value=S.lang;});
-   invalidate();setStatus(l[1]+" select ayyindi — message aa bhasha lone vellipothundi.");render();};
+   invalidate();setStatus(l[1]+" selected — your message will go in this language.");render();};
   langs.appendChild(b);});
  comp.appendChild(langs);
- comp.appendChild(el("p","op-lang-note","తెలుగు · हिन्दी · English · தமிழ் · ಕನ್ನಡ · മലയാളം · বাংলা · ગુજરાતી · ଓଡ଼ିଆ · اردو — anni 10 languages ikkade. Urdu ki Sarvam voice ledu — text + original voice / browser voice, honest ga label chestamu."));
+ comp.appendChild(el("p","op-lang-note","తెలుగు · हिन्दी · English · தமிழ் · ಕನ್ನಡ · മലയാളം · বাংলা · ગુજરાતી · ଓଡ଼ିଆ · اردو — all 10 languages here. Urdu: no Sarvam voice — text / original / browser voice, labelled honestly."));
  var row=el("div","op-row");
- var lsel=el("select");lsel.setAttribute("aria-label","Message language");
- LANGS.forEach(function(l){var o=el("option",null,"🌐 "+l[1]);o.value=l[0];lsel.appendChild(o);});lsel.value=S.lang;
- lsel.onchange=function(){S.lang=lsel.value;try{localStorage.setItem("anvaya-language",S.lang);}catch(e){}
-  document.querySelectorAll(".cm-lang,.p0-lang").forEach(function(x){x.value=S.lang;});invalidate();render();};
- row.appendChild(lsel);
  ["female","male"].forEach(function(v){var b=el("button","op-pill"+(S.voice===v?" on":""),"Voice: "+(v==="female"?"Female":"Male"));
   b.type="button";b.onclick=function(){S.voice=v;try{localStorage.setItem("anvaya-speaking-voice",v);}catch(e){}invalidate();render();};row.appendChild(b);});
  var recB=el("button","op-pill",S.rec&&S.rec.state==="recording"?"⏹ Stop recording":"🎙️ Record voice");recB.type="button";
@@ -18662,81 +18830,55 @@ function build(root){
  comp.appendChild(row);
  var consent=el("label","op-consent");var cb=el("input");cb.type="checkbox";cb.checked=S.consent;
  cb.onchange=function(){S.consent=cb.checked;roots.forEach(function(r){var x=r.querySelector(".op-consent input");if(x)x.checked=S.consent;});};
- consent.appendChild(cb);consent.appendChild(el("span",null,"This is my voice to share — consent for recording, transcription and sending."));
+ consent.appendChild(cb);consent.appendChild(el("span",null,"This is my voice to share. I consent."));
  comp.appendChild(consent);
- var pipe=el("div","op-pipe");
- [["🌍",targetName()+" bhasha loki marchindi",S.translated||"Preview chesthe Mayura translation ikkada kanipistundi","Mayura"],
-  ["🔊","Voice ga ready","AI-generated ani clear label · "+S.voice+" voice · "+langName(),"Bulbul"],
-  ["🪔","Anvi ardham chesukundi","Reminder, reply kosam gentle wait — spam ledu, guilt ledu","Sarvam 105B"]
- ].forEach(function(n){var d=el("div","op-node");d.appendChild(el("div","op-dot",n[0]));
-  var tx=el("div");tx.appendChild(el("b",null,n[1]));tx.appendChild(el("p",null,n[2]));d.appendChild(tx);
-  d.appendChild(el("span","op-tag",n[3]));pipe.appendChild(d);});
- comp.appendChild(pipe);
- var prev=el("button","op-send","▶ 4 · Preview voice vini · "+targetName());prev.type="button";
+ comp.appendChild(el("p","op-pipe-line","🌍 Mayura translates · 🔊 Bulbul voice · 🪔 Sarvam 105B understands"));
+ var prev=el("button","op-send","▶ Preview voice");prev.type="button";
  prev.onclick=preview;comp.appendChild(prev);
- var approve=el("button","op-approve","✅ 5 · Approve & Send — "+targetName());approve.type="button";
+ var approve=el("button","op-approve","✅ Approve & Send — "+targetName());approve.type="button";
  approve.disabled=!S.previewed;approve.onclick=send;comp.appendChild(approve);
  comp.appendChild(el("p","op-status",S.status));comp.querySelector(".op-status").setAttribute("aria-live","polite");
  var quick=el("div","op-quick");
- var q1=el("button");q1.type="button";q1.innerHTML="<b>🎙️ Matladithe chaalu · Saaras</b><span>Record chesina voice ni exact text ga marchu</span>";
+ var q1=el("button");q1.type="button";q1.innerHTML="<b>🎙️ Speak · Saaras</b><span>Voice → exact text</span>";
  q1.onclick=voiceToText;quick.appendChild(q1);
- var q2=el("button");q2.type="button";q2.innerHTML="<b>📷 Letter / photo · Vision</b><span>Letter, photo, PDF drop chey — words ga vastundi</span>";
+ var q2=el("button");q2.type="button";q2.innerHTML="<b>📷 Letter / photo · Vision</b><span>Photo / PDF → words</span>";
  q2.onclick=function(){pickFile("image/*,.pdf",visionRead);};quick.appendChild(q2);
- var q3=el("button");q3.type="button";q3.innerHTML="<b>📖 Pedda story · Dictate</b><span>Long voice recording ni neat words ga marchu</span>";
+ var q3=el("button");q3.type="button";q3.innerHTML="<b>📖 Story · Dictate</b><span>Long voice → neat words</span>";
  q3.onclick=function(){if(S.blob)dictateBlob(S.blob,"story.webm");else pickFile("audio/*",function(f){dictateBlob(f,f.name);});};
  quick.appendChild(q3);comp.appendChild(quick);
- var mainrow=el("div","op-mainrow");mainrow.appendChild(comp);
  var aside=el("aside","op-preview");
- aside.appendChild(el("h3",null,targetName()+" ki ila vastundi"));
- aside.appendChild(el("p","op-to","No app nerchukovalasina pani ledu. Okka big Play, big Reply."));
+ aside.appendChild(el("h3",null,"This is how "+targetName()+" receives it"));
+ aside.appendChild(el("p","op-to","One big Play. Reply stays in the chat above."));
  var voice=el("div","op-voice");var pr=el("div","op-playrow");
  var play=el("button","op-play","▶");play.type="button";play.setAttribute("aria-label","Play preview");
  play.onclick=preview;pr.appendChild(play);
  var eq=el("div","op-eq");eq.innerHTML="<i></i><i></i><i></i><i></i><i></i>";pr.appendChild(eq);
  pr.appendChild(el("b","op-duration",durationLabel()));pr.appendChild(el("span",null,S.mode==="original"?"Original voice":"Preview"));voice.appendChild(pr);
- voice.appendChild(el("p","op-translated",S.translated||S.text||"Nee message ikkada kanipistundi — type chesi Preview tap chey."));
- voice.appendChild(el("p","op-trans",(S.mode==="original"?"Nee original voice, as-is.":"AI-generated voice ani clear label, original kaadu.")+" Sender approve chesina tharuvatha matrame vellipothundi."+(S.lang==="ur-IN"?" Urdu ki Sarvam voice ledu — text + original voice / browser voice, honest ga label chestamu.":"")));
- voice.appendChild(el("p","op-trans",((S.me&&S.me.name)||"Nuvvu")+" nunchi · sender approve chesadu · "+(S.mode==="original"?"original voice, as-is":"AI-generated voice, original kaadu")+" · "+langName()));
- var rh=el("div","op-reply-here");rh.setAttribute("aria-label","Reply here");
- rh.appendChild(el("h4",null,S.reply?("↩ "+S.reply.sender+" ki reply — ide thread lo"):"↩ Reply ikkada nunchi"));
- var rcx2=replyCtxEl();if(rcx2)rh.appendChild(rcx2);
- rh.appendChild(el("p",null,(S.reply?replyThreadLabel()+" reply vellipothundi — ekkada message vachindo akkadike. ":targetName()+" ki reply ikkade — ")+"type chey leda nee voice tho reply chey. Preview vini approve chesthene vellipothundi."));
- var rt=el("textarea","op-reply-text");rt.maxLength=2000;rt.rows=elder?4:3;rt.value=S.text;rt.lang=S.lang;rt.dir=S.lang==="ur-IN"?"rtl":"ltr";
- rt.placeholder="Reply ikkada type chey… ❤️";rt.setAttribute("aria-label","Reply here, type your reply");
- rt.oninput=function(){S.text=rt.value;invalidate();syncInputs(root);document.querySelectorAll(".op-approve").forEach(function(ap){ap.disabled=true;});};
- rh.appendChild(rt);
- var rbtns=el("div","op-reply-btns");
- var rv=el("button","op-send","🎙️ Reply with your voice");rv.type="button";
- rv.onclick=function(){S.mode="original";render();setStatus("Reply ikkada: Record voice tap chey, consent tick chey, Preview, Approve & Send.");
-  var rec=document.querySelector(".op-row .op-pill:last-child");if(rec)rec.scrollIntoView({behavior:"smooth",block:"center"});};
- rbtns.appendChild(rv);
- var rp=el("button","op-send","▶ Preview reply");rp.type="button";rp.onclick=preview;rbtns.appendChild(rp);
- var ra=el("button","op-approve","✅ Approve & Send reply — "+targetName());ra.type="button";ra.disabled=!S.previewed;ra.onclick=send;rbtns.appendChild(ra);
- rh.appendChild(rbtns);voice.appendChild(rh);aside.appendChild(voice);
- var each=el("div","op-each");
- each.appendChild(el("div",null,""));each.firstChild.appendChild(el("span",null,"Whole Family ki pampithe?"));each.firstChild.appendChild(el("b",null,"Okka message → "+peopleList().length+" members"));
- peopleList().forEach(function(p){var d=el("div");d.appendChild(el("span",null,p.name));d.appendChild(el("b",null,p.sub||"Vaalla bhasha"));each.appendChild(d);});
- aside.appendChild(each);mainrow.appendChild(aside);grid.appendChild(mainrow);
- root.appendChild(historySection(root,elder));
+ voice.appendChild(el("p","op-translated",S.translated||S.text||"Your message will appear here — type it, then tap Preview."));
+ voice.appendChild(el("p","op-trans",(S.mode==="original"?"Your original voice, as-is.":"Clearly labelled AI-generated voice — not the original.")+" It is sent only after the sender approves."+(S.lang==="ur-IN"?" Urdu has no Sarvam voice — text + original voice / browser voice, labelled honestly.":"")));
+ voice.appendChild(el("p","op-trans",((S.me&&S.me.name)||"You")+" · approved by the sender · "+(S.mode==="original"?"original voice, as-is":"AI-generated voice, not the original")+" · "+langName()));
+aside.appendChild(voice);
+aside.appendChild(voice);grid.appendChild(historySection(root,elder,comp));root.appendChild(aside);
  var ask=el("div","op-ask");
- ask.appendChild(el("div","op-eyebrow","SEARCH CHEYYATANIKI TIME LEDU"));
- ask.appendChild(el("h3",null,"Vethakaku. Anvi techistundi. 🪔"));
- ask.appendChild(el("p",null,"Chat scroll cheyyadam nee pani kaadu. Sagam gurthunna chaalu — Anvi transcripts, translations, photos, gallery stories kalipi exact moment nee mundu peduthundi. Private chats private gane."));
- var arow=el("div","op-ask-row");var inp=el("input");inp.placeholder="“Aa… Sunday… Amma edo cheppindi…”";
+ ask.appendChild(el("div","op-eyebrow","NO TIME TO SEARCH"));
+ ask.appendChild(el("h3",null,"Don’t search. Anvi brings it to you. 🪔"));
+ ask.appendChild(el("p",null,"Half a memory is enough. Anvi brings the exact moment. Private stays private."));
+ var arow=el("div","op-ask-row");var inp=el("input");inp.placeholder="“Hmm… Sunday… Amma said something…”";
  inp.setAttribute("aria-label","Ask Anvi to bring a moment");inp.value=S.ask;
  inp.oninput=function(){S.ask=inp.value;syncInputs(root);};
  inp.onkeydown=function(e){if(e.key==="Enter")askAnvi();};
  arow.appendChild(inp);
- var ab=el("button",null,"🪔 Anvi, techivvu");ab.type="button";ab.onclick=askAnvi;arow.appendChild(ab);
+ var ab=el("button",null,"🪔 Anvi, bring it");ab.type="button";ab.onclick=askAnvi;arow.appendChild(ab);
  var wb=el("button",null,"❤️ Waiting for me");wb.type="button";wb.onclick=waiting;arow.appendChild(wb);
  ask.appendChild(arow);
  if(S.result)ask.appendChild(el("div","op-result",S.result));
- ask.appendChild(momentTrio(root,elder));
+ ask.appendChild(momentStrip(root,elder));
  root.appendChild(ask);
+ root.appendChild(voiceShelfSection(root,elder));
  if(elder){
   var galWrap=el("div");galWrap.appendChild(el("h3",null,"🌸 Memories that make you smile"));
   galWrap.querySelector("h3").style.cssText="font-family:Georgia,serif;font-size:34px;margin:22px 0 4px";
-  galWrap.appendChild(el("p","op-sub","Everything you love, big and clear, at your pace. Nothing is taken away."));
+  galWrap.appendChild(el("p","op-sub","Big, clear, at your pace. Nothing taken away."));
   var gal=el("div","op-gallery");
   [["images/img-03.webp","Festivals at home"],["images/img-02.webp","Amma's kitchen"],["images/img-05.webp","Thatha's stories"],["images/img-08.webp","Whole family together"]]
   .forEach(function(g){var b=el("button","op-gal");b.type="button";
@@ -18747,14 +18889,38 @@ function build(root){
    gal.appendChild(b);});
   galWrap.appendChild(gal);root.appendChild(galWrap);
  }
- var prods=el("div","op-products");
- [["🎙️","Saaras","Voice → text, ikkade"],["🌍","Mayura","Vaalla bhasha loki"],["🔊","Bulbul","Type → voice"],
-  ["🪔","Sarvam 105B","Anvi ardham + gurthu"],["📷","Vision","Letter / photo → words"],["📖","Dictate","Long story → words"]]
- .forEach(function(p){var d=el("div","op-prod");d.appendChild(el("span","ic",p[0]));
-  d.appendChild(el("b",null,p[1]));d.appendChild(el("p",null,p[2]));prods.appendChild(d);});
- root.appendChild(prods);
+
 }
 
+function voiceShelfSection(root,elder){
+ var sec=el("div","op-voices");sec.setAttribute("aria-label","Voice messages — their own place");
+ if(!S.voicesOpen)sec.hidden=true;
+ sec.appendChild(el("div","op-eyebrow","🎵 VOICE MESSAGES · THEIR OWN PLACE"));
+ sec.appendChild(el("h3",null,"Voices from home"));
+ sec.appendChild(el("p","op-hist-sub","Only voice messages gather here — apart from the chat, apart from everything else. Tap Play. Reply stays in the chat."));
+ var items=(S.history&&S.history.length?S.history:sampleHistory()).filter(function(m){return m.kind==="voice";});
+ var row=el("div","op-voice-row");
+ if(!items.length){row.appendChild(el("p","op-hint","Voice messages from your family will gather here, in their own place."));}
+ items.forEach(function(m){
+  var mine=(S.me&&m.sender_id===S.me.id)||(S.me&&m.sender===S.me.name)||m.sender==="Sai";
+  var card=el("div","op-voice-card");
+  card.appendChild(el("span","who","🎙️ "+(mine?"You":(m.sender||"Family"))));
+  card.appendChild(el("span","when",m.when||(m.created_at?new Date(m.created_at).toLocaleString():"")));
+  if(m.transcript)card.appendChild(el("p",null,"📝 "+m.transcript));
+  if((m.body||"").indexOf("🌸 Moment")>=0)card.appendChild(el("p",null,m.body));
+  if(m.ai_generated)card.appendChild(el("span","op-moment-tag","AI-generated voice · Bulbul — not the original"));
+  var acts=el("div","acts");
+  var pb=el("button",null,"▶ Play voice");pb.type="button";pb.onclick=function(){playMoment(m);};acts.appendChild(pb);
+  var rb=el("button","reply","↩ Reply in chat");rb.type="button";rb.onclick=function(){startReply(m,elder);};acts.appendChild(rb);
+  card.appendChild(acts);row.appendChild(card);});
+ sec.appendChild(row);return sec;}
+function momentStrip(root,elder){var m=momentNow();var d=el("div","op-moment-strip");
+ if(!m){d.appendChild(el("span",null,"✦ The moment, before you — your first family voice will appear here."));return d;}
+ var pb=el("button",null,"▶");pb.type="button";pb.setAttribute("aria-label","Play this moment");pb.onclick=function(){playMoment(m);};d.appendChild(pb);
+ d.appendChild(el("b",null,"✦ The moment, before you"));
+ d.appendChild(el("span",null,(m.sender||"Family")+": “"+(m.transcript||m.body||"This moment is here ❤️")+"”"+(m.demo?" · Sample":"")));
+ var rb=el("button","reply","↩ Reply in chat");rb.type="button";rb.onclick=function(){startReply(m,elder);};d.appendChild(rb);
+ return d;}
 function momentNow(){var items=(S.history&&S.history.length?S.history:sampleHistory()).slice().reverse();
  var q=(S.ask||S.histQuery||"").trim().toLowerCase();
  if(q){var hit=items.filter(function(m){var hay=((m.sender||"")+" "+(m.body||"")+" "+(m.transcript||"")).toLowerCase();
@@ -18762,44 +18928,12 @@ function momentNow(){var items=(S.history&&S.history.length?S.history:sampleHist
  var voice=items.filter(function(m){return m.kind==="voice";});
  if(!S.whole){var mine=voice.filter(function(m){return m.sender===S.target.name;});if(mine.length)return mine[0];}
  return voice[0]||items[0]||null;}
-function playMoment(m){if(m&&m.audio_url&&tok()){fetch(API+m.audio_url,{headers:headers(false)}).then(function(r){return r.blob();}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(){setStatus("Voice ippudu play avvaledu — malli try chey.");});}
- else setStatus("Sample moment — real family voice ikkada play avuthundi.");}
-function momentTrio(root,elder){var trio=el("div","op-moment-trio");trio.setAttribute("aria-label","Moment nee mundu");
- var c1=el("div","op-moment-now");c1.appendChild(el("h4",null,"🎙️ Sagam gurthunna chaalu"));
- c1.appendChild(el("p","quote","“Aa… Sunday… Amma edo cheppindi…”"));
- c1.appendChild(el("p",null,"Type cheyyakkarledu. Matladu, leda oka photo / feeling cheppu. Anvi thread complete chestundi."));
- trio.appendChild(c1);
- var m=momentNow();var c2=el("div","op-moment-now featured");
- c2.appendChild(el("h4",null,"✦ Moment nee mundu"));
- if(m){var person=peopleList().filter(function(p){return p.name===m.sender;})[0];
-  var row=el("div","op-now-row");var im=el("img");im.src=(person&&person.img)||S.momentImg||"images/img-03.webp";im.alt=m.sender||"Family";row.appendChild(im);
-  var pb=el("button","op-now-play","▶");pb.type="button";pb.setAttribute("aria-label","Play this moment");pb.onclick=function(){playMoment(m);};row.appendChild(pb);
-  var tx=el("div");tx.appendChild(el("b",null,(m.sender||"Family")+(m.kind==="voice"?" original voice":" message")));
-  tx.appendChild(el("p",null,m.when||(m.created_at?new Date(m.created_at).toLocaleString():"Ippude")));row.appendChild(tx);c2.appendChild(row);
-  c2.appendChild(el("p",null,"“"+(m.transcript||m.body||"Ee moment nee kosam ikkade undi ❤️")+"”"));
-  if(m.demo)c2.appendChild(el("p",null,"Sample moment — real family history vachaka nee nijamaina moment ikkade dynamic ga kanipistundi."));
-  var acts=el("div","op-now-acts");
-  var jump=el("button",null,"Jump to message ✦");jump.type="button";
-  jump.onclick=function(){S.histQuery=m.sender||"";render();setTimeout(function(){var hs=document.querySelectorAll(".op-history");var t=hs[elder&&hs[1]?1:0]||hs[0];if(t)t.scrollIntoView({behavior:"smooth",block:"start"});},80);};
-  acts.appendChild(jump);
-  var save=el("button",null,"🌸 Save to gallery");save.type="button";
-  save.onclick=function(){if(m.demo||!tok()){setStatus("Sample moment — real family lo ee moment ni gallery memory ga save cheyyochu.");return;}
-   call("/family-ai/memories",{method:"POST",json:{message_id:m.id}}).then(function(){setStatus("🌸 Moment gallery memory ga save ayyindi.");}).catch(function(e){setStatus(e.message);});};
-  acts.appendChild(save);
-  var repb=el("button","op-now-reply","↩ Reply — ide thread lo");repb.type="button";
-  repb.onclick=function(){startReply(m,elder);};
-  acts.appendChild(repb);c2.appendChild(acts);
- }else c2.appendChild(el("p",null,"Inka moments levu — first voice vachaka Anvi daanni ikkade nee mundu peduthundi."));
- trio.appendChild(c2);
- var c3=el("div","op-moment-now");c3.appendChild(el("h4",null,"❤️ Waiting for you"+(S.me&&S.me.name?", "+S.me.name:"")));
- c3.appendChild(el("p",null,"Reply kosam waiting unna moments Anvi right time ki gentle ga techistundi. Nuvvu vethakalsina pani ledu — spam ledu, guilt ledu."));
- var wb2=el("button",null,"❤️ Waiting chupinchu");wb2.type="button";wb2.className="op-pill";wb2.onclick=waiting;c3.appendChild(wb2);
- c3.appendChild(el("p",null,"Private chats private gane. Nuvvu part aina moments matrame."));
- trio.appendChild(c3);return trio;}
+function playMoment(m){if(m&&m.audio_url&&tok()){fetch(API+m.audio_url,{headers:headers(false)}).then(function(r){return r.blob();}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(){setStatus("This voice could not play just now — please try again.");});}
+ else setStatus("Sample moment — a real family voice will play here.");}
 function sampleHistory(){return [
- {id:"s1",sender:"Amma",scope:"direct",kind:"voice",body:"🌸 Moment: Sunday intlo andaram kalisi",transcript:"Sunday intiki ra, nee kosam special ga chestanu ❤️",when:"Today · sample moment",demo:true},
- {id:"s2",sender:"Sai",scope:"direct",kind:"text",body:"Amma, Sunday vastanu. Thatha ki kuda cheppu ❤️",when:"Today · sample moment",demo:true},
- {id:"s3",sender:"Thatha",scope:"circle",kind:"voice",body:"",transcript:"Village story next time full ga cheptanu ra",when:"Yesterday · sample moment",demo:true}];}
+ {id:"s3",sender:"Thatha",scope:"circle",kind:"voice",body:"",transcript:"Next time, I will tell you the full village story",when:"Yesterday · sample",demo:true},
+ {id:"s1",sender:"Amma",scope:"direct",kind:"voice",body:"🌸 Moment: All of us together at home on Sunday",transcript:"Come home on Sunday — I will make something special for you ❤️",when:"Today · sample",demo:true},
+ {id:"s2",sender:"Sai",scope:"direct",kind:"text",body:"Amma, I am coming on Sunday. Please tell Thatha too ❤️",when:"Today · sample",demo:true}];}
 function histItems(){var items=S.history&&S.history.length?S.history:sampleHistory();
  var q=S.histQuery.trim().toLowerCase();
  return items.filter(function(m){
@@ -18809,73 +18943,45 @@ function histItems(){var items=S.history&&S.history.length?S.history:sampleHisto
   if(!q)return true;
   var hay=((m.sender||"")+" "+(m.body||"")+" "+(m.transcript||"")).toLowerCase();
   return q.split(/\s+/).some(function(w){return w.length>2&&hay.indexOf(w)>=0;});});}
-function flowEl(elder){
- var f=el("div","op-flow");f.setAttribute("aria-label","Type, preview voice, approve and send");
- f.appendChild(el("h4",null,"💌 "+targetName()+" ki ikkade pampu"));
- f.appendChild(el("p",null,(S.whole?("Group lo unnavallu: "+groupNames()+" — okka message, okkokkariki vaalla bhasha. "):(targetName()+" ki personal ga. "))+"Type chey, voice preview vini, nachithe approve chey — approval lekunda emi velladu. "+langName()+" · "+S.voice+" voice."));
- var steps=el("div","op-flow-steps");
- steps.appendChild(el("span",S.text.trim()?"done":"","3 · ✍️ Type box"));
- steps.appendChild(el("span",S.previewed?"done":"","4 · ▶ Preview voice"));
- steps.appendChild(el("span","","5 · ✅ Approve & Send"));
- f.appendChild(steps);
- var rcx3=replyCtxEl();if(rcx3)f.appendChild(rcx3);
- var ta=el("textarea","op-flow-text");ta.maxLength=2000;ta.rows=elder?4:3;
- ta.placeholder="Ikkada type chey…  Amma, Sunday intiki vastanu ❤️";
- ta.setAttribute("aria-label","Type your message here, then preview the voice");
- ta.value=S.text;ta.lang=S.lang;ta.dir=S.lang==="ur-IN"?"rtl":"ltr";
- ta.oninput=function(){S.text=ta.value;invalidate();syncInputs(null);
-  document.querySelectorAll(".op-approve").forEach(function(ap){ap.disabled=true;});
-  var c=document.querySelector(".op-count");if(c)c.textContent=S.text.length+" / 2000";};
- f.appendChild(ta);
- var btns=el("div","op-flow-btns");
- var pv=el("button","op-send","▶ 4 · Preview voice vini");pv.type="button";pv.onclick=preview;btns.appendChild(pv);
- var ap=el("button","op-approve","✅ 5 · Approve & Send — "+targetName());ap.type="button";
- ap.disabled=!S.previewed;ap.onclick=send;btns.appendChild(ap);f.appendChild(btns);
- var st=el("p","op-flow-status",S.status||"Preview vinnaka matrame Approve enable avuthundi.");st.setAttribute("aria-live","polite");f.appendChild(st);
- return f;}
-function historySection(root,elder){
+function historySection(root,elder,comp){
  var sec=el("div","op-history");sec.setAttribute("aria-label","Family moments history");
- sec.appendChild(el("div","op-eyebrow","HISTORY · CHAT LAGA KAADU, MOMENTS LAGA"));
- sec.appendChild(el("h3",null,"✦ Mana moments — "+targetName()));
- sec.appendChild(el("p","op-hist-sub",(S.history?"Nee real "+(S.whole?"group":"personal")+" history ikkada moments ga — evaru pampina, em pampina anni dynamic ga vastayi. ":"Sample moments preview — real family join ayithe nee nijamaina history ikkade dynamic ga vastundi. ")+"Search cheyyalsina pani ledu: sagam gurthunna maata type chey, leda kindha tap chey — Anvi aa moment ni mundu peduthundi."));
+ sec.appendChild(el("div","op-eyebrow","💬 CHAT · HISTORY + REPLY, SAME PLACE"));
+ sec.appendChild(el("h3",null,(S.whole?"👥 Whole Family":"💬 "+targetName())));
+ sec.appendChild(el("p","op-hist-sub",(S.history?"Real history. ":"Sample history. ")+"Reply below — same chat."));
  var find=el("div","op-hist-find");var inp=el("input");
- inp.placeholder="Sagam gurthunda? “Sunday… Amma…” ikkada type chey";inp.value=S.histQuery;
+ inp.placeholder="Half a memory? Type “Sunday… Amma…” here";inp.value=S.histQuery;
  inp.setAttribute("aria-label","Find a moment from half a memory");
  inp.oninput=function(){S.histQuery=inp.value;var t=sec.querySelector(".op-thread");if(t){var n=threadEl();t.replaceWith(n);}};
  find.appendChild(inp);
- var ab=el("button",null,"🪔 Anvi, techivvu");ab.type="button";ab.className="op-pill";
+ var ab=el("button",null,"🪔 Anvi, bring it");ab.type="button";ab.className="op-pill";
  ab.onclick=function(){S.ask=S.histQuery;askAnvi();};find.appendChild(ab);sec.appendChild(find);
- var chips=el("div","op-hist-chips");
- [["all","✦ Anni moments"],["voice","🎙️ Voice moments"],["text","💌 Words"],["moment","🌸 Voice + Moment"]].forEach(function(c){
-  var b=el("button",S.histFilter===c[0]?"sel":"",c[1]);b.type="button";
-  b.onclick=function(){S.histFilter=c[0];render();};chips.appendChild(b);});
- sec.appendChild(chips);sec.appendChild(threadEl());sec.appendChild(flowEl(elder));return sec;}
+sec.appendChild(threadEl());if(comp)sec.appendChild(comp);return sec;}
 function threadEl(){
  var th=el("div","op-thread");var items=histItems();
- if(!items.length){th.appendChild(el("p","op-hint","Aa moment ikkada ledu — inkonchem gurthu cheppu, Anvi techistundi. Emi miss avvaledu."));return th;}
- items.slice().reverse().forEach(function(m){
-  var card=el("div","op-moment-card");
-  var head=el("div");head.appendChild(el("span","who",(m.kind==="voice"?"🎙️ ":"💌 ")+(m.sender||"Family")));
+ if(!items.length){th.appendChild(el("p","op-hint","That moment is not here yet — share a little more of the memory, and Anvi will bring it. Nothing is lost."));return th;}
+ items.forEach(function(m){
+  var mine=(S.me&&m.sender_id===S.me.id)||(S.me&&m.sender===S.me.name)||m.sender==="Sai";
+  var card=el("div","op-moment-card "+(mine?"mine":"theirs"));
+  var head=el("div");head.appendChild(el("span","who",(m.kind==="voice"?"🎙️ ":"💌 ")+(mine?"You":(m.sender||"Family"))));
   head.appendChild(el("span","when",m.when||(m.created_at?new Date(m.created_at).toLocaleString():"")));card.appendChild(head);
   if((m.body||"").indexOf("🌸 Moment")>=0)card.appendChild(el("span","op-moment-tag",m.body));
   else if(m.body)card.appendChild(el("p","body",m.body));
   if(m.transcript)card.appendChild(el("p","body","📝 "+m.transcript));
-  if(m.ai_generated)card.appendChild(el("span","op-moment-tag","AI-generated voice · Bulbul — original kaadu"));
-  if(m.reply_to_message)card.appendChild(el("p","op-quote","↩ Reply to: “"+((m.reply_to_message.transcript||m.reply_to_message.body||"Voice message"))+"” — ide thread lo"));
-  card.appendChild(el("p","op-quote",(m.scope==="circle"?"👥 Whole Family thread":"💬 Personal thread")+" · Reply chesthe ide thread lone vellipothundi"));
+  if(m.ai_generated)card.appendChild(el("span","op-moment-tag","AI-generated voice · Bulbul — not the original"));
+  if(m.reply_to_message)card.appendChild(el("p","op-quote","↩ Reply to: “"+((m.reply_to_message.transcript||m.reply_to_message.body||"Voice message"))+"” — in this same thread"));
   var acts=el("div","op-acts acts");
-  if(m.audio_url||m.demo){var pb=el("button",null,"▶ Play voice");pb.type="button";
-   pb.onclick=function(){if(m.audio_url&&tok()){fetch(API+m.audio_url,{headers:headers(false)}).then(function(r){return r.blob();}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(){setStatus("Voice ippudu play avvaledu — malli try chey.");});}
-    else setStatus("Sample moment — real family voice ikkada play avuthundi.");};acts.appendChild(pb);}
+  if(m.kind==="voice"&&(m.audio_url||m.demo)){var pb=el("button",null,"▶ Play voice");pb.type="button";
+   pb.onclick=function(){if(m.audio_url&&tok()){fetch(API+m.audio_url,{headers:headers(false)}).then(function(r){return r.blob();}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(){setStatus("This voice could not play just now — please try again.");});}
+    else setStatus("Sample moment — a real family voice will play here.");};acts.appendChild(pb);}
   var tb=el("button",null,"🌍 Translate · Mayura");tb.type="button";
-  tb.onclick=function(){var txt=m.transcript||m.body||"";if(!txt){setStatus("Translate cheyyataniki words levu.");return;}
+  tb.onclick=function(){var txt=m.transcript||m.body||"";if(!txt){setStatus("There are no words to translate.");return;}
    call("/translate",{method:"POST",json:{text:txt,source_language_code:"auto",target_language_code:S.lang}})
    .then(function(j){setStatus("🌍 "+(j.translated_text||txt));}).catch(function(e){setStatus(e.message);});};acts.appendChild(tb);
   var hb=el("button",null,"🔊 Hear in my language");hb.type="button";
   hb.onclick=function(){var txt=m.transcript||m.body||"";if(!txt)return;
    if(S.lang==="ur-IN"){browserSpeak(txt);return;}
    call("/speak",{method:"POST",json:{text:txt,language_code:S.lang}}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(e){setStatus(e.message);});};acts.appendChild(hb);
-  var rb=el("button",null,"↩ Reply — ide thread lo");rb.type="button";
+  var rb=el("button",null,"↩ Reply here");rb.type="button";
   rb.onclick=function(){startReply(m,document.querySelector(".op-elder .op-history")&&card.closest(".op-elder"));};acts.appendChild(rb);
   card.appendChild(acts);th.appendChild(card);});
  return th;}
@@ -18884,84 +18990,84 @@ function loadHistory(){
  var path=S.whole?"/p0/circle?limit=50&peek=1":("/p0/history/"+encodeURIComponent(S.target.id)+"?limit=50&peek=1");
  if(!S.whole&&String(S.target.id).indexOf("demo-")===0)return;
  call(path).then(function(j){
-  var names={};peopleList().forEach(function(p){names[p.id]=p.name;});if(S.me)names[S.me.id]=S.me.name||"Nuvvu";
+  var names={};peopleList().forEach(function(p){names[p.id]=p.name;});if(S.me)names[S.me.id]=S.me.name||"You";
   S.history=(j.messages||[]).map(function(m){return{id:m.id,sender:names[m.sender_id]||"Family",sender_id:m.sender_id,recipient_id:m.recipient_id,scope:m.scope||(S.whole?"circle":"direct"),kind:m.kind,body:m.body||"",transcript:m.transcript||"",audio_url:m.audio_url,ai_generated:m.ai_generated,reply_to:m.reply_to,reply_to_message:m.reply_to_message,created_at:m.created_at};});
   render();}).catch(function(){});}
-function needConsent(){if(S.consent)return false;setStatus("Mundu consent tick chey — “This is my voice to share.”");return true;}
+function needConsent(){if(S.consent)return false;setStatus("First tick consent — “This is my voice to share.”");return true;}
 function toggleRecord(){
  if(S.rec&&S.rec.state==="recording"){S.rec.stop();return;}
- if(!navigator.mediaDevices||!window.MediaRecorder){setStatus("Recording ee browser lo support ledu.");return;}
+ if(!navigator.mediaDevices||!window.MediaRecorder){setStatus("Recording is not supported in this browser.");return;}
  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
   S.chunks=[];S.rec=new MediaRecorder(stream);S.recStart=Date.now();
   S.rec.ondataavailable=function(e){S.chunks.push(e.data);};
   S.rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop();});
    S.blob=new Blob(S.chunks,{type:S.rec.mimeType||"audio/webm"});S.rec=null;invalidate();render();
-   setStatus(S.mode==="speak-text"?"Recording ready — Saaras tho text ga marchuthunna…":"Original voice ready — preview vini, Approve & Send chey.");
+   setStatus(S.mode==="speak-text"?"Recording ready — Saaras is turning it into text…":"Original voice ready — preview it, then Approve & Send.");
    if(S.mode==="speak-text")voiceToText();};
-  S.rec.start();render();setStatus("Listening… ayipoyaka Stop recording tap chey.");
- }).catch(function(){setStatus("Microphone permission ivvaledu. Emi record avvaledu.");});}
+  S.rec.start();render();setStatus("Listening… tap Stop recording when you finish.");
+ }).catch(function(){setStatus("Microphone permission was not given. Nothing was recorded.");});}
 function voiceToText(){
- if(!S.blob){S.mode="speak-text";render();setStatus("Mundu Record voice tap chesi matladu — Saaras text ga marchistundi.");return;}
+ if(!S.blob){S.mode="speak-text";render();setStatus("First tap Record voice and speak — Saaras will turn it into text.");return;}
  if(needConsent())return;
  var fd=new FormData();fd.append("body",momentCaption());fd.append("audio",S.blob,"voice.webm");
  fd.append("language_code",S.lang);fd.append("consent_confirmed","true");
- setStatus("Saaras nee voice ni text ga marchistundi…");
+ setStatus("Saaras is turning your voice into text…");
  call("/transcribe",{method:"POST",body:fd}).then(function(j){
   if(j.transcript){S.text=j.transcript;invalidate();render();
-   setStatus("Text ready — check chesi Preview chey. Original voice kuda separate ga undi.");}
-  else setStatus("Words clear ga vinipinchaledu. Original voice safe ga undi.");
- }).catch(function(e){setStatus(e.message+" Original voice safe ga undi.");});}
+   setStatus("Text ready — check it, then Preview. Your original voice is kept separately too.");}
+  else setStatus("The words were not clear enough. Your original voice is safe.");
+ }).catch(function(e){setStatus(e.message+" Your original voice is safe.");});}
 function pickFile(accept,fn){var i=document.createElement("input");i.type="file";i.accept=accept;
  i.onchange=function(){if(i.files[0])fn(i.files[0]);};i.click();}
 function visionRead(file){if(needConsent())return;
  var fd=new FormData();fd.append("file",file,file.name);
  fd.append("language_code",S.lang);fd.append("consent_confirmed","true");
- setStatus("Vision letter/photo chaduvuthundi…");
+ setStatus("Vision is reading your letter / photo…");
  call("/vision/read",{method:"POST",body:fd}).then(function(j){
-  var t=j.text||j.extracted_text;if(!t)throw new Error("Words dorakaledu — clear photo try chey.");
-  S.text=String(t);invalidate();render();setStatus("Letter words ga vachindi — check chesi Preview chey.");
+  var t=j.text||j.extracted_text;if(!t)throw new Error("No words found — please try a clearer photo.");
+  S.text=String(t);invalidate();render();setStatus("Your letter is now words — check it, then Preview.");
  }).catch(function(e){setStatus(e.message);});}
 function dictateBlob(blob,name){if(needConsent())return;
  var fd=new FormData();fd.append("file",blob,name||"story.webm");
  fd.append("language_code",S.lang);fd.append("long_form","true");fd.append("consent_confirmed","true");
- setStatus("Dictate pedda story ni neat words ga marchistundi…");
+ setStatus("Dictate is turning your long story into neat words…");
  call("/dictate",{method:"POST",body:fd}).then(function(j){
-  var t=j.text||j.transcript;if(!t)throw new Error("Words dorakaledu — malli try chey.");
-  S.text=String(t);invalidate();render();setStatus("Story words ga ready — check chesi Preview chey.");
+  var t=j.text||j.transcript;if(!t)throw new Error("No words found — please try again.");
+  S.text=String(t);invalidate();render();setStatus("Your story is ready as words — check it, then Preview.");
  }).catch(function(e){setStatus(e.message);});}
 function browserSpeak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang=S.lang;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function preview(){
  if(S.mode==="original"){
-  if(!S.blob){setStatus("Mundu original voice record chey.");return;}
+  if(!S.blob){setStatus("First record your original voice.");return;}
   if(needConsent())return;
   new Audio(URL.createObjectURL(S.blob)).play().catch(function(){});
-  S.previewed=true;render();setStatus("Original voice preview vinnavu — nachithe Approve & Send chey.");return;}
- var text=S.text.trim();if(!text){setStatus("Mundu paina pedda box lo nee message type chey."); 
+  S.previewed=true;render();setStatus("You previewed your original voice — if it feels right, Approve & Send.");return;}
+ var text=S.text.trim();if(!text){setStatus("First type your message in the big box above."); 
   var t=document.querySelector(".op-text");if(t)t.focus();return;}
- setStatus("Mayura "+langName()+" loki marchistundi…");
+ setStatus("Mayura is translating into "+langName()+"…");
  call("/translate",{method:"POST",json:{text:text,source_language_code:"auto",target_language_code:S.lang}})
  .then(function(j){S.translated=j.translated_text||text;render();
   if(S.lang==="ur-IN"){browserSpeak(S.translated);S.previewed=true;render();
-   setStatus("Urdu preview browser voice lo vinnavu (Sarvam voice ledu, honest label). Approve chesthe text ga vellipothundi, leda original voice pampu.");return null;}
-  setStatus("Bulbul voice preview ready chestundi…");
+   setStatus("You heard the Urdu preview in a browser voice (no Sarvam voice for Urdu — labelled honestly). Approve to send it as text, or send your original voice.");return null;}
+  setStatus("Bulbul is preparing your voice preview…");
   return call("/speak",{method:"POST",json:{text:S.translated,language_code:S.lang}});})
  .then(function(bl){if(!bl)return;new Audio(URL.createObjectURL(bl)).play().catch(function(){});
-  S.previewed=true;render();setStatus("Preview vinnavu — nachithe Approve & Send chey. Approval lekunda emi velladu.");})
- .catch(function(e){S.previewed=false;render();setStatus(e.message+" Nee words box lone unnayi, emi send avvaledu.");});}
+  S.previewed=true;render();setStatus("You previewed it — if it feels right, Approve & Send. Nothing is sent without approval.");})
+ .catch(function(e){S.previewed=false;render();setStatus(e.message+" Your words are still in the box; nothing was sent.");});}
 function clientId(){return "op-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);}
 function send(){
- if(!S.previewed){setStatus("Mundu Preview vini, tharuvatha Approve & Send chey.");return;}
- if(!tok()){setStatus("Free Preview sample — real ga pampali ante Door daggara nee real family create / join chey. Emi send avvaledu.");return;}
+ if(!S.previewed){setStatus("First Preview, then Approve & Send.");return;}
+ if(!tok()){setStatus("Free Preview sample — to really send, create or join your real family at the Door. Nothing was sent.");return;}
  if(!S.whole&&(!S.target.id||String(S.target.id).indexOf("demo-")===0)){
-  setStatus("Real family member ni select chey, leda Whole Family tap chey.");return;}
+  setStatus("Select a real family member, or tap Whole Family.");return;}
  var scope=S.reply?S.reply.scope:(S.whole?"circle":"direct"),rid=scope==="circle"?"":S.target.id;
- setStatus(targetName()+" ki pampistunna…");
- var wasReply=S.reply;var done=function(msg){S.text="";S.translated="";S.previewed=false;S.blob=null;S.reply=null;render();setStatus(msg+(wasReply?" ↩ Ide thread lone vellipoyindi.":""));setTimeout(loadHistory,600);};
+ setStatus("Sending to "+targetName()+"…");
+ var wasReply=S.reply;var done=function(msg){S.text="";S.translated="";S.previewed=false;S.blob=null;S.reply=null;render();setStatus(msg+(wasReply?" ↩ It went in this same thread.":""));setTimeout(loadHistory,600);};
  if(S.mode==="type-voice"&&S.lang!=="ur-IN"){
   call("/master/text-to-voice",{method:"POST",json:{text:(S.translated||S.text.trim())+(momentCaption()?"\n"+momentCaption():""),language:S.lang,
    voice:S.voice,scope:scope,recipient_id:rid,client_id:clientId(),reply_to:S.reply?S.reply.id:null}})
-  .then(function(){done("✅ Voice message vellipoyindi — AI-generated "+S.voice+" voice, clear label tho.");})
-  .catch(function(e){setStatus(e.message+" Nee text box lone undi.");});return;}
+  .then(function(){done("✅ Voice message sent — AI-generated "+S.voice+" voice, clearly labelled.");})
+  .catch(function(e){setStatus(e.message+" Your text is still in the box.");});return;}
  if(S.mode==="original"){
   if(!S.blob||needConsent())return;
   var fd=new FormData();fd.append("scope",scope);fd.append("kind","voice");
@@ -18970,31 +19076,31 @@ function send(){
   fd.append("duration_ms",String(Math.max(0,Date.now()-S.recStart)));
   fd.append("audio",S.blob,"voice.webm");
   call("/p0/messages",{method:"POST",body:fd})
-  .then(function(){done(S.momentOn?"✅ Voice + Moment vellipoyindi — nee original voice as-is, moment tho kalisi.":"✅ Nee original voice as-is vellipoyindi.");})
-  .catch(function(e){setStatus(e.message+" Original voice ikkade undi, malli try chey.");});return;}
+  .then(function(){done(S.momentOn?"✅ Voice + Moment sent — your original voice as-is, with the moment.":"✅ Your original voice was sent as-is.");})
+  .catch(function(e){setStatus(e.message+" Your original voice is still here — please try again.");});return;}
  var fd2=new FormData();fd2.append("scope",scope);fd2.append("kind","text");
  fd2.append("recipient_id",rid);fd2.append("language_code",S.lang);
  fd2.append("body",(S.translated||S.text.trim())+(momentCaption()?"\n"+momentCaption():""));fd2.append("client_id",clientId());if(S.reply&&S.reply.id)fd2.append("reply_to",S.reply.id);
  call("/p0/messages",{method:"POST",body:fd2})
- .then(function(){done("✅ Typed message vellipoyindi.");})
- .catch(function(e){setStatus(e.message+" Nee text box lone undi.");});}
+ .then(function(){done("✅ Typed message sent.");})
+ .catch(function(e){setStatus(e.message+" Your text is still in the box.");});}
 function askAnvi(){
- var q=S.ask.trim();if(!q){setStatus("Sagam gurthunna chaalu — Anvi ki cheppu, techistundi.");return;}
- S.result="Anvi vethukuthundi…";render();
+ var q=S.ask.trim();if(!q){setStatus("Half a memory is enough — tell Anvi, and she will bring it.");return;}
+ S.result="Anvi is looking…";render();
  var show=function(t){S.result=t;render();};
  if(tok()){call("/family-ai/ask",{method:"POST",json:{question:q}})
-  .then(function(j){show("🪔 "+(j.answer||j.note||"Aa moment dorakaledu — inkonchem gurthu cheppu, techisthanu."));})
+  .then(function(j){show("🪔 "+(j.answer||j.note||"I could not find that moment — share a little more of the memory, and I will bring it."));})
   .catch(function(e){show(e.message);});return;}
  call("/companion/chat",{method:"POST",json:{messages:[{role:"user",content:q}],language_code:S.lang,purpose:"companion"}})
- .then(function(j){show("🪔 "+(j.reply||j.text||j.message||"")+" (Free Preview — real family moments kosam family create/join chey.)");})
+ .then(function(j){show("🪔 "+(j.reply||j.text||j.message||"")+" (Free Preview — create or join your family for real family moments.)");})
  .catch(function(e){show(e.message);});}
 function waiting(){
- if(!tok()){S.result="❤️ Real family create/join chesthe, reply kosam waiting unna moments Anvi ikkade techistundi — nuvvu vethakalsina pani ledu.";render();return;}
- S.result="Anvi chustundi…";render();
+ if(!tok()){S.result="❤️ Create or join your real family, and Anvi will bring moments waiting for your reply right here — you never have to search.";render();return;}
+ S.result="Anvi is checking…";render();
  Promise.all([call("/p0/unread"),call("/master/today").catch(function(){return{};})])
  .then(function(r){var u=r[0]||{},t=r[1]||{};
-  S.result="❤️ Waiting for you: "+(u.total?u.total+" unread moment(s)":"emi waiting ledu, anni chusavu")+
-   (t.question?". Today: "+t.question:"")+". Spam ledu, guilt ledu — nee time ki chudu.";render();})
+  S.result="❤️ Waiting for you: "+(u.total?u.total+" unread moment(s)":"nothing is waiting — you have seen everything")+
+   (t.question?". Today: "+t.question:"")+". No spam, no guilt — look in your own time.";render();})
  .catch(function(e){S.result=e.message;render();});}
 function loadMembers(){
  if(!tok())return;
