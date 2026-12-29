@@ -18197,5 +18197,710 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 setTimeout(init,1200);
 })();
 </script>
+<!-- ONE-PLACE: approved sample integrated Normal+Elder; all Sarvam in one place -->
+<style id="one-place-css">
+.op{position:relative;overflow:hidden;border-radius:30px;padding:24px;margin:0 0 22px 0;color:#fff7e8;background:linear-gradient(135deg,rgba(58,32,10,.92),rgba(112,58,18,.86) 52%,rgba(35,64,42,.88));border:1px solid rgba(255,213,138,.5);box-shadow:0 26px 60px -24px rgba(40,20,4,.7);backdrop-filter:blur(12px) saturate(1.2)}
+.op:before{content:"";position:absolute;inset:-45%;background:linear-gradient(115deg,transparent 43%,rgba(255,255,255,.12) 50%,transparent 57%);animation:opSheen 8s infinite;pointer-events:none}
+@keyframes opSheen{0%{transform:translateX(-42%)}55%,100%{transform:translateX(42%)}}
+.op>*{position:relative}.op-eyebrow{letter-spacing:.2em;font-size:12px;font-weight:900;color:#ffd58a}
+.op h2{font-family:Georgia,serif;font-size:clamp(32px,4.5vw,50px);line-height:1.05;margin:8px 0}.op h2 em{color:#ffd58a}
+.op-sub{font-size:17px;line-height:1.55;color:#ffeeda;max-width:900px;margin:0 0 18px}
+.op-grid{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}.op-preview{grid-column:1/-1}.op-each{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.op-step{font-size:12px;letter-spacing:.16em;font-weight:900;color:#ffd58a;margin:4px 0 10px}
+.op-who{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.op-person{display:flex;gap:9px;align-items:center;text-align:left;background:#fff4dc;color:#3a2110;border:3px solid transparent;border-radius:18px;padding:9px;cursor:pointer;min-height:64px;transition:transform .22s,border-color .22s}
+.op-person:hover{transform:translateY(-3px)}.op-person.sel{border-color:#ffb347;box-shadow:0 0 0 4px rgba(255,179,71,.25)}
+.op-person.wide{grid-column:1/-1;background:linear-gradient(90deg,#ffe0a3,#ffc4a3)}
+.op-arch{width:42px;height:50px;object-fit:cover;object-position:top;border-radius:22px 22px 11px 11px;border:2px solid #fff;flex:none}
+.op-person b{display:block;font-size:16px}.op-person span{font-size:12px;color:#7a5636}
+.op-modes{display:grid;gap:9px;margin-top:6px}
+.op-mode{text-align:left;background:rgba(255,244,220,.96);color:#3a2110;border:3px solid transparent;border-radius:18px;padding:13px 15px;cursor:pointer;min-height:58px}
+.op-mode.sel{border-color:#7eb887;background:#eef7df}.op-mode b{font-size:16px}.op-mode p{margin:3px 0 0;color:#6d4b2c;font-size:13px;line-height:1.4}
+.op-composer{background:#fff8ea;color:#35200f;border-radius:26px;padding:20px;box-shadow:0 18px 40px -18px rgba(0,0,0,.55)}
+.op-composer h3{font-family:Georgia,serif;font-size:30px;margin:0 0 4px}.op-hint{color:#7a5636;margin:0 0 14px;line-height:1.45}
+.op-type-label{display:block;font-size:19px;font-weight:900;color:#35200f;margin:0 0 8px}
+.op-type-help{font-size:14px;color:#7a5636;margin:0 0 10px;line-height:1.45}
+.op-text{display:block;width:100%;min-height:132px;resize:vertical;background:#ffffff!important;color:#241408!important;border:3px solid #d98a3d!important;border-radius:20px;padding:18px;font-size:22px;line-height:1.5;font-family:inherit;box-shadow:inset 0 2px 8px rgba(90,50,10,.12),0 0 0 4px rgba(255,179,71,.16)}
+.op-text::placeholder{color:#8a6a45;opacity:1;font-size:20px}
+.op-text:focus{outline:4px solid rgba(255,179,71,.55);outline-offset:2px;border-color:#b96a1e!important}
+.op-count{text-align:right;font-size:13px;color:#7a5636;margin:6px 2px 0}
+.op-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.op-pill,.op-row select{border:1px solid #d9ae72;background:#fff;color:#5b3512;border-radius:999px;padding:11px 14px;font-weight:800;font-size:15px;min-height:48px;cursor:pointer}
+.op-pill.on{background:#5b3512;color:#ffe8bd}.op-pill:disabled{opacity:.45;cursor:not-allowed}
+.op-pipe{margin-top:18px;position:relative;padding-left:6px}
+.op-pipe:before{content:"";position:absolute;left:29px;top:18px;bottom:18px;width:3px;background:linear-gradient(#ffb347,#ff7a66,#7eb887);border-radius:3px}
+.op-node{display:flex;gap:13px;align-items:center;margin:12px 0;position:relative}
+.op-dot{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#ffd58a,#ff8f6b);display:grid;place-items:center;font-size:21px;box-shadow:0 0 0 6px rgba(255,179,71,.16);z-index:1;flex:none}
+.op-node b{font-size:16px}.op-node p{margin:2px 0;color:#6d4b2c;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.op-tag{margin-left:auto;background:#35200f;color:#ffe8bd;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900;white-space:nowrap}
+.op-send{width:100%;border:0;margin-top:16px;padding:18px;border-radius:999px;background:linear-gradient(90deg,#ffb347,#ff7a66);color:#351a05;font-size:19px;font-weight:900;cursor:pointer;min-height:64px}
+.op-send:disabled{opacity:.5;cursor:not-allowed}
+.op-approve{width:100%;border:0;margin-top:10px;padding:18px;border-radius:999px;background:#6f9a72;color:#fff;font-size:19px;font-weight:900;cursor:pointer;min-height:64px}
+.op-approve:disabled{opacity:.45;cursor:not-allowed}
+.op-status{min-height:28px;font-weight:800;color:#5b3512;line-height:1.45;margin:12px 0 0}
+.op-consent{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin-top:13px;line-height:1.4;cursor:pointer}
+.op-consent input{width:26px;height:26px;flex:none}
+.op-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+.op-quick button{text-align:left;background:#35200f;border:1px solid rgba(255,213,138,.45);border-radius:17px;padding:13px;color:#ffeeda;cursor:pointer;min-height:92px}
+.op-quick b{font-size:14px;color:#ffd58a;display:block}.op-quick span{font-size:12px;color:#ffe3c2;line-height:1.4;display:block;margin-top:5px}
+.op-preview{background:linear-gradient(160deg,#fff8ea,#ffe8c8);color:#35200f;border-radius:28px;padding:20px;box-shadow:0 20px 44px -20px rgba(0,0,0,.6)}
+.op-preview h3{font-family:Georgia,serif;font-size:26px;margin:0 0 4px}.op-to{color:#7a5636;margin:0 0 14px;line-height:1.45}
+.op-voice{background:#fff;border-radius:22px;padding:17px;border:1px solid #ecd0a2}
+.op-playrow{display:flex;align-items:center;gap:13px}
+.op-play{width:64px;height:64px;border-radius:50%;border:0;background:linear-gradient(145deg,#ffb347,#ff7a66);font-size:25px;color:#fff;cursor:pointer;flex:none}
+.op-eq{display:flex;gap:4px;align-items:center;height:36px}.op-eq i{width:5px;background:#d98a3d;border-radius:4px;animation:opEq 1s infinite alternate}
+.op-eq i:nth-child(1){height:13px}.op-eq i:nth-child(2){height:29px;animation-delay:.15s}.op-eq i:nth-child(3){height:19px;animation-delay:.3s}.op-eq i:nth-child(4){height:33px;animation-delay:.45s}.op-eq i:nth-child(5){height:15px;animation-delay:.6s}
+@keyframes opEq{to{transform:scaleY(.45)}}
+.op-translated{font-size:20px;line-height:1.55;margin:15px 0 6px;overflow-wrap:anywhere}.op-trans{color:#7a5636;font-size:14px;line-height:1.5}
+.op-each{margin-top:14px;display:grid;gap:8px}.op-each div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.65);border-radius:13px;padding:10px 12px;font-size:13px}
+.op-ask{margin-top:20px;background:rgba(255,248,234,.96);color:#35200f;border-radius:24px;padding:20px}
+.op-ask h3{font-family:Georgia,serif;font-size:30px;margin:4px 0}.op-ask p{color:#6d4b2c;line-height:1.55}
+.op-ask-row{display:flex;gap:10px;flex-wrap:wrap}.op-ask input{flex:1 1 320px;min-height:58px;border:2px dashed #d9ae72;border-radius:17px;padding:14px 16px;font-size:18px;background:#fff;color:#35200f}
+.op-ask button{min-height:58px;border:0;border-radius:999px;padding:14px 20px;background:#35200f;color:#ffe8bd;font-weight:900;cursor:pointer}
+.op-result{margin-top:12px;font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+.op-products{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:16px}
+.op-prod{background:rgba(255,248,234,.96);color:#35200f;border-radius:18px;padding:14px;min-height:112px}
+.op-prod .ic{font-size:26px}.op-prod b{display:block;margin:7px 0 3px}.op-prod p{margin:0;color:#6d4b2c;font-size:12px;line-height:1.4}
+.op-gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.op-gal{background:#fff8ea;color:#35200f;border-radius:22px;overflow:hidden;text-align:left;border:0;padding:0;cursor:pointer}
+.op-gal img{width:100%;height:150px;object-fit:cover;object-position:top;display:block}
+.op-gal span{display:block;padding:13px;font-weight:900;font-size:17px}.op-gal small{display:block;padding:0 13px 13px;color:#7a5636;font-size:14px}
+.op-elder{margin:22px 0;text-align:left}.op-elder .op-grid{grid-template-columns:1fr}
+.op-elder h2{font-size:44px}.op-elder .op-sub{font-size:23px}
+.op-elder .op-person{min-height:88px}.op-elder .op-person b{font-size:24px}.op-elder .op-person span{font-size:17px}
+.op-elder .op-mode b{font-size:24px}.op-elder .op-mode p{font-size:18px}
+.op-elder .op-type-label{font-size:28px}.op-elder .op-text{min-height:170px;font-size:28px}.op-elder .op-text::placeholder{font-size:25px}
+.op-elder .op-send,.op-elder .op-approve{min-height:92px;font-size:27px}
+.op-elder .op-pill,.op-elder .op-row select{min-height:68px;font-size:20px}
+.op-elder .op-status{font-size:22px}.op-elder .op-quick{grid-template-columns:1fr}
+.op-elder .op-products{grid-template-columns:1fr 1fr}.op-elder .op-gallery{grid-template-columns:1fr 1fr}
+.op-hearts{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.op-hearts i{position:absolute;font-style:normal;opacity:.55;animation:opFloat 7s ease-in-out infinite}
+.op-hearts i:nth-child(1){left:4%;top:12%;font-size:20px}.op-hearts i:nth-child(2){left:88%;top:9%;font-size:17px;animation-delay:1.2s}
+.op-hearts i:nth-child(3){left:72%;top:78%;font-size:22px;animation-delay:2.1s}.op-hearts i:nth-child(4){left:12%;top:84%;font-size:15px;animation-delay:.6s}
+.op-hearts i:nth-child(5){left:48%;top:5%;font-size:14px;animation-delay:3s}
+@keyframes opFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(5deg)}}
+.op h2 em{background:linear-gradient(90deg,#ffd58a,#ff9d7a,#b7d8a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.op-composer{transition:transform .3s,box-shadow .3s}.op-composer:focus-within{transform:translateY(-3px);box-shadow:0 26px 52px -20px rgba(0,0,0,.65),0 0 0 4px rgba(255,179,71,.25)}
+.op-send{transition:transform .22s,box-shadow .22s}.op-send:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 18px 36px -12px rgba(255,122,102,.75)}
+.op-feel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.op-feel span{background:rgba(255,244,220,.16);border:1px solid rgba(255,213,138,.45);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:800;color:#ffeeda}
+body.evening .wsh-main section.op textarea.op-text,body.evening .op textarea.op-text{background:#ffffff!important;color:#241408!important}
+body.evening .op-composer h3,body.evening .op-preview h3,body.evening .op-type-label{color:#35200f!important}
+body.evening .op-mode p,body.evening .op-node p,body.evening .op-hint,body.evening .op-type-help{color:#6d4b2c!important}
+body.evening .op-ask input{background:#ffffff!important;color:#35200f!important}
+.op-grid>div>.op-hint{color:#ffe3c2!important}.op-preview .op-to{color:#7a5636!important}
+.op-lang-label{display:block;font-size:17px;font-weight:900;color:#35200f;margin:16px 0 9px}
+.op-langs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.op-lang{min-height:56px;border:2px solid #d9ae72;background:#fff;color:#5b3512;border-radius:16px;padding:9px 7px;cursor:pointer;font-weight:800;line-height:1.25}
+.op-lang b{display:block;font-size:17px}.op-lang span{display:block;font-size:12px;color:#7a5636;margin-top:2px}
+.op-lang:hover{transform:translateY(-2px)}.op-lang.sel{background:linear-gradient(145deg,#ffb347,#ff8f6b);border-color:#b96a1e;color:#351a05;box-shadow:0 10px 24px -12px rgba(255,122,102,.8)}
+.op-lang.sel span{color:#5b3512}.op-lang-note{font-size:13px;color:#7a5636;line-height:1.45;margin:9px 2px 0}
+.op-elder .op-lang-label{font-size:25px}.op-elder .op-langs{grid-template-columns:repeat(3,1fr)}
+.op-elder .op-lang{min-height:86px}.op-elder .op-lang b{font-size:25px}.op-elder .op-lang span{font-size:16px}
+.op-elder .op-lang-note{font-size:18px}
+@media(max-width:900px){.op-langs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.op-langs{grid-template-columns:repeat(2,1fr)}.op-elder .op-langs{grid-template-columns:repeat(2,1fr)}}
+body.elder .op:before,body.elder .op-eq i,body.elder .op-hearts i{animation:none!important}
+body.elder .op-composer:focus-within{transform:none}
+body.elder .op-person:hover{transform:none}
+@media(max-width:900px){.op-grid{grid-template-columns:1fr}.op-products{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.op{padding:18px 14px;border-radius:24px}.op-quick{grid-template-columns:1fr}.op-products{grid-template-columns:1fr 1fr}.op-gallery{grid-template-columns:1fr 1fr}.op-text{font-size:20px;min-height:150px}.op-node{align-items:flex-start}.op-tag{display:none}}
+
+/*MIXED-VOICE-MOMENTS: everything convenient, one place*/
+.op-mix{background:rgba(255,248,234,.14);border:1px solid rgba(255,213,138,.5);border-radius:24px;padding:16px;margin:0 0 18px;backdrop-filter:blur(10px)}
+.op-mix h3{font-family:Georgia,serif;font-size:26px;margin:0 0 4px;color:#fff7e8}
+.op-mix-sub{margin:0 0 12px;color:#ffeeda;line-height:1.45;font-size:15px}
+.op-mix-toggle{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.op-mix-tog{text-align:left;border:3px solid transparent;border-radius:18px;padding:12px 14px;background:rgba(255,244,220,.92);color:#3a2110;cursor:pointer;min-height:58px}
+.op-mix-tog b{font-size:16px;display:block}.op-mix-tog span{font-size:12px;color:#7a5636}
+.op-mix-tog.sel{border-color:#ffb347;background:#fff4dc;box-shadow:0 0 0 4px rgba(255,179,71,.25)}
+.op-mix-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.op-mix-card{text-align:left;border:1px solid rgba(255,213,138,.55);border-radius:20px;padding:14px;background:linear-gradient(150deg,rgba(255,244,220,.96),rgba(255,224,196,.92));color:#3a2110;cursor:pointer;min-height:104px;transition:transform .22s,box-shadow .22s}
+.op-mix-card:hover{transform:translateY(-3px);box-shadow:0 16px 32px -16px rgba(0,0,0,.55)}
+.op-mix-card b{font-size:16px;display:block;margin-bottom:5px}.op-mix-card span{font-size:13px;color:#6d4b2c;line-height:1.4;display:block}
+.op-mix-card em{font-style:normal;font-weight:900;color:#b96a1e;font-size:13px;display:block;margin-top:8px}
+.op-mix-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.op-mix-quick button{flex:1 1 30%;border:1px solid rgba(255,213,138,.6);background:rgba(58,32,10,.55);color:#ffeeda;border-radius:999px;padding:11px 10px;font-weight:900;font-size:14px;min-height:48px;cursor:pointer}
+.op-elder .op-mix h3{font-size:34px}.op-elder .op-mix-sub{font-size:19px}
+.op-elder .op-mix-tog{min-height:78px}.op-elder .op-mix-tog b{font-size:21px}.op-elder .op-mix-tog span{font-size:15px}
+.op-elder .op-mix-card{min-height:132px}.op-elder .op-mix-card b{font-size:21px}.op-elder .op-mix-card span{font-size:16px}
+.op-elder .op-mix-quick button{min-height:62px;font-size:17px}
+@media(max-width:640px){
+.op-mix{padding:12px;border-radius:20px;margin-bottom:13px}.op-mix h3{font-size:21px}.op-mix-sub{font-size:13px;margin-bottom:9px}
+.op-mix-toggle{gap:7px;margin-bottom:8px}.op-mix-tog{padding:9px 10px;min-height:52px}.op-mix-tog b{font-size:13px}.op-mix-tog span{font-size:11px}
+.op-mix-cards{display:flex;overflow-x:auto;gap:8px;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.op-mix-cards::-webkit-scrollbar{display:none}
+.op-mix-card{flex:0 0 72%;min-height:92px;padding:11px;scroll-snap-align:start}.op-mix-card b{font-size:14px}.op-mix-card span{font-size:12px}
+.op-mix-quick button{flex:1 1 30%;font-size:12px;padding:9px 5px;min-height:46px}
+.op-elder .op-mix-card{flex-basis:84%;min-height:118px}.op-elder .op-mix-tog b{font-size:16px}
+}
+/*PHONE-COMPACT*/
+@media(max-width:640px){
+.op{padding:14px 12px 18px;border-radius:22px;margin-bottom:14px}
+.op h2{font-size:30px!important;line-height:1.08;margin:4px 0 6px}
+.op-eyebrow{font-size:10px}.op-sub{font-size:14px;line-height:1.4;margin-bottom:10px}
+.op-feel{gap:6px;margin-bottom:12px}.op-feel span{font-size:11px;padding:6px 9px}
+.op-feel span:nth-child(3){display:none}
+.op-grid{gap:12px}.op-grid>*,.op-modes>*,.op-composer,.op-preview{min-width:0;max-width:100%}.op-hint{overflow-wrap:anywhere}.op-step{margin:2px 0 7px;font-size:11px}
+.op-who{display:flex;overflow-x:auto;gap:8px;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.op-who::-webkit-scrollbar,.op-langs::-webkit-scrollbar,.op-products::-webkit-scrollbar{display:none}
+.op-who{align-items:flex-start}.op-person{flex:0 0 132px;height:62px;min-height:62px;max-height:62px;padding:7px;scroll-snap-align:start;line-height:1.2}
+.op-person.wide{flex-basis:168px}.op-arch{width:34px;height:42px}
+.op-person b{font-size:14px}.op-person span{font-size:11px}
+.op-modes{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:7px}
+.op-mode{width:auto;min-width:0;padding:10px 8px;height:76px;min-height:76px;max-height:76px;text-align:center;line-height:1.2}
+.op-mode b{font-size:13px;line-height:1.25;display:block}.op-mode p{display:none}
+.op-composer{padding:14px;border-radius:20px}
+.op-composer h3{font-size:22px}.op-hint{font-size:13px;margin-bottom:9px}
+.op-type-label{font-size:16px}.op-type-help{display:none}
+.op-text{min-height:96px!important;font-size:18px;padding:13px;border-radius:16px}
+.op-text::placeholder{font-size:16px}
+.op-lang-label{font-size:14px;margin:12px 0 7px}
+.op-langs{display:flex;overflow-x:auto;gap:7px;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.op-lang{flex:0 0 92px;min-height:50px;scroll-snap-align:start}
+.op-lang b{font-size:15px}.op-lang-note{font-size:11px;margin-top:2px}
+.op-row{gap:7px;margin-top:9px}.op-row select{display:none}
+.op-pill{flex:1 1 30%;padding:9px 6px;font-size:13px;min-height:46px}
+.op-consent{font-size:13px;margin-top:10px}.op-consent input{width:22px;height:22px}
+.op-pipe{margin-top:10px}.op-node{margin:7px 0;gap:9px}.op-dot{width:34px;height:34px;font-size:16px}
+.op-pipe:before{left:22px}.op-node b{font-size:13px}.op-node p{font-size:11px}
+.op-send,.op-approve{min-height:56px;padding:13px;font-size:16px}
+.op-send{position:sticky;bottom:78px;z-index:5;box-shadow:0 14px 30px -12px rgba(255,122,102,.8)}
+.op-quick{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.op-quick button{min-height:76px;padding:9px}.op-quick b{font-size:11px}.op-quick span{font-size:10px}
+.op-preview,.op-ask{padding:14px;border-radius:20px}
+.op-preview h3,.op-ask h3{font-size:21px}.op-translated{font-size:16px}
+.op-play{width:52px;height:52px}
+.op-ask input{flex-basis:100%;min-height:50px;font-size:16px}
+.op-ask button{width:100%;min-height:52px}
+.op-products{display:flex;overflow-x:auto;gap:8px;padding-bottom:8px;scrollbar-width:none}
+.op-prod{flex:0 0 138px;min-height:96px;padding:11px}
+.op-gallery{gap:8px}.op-gal img{height:104px}.op-gal span{font-size:14px;padding:9px}.op-gal small{font-size:12px;padding:0 9px 9px}
+.op-elder h2{font-size:34px!important}.op-elder .op-sub{font-size:18px}
+.op-elder .op-person{flex-basis:150px;height:80px;min-height:80px;max-height:80px}.op-elder .op-person b{font-size:19px}
+.op-elder .op-mode{height:92px;min-height:92px;max-height:92px}.op-elder .op-mode b{font-size:16px}
+.op-elder .op-type-label{font-size:21px}.op-elder .op-text{min-height:128px!important;font-size:22px}
+.op-elder .op-lang{flex-basis:112px;min-height:68px}.op-elder .op-lang b{font-size:20px}
+.op-elder .op-send,.op-elder .op-approve{min-height:72px;font-size:21px}
+.op-elder .op-pill{min-height:56px;font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.op:before,.op-eq i{animation:none!important}.op-person{transition:none}}
+</style>
+<style>/*DYNAMIC-MOMENTS: real members/groups, history disguised as moments, voice+moment optional*/
+.op-group-faces{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.op-group-faces img{width:30px;height:30px;object-fit:cover;border-radius:50% 50% 8px 8px;border:2px solid #fff3}
+.op-group-names{font-size:12px;opacity:.85}
+.op-moment-opt{color:#3b2413;margin-top:12px;background:#fff8;border:1px solid #d98a3d55;border-radius:18px;padding:12px}
+.op-moment-opt h4{margin:0 0 4px;font-family:Georgia,serif}.op-moment-opt p{margin:0 0 10px;font-size:13px;opacity:.85}
+.op-moment-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}.op-moment-toggle button{border:2px solid #d98a3d66;background:#fffdf8;border-radius:14px;padding:12px;font-weight:700;cursor:pointer;text-align:left}
+.op-moment-toggle button.sel{border-color:#d98a3d;background:linear-gradient(135deg,#ffe9c9,#ffd9d2);box-shadow:0 8px 22px #d98a3d33}
+.op-moment-title{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #d98a3d66;font-size:16px;box-sizing:border-box}
+.op-moment-photos{display:flex;gap:8px;margin-top:10px;overflow-x:auto}.op-moment-photos button{padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;flex:0 0 74px;cursor:pointer;background:none}
+.op-moment-photos button.sel{border-color:#d98a3d}.op-moment-photos img{width:74px;height:58px;object-fit:cover;display:block}
+.op-history{color:#3b2413;margin-top:22px;background:linear-gradient(160deg,#fffdf8ee,#ffeeddcc);border:1px solid #d98a3d44;border-radius:24px;padding:18px;box-shadow:0 18px 44px #5a34141f}
+.op-history h3{font-family:Georgia,serif;font-size:28px;margin:2px 0}.op-history .op-hist-sub{opacity:.85;margin:0 0 12px}
+.op-hist-find{display:flex;gap:8px;flex-wrap:wrap}.op-hist-find input{flex:1;min-width:200px;padding:13px;border-radius:999px;border:2px solid #d98a3d66;font-size:16px}
+.op-hist-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.op-hist-chips button{color:#3b2413;border:1px solid #d98a3d77;background:#fff;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer}
+.op-hist-chips button.sel{background:linear-gradient(135deg,#f2a65a,#e76f51);color:#fff;border-color:transparent}
+.op-thread{position:relative;margin-left:14px;padding-left:22px;border-left:3px solid transparent;border-image:linear-gradient(#f2a65a,#e76f51,#7a9e7e) 1}
+.op-moment-card{position:relative;background:#fffdf8;border:1px solid #d98a3d33;border-radius:18px;padding:13px 15px;margin:0 0 12px;box-shadow:0 8px 24px #5a341414}
+.op-moment-card:before{content:"✦";position:absolute;left:-35px;top:14px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#f2a65a,#e76f51);color:#fff;display:grid;place-items:center;font-size:13px}
+.op-moment-card .who{font-weight:800}.op-moment-card .when{opacity:.65;font-size:12px;margin-left:8px}
+.op-moment-card .body{margin:6px 0;line-height:1.5}.op-moment-card .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.op-moment-card .acts button{color:#3b2413;border:1px solid #d98a3d66;background:#fff7ea;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer}
+.op-moment-tag{display:inline-block;background:#ffe9c9;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+body .op .op-history>h3,.op-history p,.op-moment-card .body{color:#3b2413!important}.op-elder .op-history h3{font-size:36px}.op-elder .op-moment-card{font-size:21px;padding:18px}.op-elder .op-moment-card .acts button{padding:14px 18px;font-size:18px}
+.op-elder .op-moment-toggle button{padding:18px;font-size:19px}
+@media(max-width:640px){.op-history{padding:14px}.op-thread{margin-left:8px;padding-left:18px}.op-moment-card:before{left:-31px}.op-moment-toggle{grid-template-columns:1fr 1fr}}
+</style>
+<style>/*DYNAMIC-FLOW: type box + preview voice + approval, dynamic target, no crop*/
+.op-grid{grid-template-columns:minmax(230px,260px) minmax(0,1fr)}
+.op-grid>*{min-width:0}.op-composer,.op-preview{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1440px){.op:not(.op-elder) .op-grid{grid-template-columns:minmax(0,1fr)}}
+body.evening .op textarea.op-flow-text{background:#ffffff!important;color:#241408!important}
+.op-flow{margin-top:16px;background:linear-gradient(150deg,#fff8ea,#ffe3c2);border:2px solid #d98a3d66;border-radius:22px;padding:16px;color:#35200f}
+.op-flow h4{font-family:Georgia,serif;font-size:24px;margin:0 0 4px;color:#35200f!important}
+.op-flow p{margin:0 0 10px;color:#6d4b2c!important;line-height:1.45}
+.op-flow-steps{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 11px}
+.op-flow-steps span{background:#35200f;color:#ffe8bd;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:900}
+.op-flow-steps span.done{background:#6f9a72;color:#fff}
+.op-flow-text{display:block;width:100%;box-sizing:border-box;min-height:104px;resize:vertical;background:#fff!important;color:#241408!important;border:3px solid #d98a3d!important;border-radius:18px;padding:15px;font-size:20px;line-height:1.5;font-family:inherit}
+.op-flow-text:focus{outline:4px solid rgba(255,179,71,.55);outline-offset:2px}
+.op-flow-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.op-flow-btns .op-send,.op-flow-btns .op-approve{margin-top:0}
+.op-flow-status{min-height:26px;font-weight:800;color:#5b3512!important;margin:10px 0 0!important}
+.op-elder .op-flow h4{font-size:32px}.op-elder .op-flow-text{min-height:150px;font-size:27px}
+.op-elder .op-flow-steps span{font-size:17px;padding:11px 16px}
+@media(max-width:640px){.op-flow-btns{grid-template-columns:1fr}.op-flow{padding:13px}}
+</style>
+<script id="one-place-js">
+(function(){"use strict";
+var LANGS=[["te-IN","తెలుగు · Telugu"],["hi-IN","हिन्दी · Hindi"],["en-IN","English"],["ta-IN","தமிழ் · Tamil"],["kn-IN","ಕನ್ನಡ · Kannada"],["ml-IN","മലയാളം · Malayalam"],["bn-IN","বাংলা · Bengali"],["gu-IN","ગુજરાતી · Gujarati"],["or-IN","ଓଡ଼ିଆ · Odia"],["ur-IN","اردو · Urdu"]];
+var DEMO=[{id:"demo-amma",name:"Amma",sub:"Voice · Telugu",img:"images/img-02.webp",lang:"te-IN"},
+{id:"demo-nanna",name:"Nanna",sub:"Voice + text",img:"images/img-04.webp",lang:"te-IN"},
+{id:"demo-thatha",name:"Thatha",sub:"Big Play · Reply",img:"images/img-05.webp",lang:"te-IN"},
+{id:"demo-meera",name:"Meera",sub:"Text + voice",img:"images/img-06.webp",lang:"en-IN"}];
+var S={members:null,me:null,target:{id:"demo-amma",name:"Amma",demo:true,lang:"te-IN"},whole:false,
+ mode:"type-voice",lang:"te-IN",voice:"female",text:"",translated:"",previewed:false,blob:null,rec:null,chunks:[],recStart:0,consent:false,ask:"",result:"",status:"",history:null,histFilter:"all",histQuery:"",momentOn:false,momentTitle:"",momentImg:"images/img-03.webp"};
+try{S.lang=localStorage.getItem("anvaya-language")||"te-IN";S.voice=localStorage.getItem("anvaya-speaking-voice")||"female";}catch(e){}
+if(!LANGS.some(function(l){return l[0]===S.lang}))S.lang="te-IN";
+var roots=[];
+function api(){try{var q=new URLSearchParams(location.search).get("api");
+ if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
+ if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
+ if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";return "";}catch(e){return "";}}
+var API=api();
+function tok(){try{return localStorage.getItem("anvaya-p0-origin")===API?(localStorage.getItem("anvaya-p0-token")||""):"";}catch(e){return "";}}
+function headers(json){var h={};var t=tok();if(t)h.Authorization="Bearer "+t;
+ try{var s=sessionStorage.getItem("anvaya-session");if(s)h["X-Anvaya-Session"]=s;}catch(e){}
+ if(json)h["Content-Type"]="application/json";return h;}
+function call(path,opts){opts=opts||{};opts.headers=Object.assign(headers(!!opts.json),opts.headers||{});
+ if(opts.json){opts.body=JSON.stringify(opts.json);delete opts.json;}
+ if(!API)return Promise.reject(new Error("Free Preview — connect your real family / Unlock AI for live Sarvam. Nothing was sent."));
+ return fetch(API+path,opts).then(function(r){
+  if((r.headers.get("content-type")||"").indexOf("audio")>=0){if(!r.ok)throw new Error("Voice could not be prepared just now.");return r.blob();}
+  return r.json().catch(function(){return{};}).then(function(j){
+   if(!r.ok)throw new Error((j.error&&j.error.message)||j.detail||"Please try again.");return j;});});}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function langName(){var l=LANGS.find(function(x){return x[0]===S.lang});return l?l[1]:S.lang;}
+function targetName(){return S.whole?"Whole Family":S.target.name;}
+function peopleList(){return S.members&&S.members.length?S.members:DEMO;}
+function groupNames(){return peopleList().map(function(p){return p.name;}).join(" · ");}
+function momentCaption(){return S.momentOn?("🌸 Moment: "+(S.momentTitle.trim()||"Mana family moment")):"";}
+function setStatus(x){S.status=x;roots.forEach(function(r){r.querySelectorAll(".op-status,.op-flow-status").forEach(function(n){n.textContent=x;});});}
+function syncInputs(from){roots.forEach(function(r){
+ r.querySelectorAll(".op-text,.op-flow-text").forEach(function(t){if(t.value!==S.text)t.value=S.text;});
+ var c=r.querySelector(".op-count");if(c)c.textContent=S.text.length+" / 2000";
+ var a=r.querySelector(".op-ask input");if(a&&a.value!==S.ask)a.value=S.ask;});}
+function render(){roots.forEach(function(r){build(r);});}
+function invalidate(){S.previewed=false;S.translated="";}
+function personBtn(p,wide){var b=el("button","op-person"+(wide?" wide":"")+((!S.whole&&S.target.id===p.id)||(wide&&S.whole)?" sel":""));
+ b.type="button";b.setAttribute("aria-pressed",b.className.indexOf("sel")>=0?"true":"false");
+ var im=el("img","op-arch");im.src=p.img||"images/img-03.webp";im.alt="";im.loading="lazy";b.appendChild(im);
+ var d=el("div");d.appendChild(el("b",null,wide?"👨‍👩‍👧‍👦 Whole Family":p.name));
+ d.appendChild(el("span",null,wide?("Group lo unnavallu: "+groupNames()):p.sub));
+ if(wide){var faces=el("div","op-group-faces");peopleList().forEach(function(m){var fi=el("img");fi.src=m.img;fi.alt=m.name;fi.title=m.name;faces.appendChild(fi);});d.appendChild(faces);
+  d.appendChild(el("span","op-group-names",(S.members?"Real group · ":"Sample group · ")+peopleList().length+" members — evaru join ayithe valle ikkada kanipistaru"));}
+ b.appendChild(d);
+ b.onclick=function(){if(wide){S.whole=true;}else{S.whole=false;S.target=p;if(p.lang)S.lang=p.lang;}
+  invalidate();setStatus(wide?"Whole Family ki okka message — okkokkariki vaalla bhasha, vaalla format.":p.name+" ki pampistunnavu.");render();loadHistory();};
+ return b;}
+function modeBtn(id,title,desc){var b=el("button","op-mode"+(S.mode===id?" sel":""));b.type="button";
+ b.setAttribute("aria-pressed",S.mode===id?"true":"false");
+ b.appendChild(el("b",null,title));b.appendChild(el("p",null,desc));
+ b.onclick=function(){S.mode=id;invalidate();render();
+  var t=document.querySelector(".op:not(.op-elder) .op-text")||document.querySelector(".op-text");
+  if(t&&id==="type-voice")t.focus();};return b;}
+function build(root){
+ var elder=root.classList.contains("op-elder");root.innerHTML="";
+ root.appendChild(el("div","op-eyebrow","ANVAYA · ONE PLACE · ALL SARVAM, NATURALLY"));
+ var h=el("h2");h.innerHTML="Time ledu. Family ante <em>pranam.</em>";root.appendChild(h);
+ var hearts=el("div","op-hearts");hearts.setAttribute("aria-hidden","true");
+ hearts.innerHTML="<i>💛</i><i>✨</i><i>❤️</i><i>🌿</i><i>🪔</i>";root.appendChild(hearts);
+ root.appendChild(el("p","op-sub","30 seconds chaalu. Evariki kavalo vallaki — leda andariki kalipi — ikkade type chey, matladu, leda original voice pampu. Preview vini, nee approval thone vellipothundi."));
+ var feel=el("div","op-feel");
+ ["💌 Oka chinna message, pedda smile","🏠 Dooram unna, intlo unna feeling","🪔 Anvi nee pakkane"].forEach(function(x){feel.appendChild(el("span",null,x));});
+ root.appendChild(feel);
+ /* MIXED: Voice + Moments, anni ikkade, convenient */
+ var mix=el("div","op-mix");mix.setAttribute("aria-label","Voice and Moments, everything in one place");
+ mix.appendChild(el("h3",null,"🎙️ Voice + Moments · anni ikkade"));
+ mix.appendChild(el("p","op-mix-sub","Pampadam, vinali, gurthu techukovadam — search cheyyakkarledu, chat scroll cheyyakkarledu. Okka tap chaalu."));
+ var tog=el("div","op-mix-toggle");
+ [["together","👥 Together threads","Whole Family · andariki kalipi"],["one","💬 One-to-one at home","Okkariki · personal ga"]].forEach(function(t){
+  var b=el("button","op-mix-tog"+(((t[0]==="together")===!!S.whole)?" sel":""));b.type="button";
+  b.setAttribute("aria-pressed",((t[0]==="together")===!!S.whole)?"true":"false");
+  b.appendChild(el("b",null,t[1]));b.appendChild(el("span",null,t[2]));
+  b.onclick=function(){S.whole=(t[0]==="together");invalidate();render();loadHistory();};
+  tog.appendChild(b);});
+ mix.appendChild(tog);
+ var cards=el("div","op-mix-cards");
+ [["❤️ Waiting for you","Reply kosam waiting unna moments, Anvi gentle ga techistundi. Spam ledu, guilt ledu.","❤️ Chupinchu",function(){waiting();var r=root.querySelector(".op-result");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});}],
+  ["🎙️ Voice moments","Voice vachina, pampina — anni moments ikkade. Sagam gurthunna chaalu, Anvi exact moment techistundi.","🪔 Anvi, techivvu",function(){var a=root.querySelector(".op-ask input");if(a){a.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){a.focus();},350);}}],
+  ["🌸 Happy memories","Gallery lo happy moments — elders feelings ki respect, smile tho gurthu.","🌸 Gallery chudu",function(){var g=root.querySelector(".op-gallery");if(g)g.scrollIntoView({behavior:"smooth",block:"center"});else{var all=document.getElementById("erAll");if(all)all.click();}}]
+ ].forEach(function(c){var b=el("button","op-mix-card");b.type="button";
+  b.appendChild(el("b",null,c[0]));b.appendChild(el("span",null,c[1]));b.appendChild(el("em",null,c[2]));
+  b.onclick=c[3];cards.appendChild(b);});
+ mix.appendChild(cards);
+ var quick=el("div","op-mix-quick");
+ [["✍️ Type chey",function(){var t=root.querySelector(".op-text");if(t){t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){t.focus();},350);}}],
+  ["🎙️ Matladu",function(){S.mode="speak-text";render();setTimeout(function(){var r=document.querySelectorAll(".op-row .op-pill");},50);}],
+  ["👨‍👩‍👧‍👦 Andariki pampu",function(){S.whole=true;invalidate();render();var t=root.querySelector(".op-text");if(t)t.scrollIntoView({behavior:"smooth",block:"center"});}]
+ ].forEach(function(q){var b=el("button",null,q[0]);b.type="button";b.onclick=q[1];quick.appendChild(b);});
+ mix.appendChild(quick);root.appendChild(mix);
+ var grid=el("div","op-grid");root.appendChild(grid);
+ var left=el("div");left.appendChild(el("div","op-step","1 · EVARIKI? TAP CHEY"));
+ var who=el("div","op-who");
+ var people=S.members&&S.members.length?S.members:DEMO;
+ people.forEach(function(p,i){who.appendChild(personBtn(p,false));});
+ who.appendChild(personBtn({id:"whole",name:"Whole Family",img:"images/img-03.webp"},true));
+ left.appendChild(who);
+ left.appendChild(el("p","op-hint",S.members?("● Dynamic: nee real family members ("+S.members.length+") + group — join ayina vallu automatic ga ikkada vastaru."):"Sample family preview — create or join your real family at the Door, appudu evaru unte valle ikkada dynamic ga vastaru."));
+ left.appendChild(el("div","op-step","2 · ELA? NEE ISTAM"));
+ var modes=el("div","op-modes");
+ modes.appendChild(modeBtn("type-voice","✍️ Type → 🔊 Voice","Busy ga unna type chey. Vaallu nee maatalu voice lo vintaru."));
+ modes.appendChild(modeBtn("speak-text","🎙️ Speak → 📝 Text","Matladu chaalu. Typed message ga vellipothundi, original voice kuda untundi."));
+ modes.appendChild(modeBtn("original","🎙️ Original Voice","Nee nijamaina voice, as-is — leda Voice + Moment (optional). Eppudu replace / imitate cheyyamu."));
+ left.appendChild(modes);
+ var mo=el("div","op-moment-opt");mo.setAttribute("aria-label","Original voice or voice plus moment, optional");
+ mo.appendChild(el("h4",null,"🎙️ Original Voice — leda 🌸 Voice + Moment (optional)"));
+ mo.appendChild(el("p",null,"Voice matrame pampochu. Kavali ante oka happy moment (photo + chinna caption) kuda kalipi pampochu — interactive ga, elders smile kosam. Compulsory kaadu."));
+ var mt=el("div","op-moment-toggle");
+ [[false,"🎙️ Original voice matrame","Nee voice as-is, simple ga"],[true,"🌸 Voice + Moment","Voice + photo moment kalipi"]].forEach(function(o){
+  var b=el("button",S.momentOn===o[0]?"sel":"");b.type="button";b.setAttribute("aria-pressed",S.momentOn===o[0]?"true":"false");
+  b.appendChild(el("b",null,o[1]));b.appendChild(el("span",null," — "+o[2]));
+  b.onclick=function(){S.momentOn=o[0];if(o[0])S.mode="original";invalidate();render();};mt.appendChild(b);});
+ mo.appendChild(mt);
+ if(S.momentOn){var mi=el("input","op-moment-title");mi.placeholder="Moment caption — example: Sunday intlo andaram kalisi ❤️";mi.value=S.momentTitle;
+  mi.setAttribute("aria-label","Moment caption, optional");mi.oninput=function(){S.momentTitle=mi.value;invalidate();};mo.appendChild(mi);
+  var mph=el("div","op-moment-photos");
+  [["images/img-03.webp","Festivals"],["images/img-02.webp","Amma kitchen"],["images/img-05.webp","Thatha stories"],["images/img-08.webp","Whole family"]].forEach(function(g){
+   var pb=el("button",S.momentImg===g[0]?"sel":"");pb.type="button";pb.title=g[1];pb.setAttribute("aria-label","Moment photo: "+g[1]);
+   var pim=el("img");pim.src=g[0];pim.alt=g[1];pb.appendChild(pim);
+   pb.onclick=function(){S.momentImg=g[0];if(!S.momentTitle)S.momentTitle=g[1];invalidate();render();};mph.appendChild(pb);});
+  mo.appendChild(mph);mo.appendChild(el("p",null,"Preview lo moment kanipistundi — approve chesthene vellipothundi."));}
+ left.appendChild(mo);grid.appendChild(left);
+ var comp=el("div","op-composer");
+ comp.appendChild(el("h3",null,"Okka place. Anni jaruguthayi."));
+ comp.appendChild(el("p","op-hint","Separate tools ledu. Separate pages ledu. Ikkade anni Sarvam products pani chestayi."));
+ var lab=el("label","op-type-label","3 · ✍️ Ikkada nee message type chey");lab.htmlFor=elder?"opTextElder":"opText";comp.appendChild(lab);
+ comp.appendChild(el("p","op-type-help","Tanglish / English / Telugu — edi aina type chey. Example: “Amma, Sunday intiki vastanu ❤️”"));
+ var ta=el("textarea","op-text");ta.id=elder?"opTextElder":"opText";ta.maxLength=2000;ta.rows=elder?5:4;
+ ta.placeholder="Ikkada type chey…  Amma, Sunday intiki vastanu ❤️";
+ ta.setAttribute("aria-label","Type your message here");ta.value=S.text;ta.lang=S.lang;ta.dir=S.lang==="ur-IN"?"rtl":"ltr";
+ ta.oninput=function(){S.text=ta.value;invalidate();
+  var c=root.querySelector(".op-count");if(c)c.textContent=S.text.length+" / 2000";syncInputs(root);
+  document.querySelectorAll(".op-approve").forEach(function(ap){ap.disabled=true;});};
+ comp.appendChild(ta);
+ comp.appendChild(el("div","op-count",S.text.length+" / 2000"));
+ comp.appendChild(el("div","op-lang-label","🌐 Anni languages — vaalla bhasha tap chey (10)"));
+ var langs=el("div","op-langs");langs.setAttribute("role","group");langs.setAttribute("aria-label","All 10 languages");
+ LANGS.forEach(function(l){var parts=l[1].split(" · ");var b=el("button","op-lang"+(S.lang===l[0]?" sel":""));
+  b.type="button";b.dataset.lang=l[0];b.lang=l[0];if(l[0]==="ur-IN")b.dir="rtl";
+  b.setAttribute("aria-pressed",S.lang===l[0]?"true":"false");
+  b.appendChild(el("b",null,parts[0]));b.appendChild(el("span",null,parts[1]||parts[0]));
+  b.onclick=function(){S.lang=l[0];try{localStorage.setItem("anvaya-language",S.lang);}catch(e){}
+   document.querySelectorAll(".cm-lang,.p0-lang").forEach(function(x){x.value=S.lang;});
+   invalidate();setStatus(l[1]+" select ayyindi — message aa bhasha lone vellipothundi.");render();};
+  langs.appendChild(b);});
+ comp.appendChild(langs);
+ comp.appendChild(el("p","op-lang-note","తెలుగు · हिन्दी · English · தமிழ் · ಕನ್ನಡ · മലയാളം · বাংলা · ગુજરાતી · ଓଡ଼ିଆ · اردو — anni 10 languages ikkade. Urdu ki Sarvam voice ledu — text + original voice / browser voice, honest ga label chestamu."));
+ var row=el("div","op-row");
+ var lsel=el("select");lsel.setAttribute("aria-label","Message language");
+ LANGS.forEach(function(l){var o=el("option",null,"🌐 "+l[1]);o.value=l[0];lsel.appendChild(o);});lsel.value=S.lang;
+ lsel.onchange=function(){S.lang=lsel.value;try{localStorage.setItem("anvaya-language",S.lang);}catch(e){}
+  document.querySelectorAll(".cm-lang,.p0-lang").forEach(function(x){x.value=S.lang;});invalidate();render();};
+ row.appendChild(lsel);
+ ["female","male"].forEach(function(v){var b=el("button","op-pill"+(S.voice===v?" on":""),"Voice: "+(v==="female"?"Female":"Male"));
+  b.type="button";b.onclick=function(){S.voice=v;try{localStorage.setItem("anvaya-speaking-voice",v);}catch(e){}invalidate();render();};row.appendChild(b);});
+ var recB=el("button","op-pill",S.rec&&S.rec.state==="recording"?"⏹ Stop recording":"🎙️ Record voice");recB.type="button";
+ recB.onclick=toggleRecord;row.appendChild(recB);
+ if(S.blob){var pv=el("audio");pv.controls=true;pv.src=URL.createObjectURL(S.blob);pv.style.maxWidth="100%";row.appendChild(pv);}
+ comp.appendChild(row);
+ var consent=el("label","op-consent");var cb=el("input");cb.type="checkbox";cb.checked=S.consent;
+ cb.onchange=function(){S.consent=cb.checked;roots.forEach(function(r){var x=r.querySelector(".op-consent input");if(x)x.checked=S.consent;});};
+ consent.appendChild(cb);consent.appendChild(el("span",null,"This is my voice to share — consent for recording, transcription and sending."));
+ comp.appendChild(consent);
+ var pipe=el("div","op-pipe");
+ [["🌍",targetName()+" bhasha loki marchindi",S.translated||"Preview chesthe Mayura translation ikkada kanipistundi","Mayura"],
+  ["🔊","Voice ga ready","AI-generated ani clear label · "+S.voice+" voice · "+langName(),"Bulbul"],
+  ["🪔","Anvi ardham chesukundi","Reminder, reply kosam gentle wait — spam ledu, guilt ledu","Sarvam 105B"]
+ ].forEach(function(n){var d=el("div","op-node");d.appendChild(el("div","op-dot",n[0]));
+  var tx=el("div");tx.appendChild(el("b",null,n[1]));tx.appendChild(el("p",null,n[2]));d.appendChild(tx);
+  d.appendChild(el("span","op-tag",n[3]));pipe.appendChild(d);});
+ comp.appendChild(pipe);
+ var prev=el("button","op-send","▶ 4 · Preview voice vini · "+targetName());prev.type="button";
+ prev.onclick=preview;comp.appendChild(prev);
+ var approve=el("button","op-approve","✅ 5 · Approve & Send — "+targetName());approve.type="button";
+ approve.disabled=!S.previewed;approve.onclick=send;comp.appendChild(approve);
+ comp.appendChild(el("p","op-status",S.status));comp.querySelector(".op-status").setAttribute("aria-live","polite");
+ var quick=el("div","op-quick");
+ var q1=el("button");q1.type="button";q1.innerHTML="<b>🎙️ Matladithe chaalu · Saaras</b><span>Record chesina voice ni exact text ga marchu</span>";
+ q1.onclick=voiceToText;quick.appendChild(q1);
+ var q2=el("button");q2.type="button";q2.innerHTML="<b>📷 Letter / photo · Vision</b><span>Letter, photo, PDF drop chey — words ga vastundi</span>";
+ q2.onclick=function(){pickFile("image/*,.pdf",visionRead);};quick.appendChild(q2);
+ var q3=el("button");q3.type="button";q3.innerHTML="<b>📖 Pedda story · Dictate</b><span>Long voice recording ni neat words ga marchu</span>";
+ q3.onclick=function(){if(S.blob)dictateBlob(S.blob,"story.webm");else pickFile("audio/*",function(f){dictateBlob(f,f.name);});};
+ quick.appendChild(q3);comp.appendChild(quick);
+ grid.appendChild(comp);
+ var aside=el("aside","op-preview");
+ aside.appendChild(el("h3",null,targetName()+" ki ila vastundi"));
+ aside.appendChild(el("p","op-to","No app nerchukovalasina pani ledu. Okka big Play, big Reply."));
+ var voice=el("div","op-voice");var pr=el("div","op-playrow");
+ var play=el("button","op-play","▶");play.type="button";play.setAttribute("aria-label","Play preview");
+ play.onclick=preview;pr.appendChild(play);
+ var eq=el("div","op-eq");eq.innerHTML="<i></i><i></i><i></i><i></i><i></i>";pr.appendChild(eq);
+ pr.appendChild(el("b",null,S.mode==="original"?"Original":"Preview"));voice.appendChild(pr);
+ voice.appendChild(el("p","op-translated",S.translated||S.text||"Nee message ikkada kanipistundi — type chesi Preview tap chey."));
+ voice.appendChild(el("p","op-trans",(S.mode==="original"?"Nee original voice, as-is.":"AI-generated voice ani clear label, original kaadu.")+" Sender approve chesina tharuvatha matrame vellipothundi."+(S.lang==="ur-IN"?" Urdu ki Sarvam voice ledu — text + original voice / browser voice, honest ga label chestamu.":"")));
+ var reply=el("button","op-approve","🎙️ Reply with your voice");reply.type="button";
+ reply.onclick=function(){S.mode="original";render();setStatus("Reply: record chey, consent tick chey, Preview, Approve & Send.");};
+ voice.appendChild(reply);aside.appendChild(voice);
+ var each=el("div","op-each");
+ each.appendChild(el("div",null,""));each.firstChild.appendChild(el("span",null,"Whole Family ki pampithe?"));each.firstChild.appendChild(el("b",null,"Okka message → "+peopleList().length+" members"));
+ peopleList().forEach(function(p){var d=el("div");d.appendChild(el("span",null,p.name));d.appendChild(el("b",null,p.sub||"Vaalla bhasha"));each.appendChild(d);});
+ aside.appendChild(each);grid.appendChild(aside);
+ root.appendChild(historySection(root,elder));
+ var ask=el("div","op-ask");
+ ask.appendChild(el("div","op-eyebrow","SEARCH CHEYYATANIKI TIME LEDU"));
+ ask.appendChild(el("h3",null,"Vethakaku. Anvi techistundi. 🪔"));
+ ask.appendChild(el("p",null,"Chat scroll cheyyadam nee pani kaadu. Sagam gurthunna chaalu — Anvi transcripts, translations, photos, gallery stories kalipi exact moment nee mundu peduthundi. Private chats private gane."));
+ var arow=el("div","op-ask-row");var inp=el("input");inp.placeholder="“Aa… Sunday… Amma edo cheppindi…”";
+ inp.setAttribute("aria-label","Ask Anvi to bring a moment");inp.value=S.ask;
+ inp.oninput=function(){S.ask=inp.value;syncInputs(root);};
+ inp.onkeydown=function(e){if(e.key==="Enter")askAnvi();};
+ arow.appendChild(inp);
+ var ab=el("button",null,"🪔 Anvi, techivvu");ab.type="button";ab.onclick=askAnvi;arow.appendChild(ab);
+ var wb=el("button",null,"❤️ Waiting for me");wb.type="button";wb.onclick=waiting;arow.appendChild(wb);
+ ask.appendChild(arow);
+ if(S.result)ask.appendChild(el("div","op-result",S.result));
+ root.appendChild(ask);
+ if(elder){
+  var galWrap=el("div");galWrap.appendChild(el("h3",null,"🌸 Memories that make you smile"));
+  galWrap.querySelector("h3").style.cssText="font-family:Georgia,serif;font-size:34px;margin:22px 0 4px";
+  galWrap.appendChild(el("p","op-sub","Everything you love, big and clear, at your pace. Nothing is taken away."));
+  var gal=el("div","op-gallery");
+  [["images/img-03.webp","Festivals at home"],["images/img-02.webp","Amma's kitchen"],["images/img-05.webp","Thatha's stories"],["images/img-08.webp","Whole family together"]]
+  .forEach(function(g){var b=el("button","op-gal");b.type="button";
+   var im=el("img");im.src=g[0];im.alt=g[1];im.loading="lazy";b.appendChild(im);
+   b.appendChild(el("span",null,g[1]));b.appendChild(el("small",null,"▶ Listen to this story"));
+   b.onclick=function(){var all=document.getElementById("erAll");if(all)all.click();
+    setTimeout(function(){var m=document.getElementById("memories");if(m)m.scrollIntoView({behavior:"smooth"});},250);};
+   gal.appendChild(b);});
+  galWrap.appendChild(gal);root.appendChild(galWrap);
+ }
+ var prods=el("div","op-products");
+ [["🎙️","Saaras","Voice → text, ikkade"],["🌍","Mayura","Vaalla bhasha loki"],["🔊","Bulbul","Type → voice"],
+  ["🪔","Sarvam 105B","Anvi ardham + gurthu"],["📷","Vision","Letter / photo → words"],["📖","Dictate","Long story → words"]]
+ .forEach(function(p){var d=el("div","op-prod");d.appendChild(el("span","ic",p[0]));
+  d.appendChild(el("b",null,p[1]));d.appendChild(el("p",null,p[2]));prods.appendChild(d);});
+ root.appendChild(prods);
+}
+
+function sampleHistory(){return [
+ {id:"s1",sender:"Amma",kind:"voice",body:"🌸 Moment: Sunday intlo andaram kalisi",transcript:"Sunday intiki ra, nee kosam special ga chestanu ❤️",when:"Today · sample moment",demo:true},
+ {id:"s2",sender:"Sai",kind:"text",body:"Amma, Sunday vastanu. Thatha ki kuda cheppu ❤️",when:"Today · sample moment",demo:true},
+ {id:"s3",sender:"Thatha",kind:"voice",body:"",transcript:"Village story next time full ga cheptanu ra",when:"Yesterday · sample moment",demo:true}];}
+function histItems(){var items=S.history&&S.history.length?S.history:sampleHistory();
+ var q=S.histQuery.trim().toLowerCase();
+ return items.filter(function(m){
+  if(S.histFilter==="voice"&&m.kind!=="voice")return false;
+  if(S.histFilter==="text"&&m.kind==="voice")return false;
+  if(S.histFilter==="moment"&&(m.body||"").indexOf("🌸 Moment")<0)return false;
+  if(!q)return true;
+  var hay=((m.sender||"")+" "+(m.body||"")+" "+(m.transcript||"")).toLowerCase();
+  return q.split(/\s+/).some(function(w){return w.length>2&&hay.indexOf(w)>=0;});});}
+function flowEl(elder){
+ var f=el("div","op-flow");f.setAttribute("aria-label","Type, preview voice, approve and send");
+ f.appendChild(el("h4",null,"💌 "+targetName()+" ki ikkade pampu"));
+ f.appendChild(el("p",null,(S.whole?("Group lo unnavallu: "+groupNames()+" — okka message, okkokkariki vaalla bhasha. "):(targetName()+" ki personal ga. "))+"Type chey, voice preview vini, nachithe approve chey — approval lekunda emi velladu. "+langName()+" · "+S.voice+" voice."));
+ var steps=el("div","op-flow-steps");
+ steps.appendChild(el("span",S.text.trim()?"done":"","3 · ✍️ Type box"));
+ steps.appendChild(el("span",S.previewed?"done":"","4 · ▶ Preview voice"));
+ steps.appendChild(el("span","","5 · ✅ Approve & Send"));
+ f.appendChild(steps);
+ var ta=el("textarea","op-flow-text");ta.maxLength=2000;ta.rows=elder?4:3;
+ ta.placeholder="Ikkada type chey…  Amma, Sunday intiki vastanu ❤️";
+ ta.setAttribute("aria-label","Type your message here, then preview the voice");
+ ta.value=S.text;ta.lang=S.lang;ta.dir=S.lang==="ur-IN"?"rtl":"ltr";
+ ta.oninput=function(){S.text=ta.value;invalidate();syncInputs(null);
+  document.querySelectorAll(".op-approve").forEach(function(ap){ap.disabled=true;});
+  var c=document.querySelector(".op-count");if(c)c.textContent=S.text.length+" / 2000";};
+ f.appendChild(ta);
+ var btns=el("div","op-flow-btns");
+ var pv=el("button","op-send","▶ 4 · Preview voice vini");pv.type="button";pv.onclick=preview;btns.appendChild(pv);
+ var ap=el("button","op-approve","✅ 5 · Approve & Send — "+targetName());ap.type="button";
+ ap.disabled=!S.previewed;ap.onclick=send;btns.appendChild(ap);f.appendChild(btns);
+ var st=el("p","op-flow-status",S.status||"Preview vinnaka matrame Approve enable avuthundi.");st.setAttribute("aria-live","polite");f.appendChild(st);
+ return f;}
+function historySection(root,elder){
+ var sec=el("div","op-history");sec.setAttribute("aria-label","Family moments history");
+ sec.appendChild(el("div","op-eyebrow","HISTORY · CHAT LAGA KAADU, MOMENTS LAGA"));
+ sec.appendChild(el("h3",null,"✦ Mana moments — "+targetName()));
+ sec.appendChild(el("p","op-hist-sub",(S.history?"Nee real "+(S.whole?"group":"personal")+" history ikkada moments ga — evaru pampina, em pampina anni dynamic ga vastayi. ":"Sample moments preview — real family join ayithe nee nijamaina history ikkade dynamic ga vastundi. ")+"Search cheyyalsina pani ledu: sagam gurthunna maata type chey, leda kindha tap chey — Anvi aa moment ni mundu peduthundi."));
+ var find=el("div","op-hist-find");var inp=el("input");
+ inp.placeholder="Sagam gurthunda? “Sunday… Amma…” ikkada type chey";inp.value=S.histQuery;
+ inp.setAttribute("aria-label","Find a moment from half a memory");
+ inp.oninput=function(){S.histQuery=inp.value;var t=sec.querySelector(".op-thread");if(t){var n=threadEl();t.replaceWith(n);}};
+ find.appendChild(inp);
+ var ab=el("button",null,"🪔 Anvi, techivvu");ab.type="button";ab.className="op-pill";
+ ab.onclick=function(){S.ask=S.histQuery;askAnvi();};find.appendChild(ab);sec.appendChild(find);
+ var chips=el("div","op-hist-chips");
+ [["all","✦ Anni moments"],["voice","🎙️ Voice moments"],["text","💌 Words"],["moment","🌸 Voice + Moment"]].forEach(function(c){
+  var b=el("button",S.histFilter===c[0]?"sel":"",c[1]);b.type="button";
+  b.onclick=function(){S.histFilter=c[0];render();};chips.appendChild(b);});
+ sec.appendChild(chips);sec.appendChild(threadEl());sec.appendChild(flowEl(elder));return sec;}
+function threadEl(){
+ var th=el("div","op-thread");var items=histItems();
+ if(!items.length){th.appendChild(el("p","op-hint","Aa moment ikkada ledu — inkonchem gurthu cheppu, Anvi techistundi. Emi miss avvaledu."));return th;}
+ items.slice().reverse().forEach(function(m){
+  var card=el("div","op-moment-card");
+  var head=el("div");head.appendChild(el("span","who",(m.kind==="voice"?"🎙️ ":"💌 ")+(m.sender||"Family")));
+  head.appendChild(el("span","when",m.when||(m.created_at?new Date(m.created_at).toLocaleString():"")));card.appendChild(head);
+  if((m.body||"").indexOf("🌸 Moment")>=0)card.appendChild(el("span","op-moment-tag",m.body));
+  else if(m.body)card.appendChild(el("p","body",m.body));
+  if(m.transcript)card.appendChild(el("p","body","📝 "+m.transcript));
+  if(m.ai_generated)card.appendChild(el("span","op-moment-tag","AI-generated voice · Bulbul — original kaadu"));
+  var acts=el("div","op-acts acts");
+  if(m.audio_url||m.demo){var pb=el("button",null,"▶ Play voice");pb.type="button";
+   pb.onclick=function(){if(m.audio_url&&tok()){fetch(API+m.audio_url,{headers:headers(false)}).then(function(r){return r.blob();}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(){setStatus("Voice ippudu play avvaledu — malli try chey.");});}
+    else setStatus("Sample moment — real family voice ikkada play avuthundi.");};acts.appendChild(pb);}
+  var tb=el("button",null,"🌍 Translate · Mayura");tb.type="button";
+  tb.onclick=function(){var txt=m.transcript||m.body||"";if(!txt){setStatus("Translate cheyyataniki words levu.");return;}
+   call("/translate",{method:"POST",json:{text:txt,source_language_code:"auto",target_language_code:S.lang}})
+   .then(function(j){setStatus("🌍 "+(j.translated_text||txt));}).catch(function(e){setStatus(e.message);});};acts.appendChild(tb);
+  var hb=el("button",null,"🔊 Hear in my language");hb.type="button";
+  hb.onclick=function(){var txt=m.transcript||m.body||"";if(!txt)return;
+   if(S.lang==="ur-IN"){browserSpeak(txt);return;}
+   call("/speak",{method:"POST",json:{text:txt,language_code:S.lang}}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(e){setStatus(e.message);});};acts.appendChild(hb);
+  var rb=el("button",null,"↩ Reply");rb.type="button";
+  rb.onclick=function(){var t=document.querySelector(".op-text");if(t){t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){t.focus();},350);}setStatus(targetName()+" ki reply — type chey, matladu, leda original voice pampu.");};acts.appendChild(rb);
+  card.appendChild(acts);th.appendChild(card);});
+ return th;}
+function loadHistory(){
+ if(!tok())return;
+ var path=S.whole?"/p0/circle?limit=50&peek=1":("/p0/history/"+encodeURIComponent(S.target.id)+"?limit=50&peek=1");
+ if(!S.whole&&String(S.target.id).indexOf("demo-")===0)return;
+ call(path).then(function(j){
+  var names={};peopleList().forEach(function(p){names[p.id]=p.name;});if(S.me)names[S.me.id]=S.me.name||"Nuvvu";
+  S.history=(j.messages||[]).map(function(m){return{id:m.id,sender:names[m.sender_id]||"Family",kind:m.kind,body:m.body||"",transcript:m.transcript||"",audio_url:m.audio_url,ai_generated:m.ai_generated,created_at:m.created_at};});
+  render();}).catch(function(){});}
+function needConsent(){if(S.consent)return false;setStatus("Mundu consent tick chey — “This is my voice to share.”");return true;}
+function toggleRecord(){
+ if(S.rec&&S.rec.state==="recording"){S.rec.stop();return;}
+ if(!navigator.mediaDevices||!window.MediaRecorder){setStatus("Recording ee browser lo support ledu.");return;}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  S.chunks=[];S.rec=new MediaRecorder(stream);S.recStart=Date.now();
+  S.rec.ondataavailable=function(e){S.chunks.push(e.data);};
+  S.rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop();});
+   S.blob=new Blob(S.chunks,{type:S.rec.mimeType||"audio/webm"});S.rec=null;invalidate();render();
+   setStatus(S.mode==="speak-text"?"Recording ready — Saaras tho text ga marchuthunna…":"Original voice ready — preview vini, Approve & Send chey.");
+   if(S.mode==="speak-text")voiceToText();};
+  S.rec.start();render();setStatus("Listening… ayipoyaka Stop recording tap chey.");
+ }).catch(function(){setStatus("Microphone permission ivvaledu. Emi record avvaledu.");});}
+function voiceToText(){
+ if(!S.blob){S.mode="speak-text";render();setStatus("Mundu Record voice tap chesi matladu — Saaras text ga marchistundi.");return;}
+ if(needConsent())return;
+ var fd=new FormData();fd.append("body",momentCaption());fd.append("audio",S.blob,"voice.webm");
+ fd.append("language_code",S.lang);fd.append("consent_confirmed","true");
+ setStatus("Saaras nee voice ni text ga marchistundi…");
+ call("/transcribe",{method:"POST",body:fd}).then(function(j){
+  if(j.transcript){S.text=j.transcript;invalidate();render();
+   setStatus("Text ready — check chesi Preview chey. Original voice kuda separate ga undi.");}
+  else setStatus("Words clear ga vinipinchaledu. Original voice safe ga undi.");
+ }).catch(function(e){setStatus(e.message+" Original voice safe ga undi.");});}
+function pickFile(accept,fn){var i=document.createElement("input");i.type="file";i.accept=accept;
+ i.onchange=function(){if(i.files[0])fn(i.files[0]);};i.click();}
+function visionRead(file){if(needConsent())return;
+ var fd=new FormData();fd.append("file",file,file.name);
+ fd.append("language_code",S.lang);fd.append("consent_confirmed","true");
+ setStatus("Vision letter/photo chaduvuthundi…");
+ call("/vision/read",{method:"POST",body:fd}).then(function(j){
+  var t=j.text||j.extracted_text;if(!t)throw new Error("Words dorakaledu — clear photo try chey.");
+  S.text=String(t);invalidate();render();setStatus("Letter words ga vachindi — check chesi Preview chey.");
+ }).catch(function(e){setStatus(e.message);});}
+function dictateBlob(blob,name){if(needConsent())return;
+ var fd=new FormData();fd.append("file",blob,name||"story.webm");
+ fd.append("language_code",S.lang);fd.append("long_form","true");fd.append("consent_confirmed","true");
+ setStatus("Dictate pedda story ni neat words ga marchistundi…");
+ call("/dictate",{method:"POST",body:fd}).then(function(j){
+  var t=j.text||j.transcript;if(!t)throw new Error("Words dorakaledu — malli try chey.");
+  S.text=String(t);invalidate();render();setStatus("Story words ga ready — check chesi Preview chey.");
+ }).catch(function(e){setStatus(e.message);});}
+function browserSpeak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang=S.lang;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function preview(){
+ if(S.mode==="original"){
+  if(!S.blob){setStatus("Mundu original voice record chey.");return;}
+  if(needConsent())return;
+  new Audio(URL.createObjectURL(S.blob)).play().catch(function(){});
+  S.previewed=true;render();setStatus("Original voice preview vinnavu — nachithe Approve & Send chey.");return;}
+ var text=S.text.trim();if(!text){setStatus("Mundu paina pedda box lo nee message type chey."); 
+  var t=document.querySelector(".op-text");if(t)t.focus();return;}
+ setStatus("Mayura "+langName()+" loki marchistundi…");
+ call("/translate",{method:"POST",json:{text:text,source_language_code:"auto",target_language_code:S.lang}})
+ .then(function(j){S.translated=j.translated_text||text;render();
+  if(S.lang==="ur-IN"){browserSpeak(S.translated);S.previewed=true;render();
+   setStatus("Urdu preview browser voice lo vinnavu (Sarvam voice ledu, honest label). Approve chesthe text ga vellipothundi, leda original voice pampu.");return null;}
+  setStatus("Bulbul voice preview ready chestundi…");
+  return call("/speak",{method:"POST",json:{text:S.translated,language_code:S.lang}});})
+ .then(function(bl){if(!bl)return;new Audio(URL.createObjectURL(bl)).play().catch(function(){});
+  S.previewed=true;render();setStatus("Preview vinnavu — nachithe Approve & Send chey. Approval lekunda emi velladu.");})
+ .catch(function(e){S.previewed=false;render();setStatus(e.message+" Nee words box lone unnayi, emi send avvaledu.");});}
+function clientId(){return "op-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);}
+function send(){
+ if(!S.previewed){setStatus("Mundu Preview vini, tharuvatha Approve & Send chey.");return;}
+ if(!tok()){setStatus("Free Preview sample — real ga pampali ante Door daggara nee real family create / join chey. Emi send avvaledu.");return;}
+ if(!S.whole&&(!S.target.id||String(S.target.id).indexOf("demo-")===0)){
+  setStatus("Real family member ni select chey, leda Whole Family tap chey.");return;}
+ var scope=S.whole?"circle":"direct",rid=S.whole?"":S.target.id;
+ setStatus(targetName()+" ki pampistunna…");
+ var done=function(msg){S.text="";S.translated="";S.previewed=false;S.blob=null;render();setStatus(msg);setTimeout(loadHistory,600);};
+ if(S.mode==="type-voice"&&S.lang!=="ur-IN"){
+  call("/master/text-to-voice",{method:"POST",json:{text:(S.translated||S.text.trim())+(momentCaption()?"\n"+momentCaption():""),language:S.lang,
+   voice:S.voice,scope:scope,recipient_id:rid,client_id:clientId()}})
+  .then(function(){done("✅ Voice message vellipoyindi — AI-generated "+S.voice+" voice, clear label tho.");})
+  .catch(function(e){setStatus(e.message+" Nee text box lone undi.");});return;}
+ if(S.mode==="original"){
+  if(!S.blob||needConsent())return;
+  var fd=new FormData();fd.append("scope",scope);fd.append("kind","voice");
+  fd.append("recipient_id",rid);fd.append("language_code",S.lang);
+  fd.append("consent_confirmed","true");fd.append("client_id",clientId());
+  fd.append("duration_ms",String(Math.max(0,Date.now()-S.recStart)));
+  fd.append("audio",S.blob,"voice.webm");
+  call("/p0/messages",{method:"POST",body:fd})
+  .then(function(){done(S.momentOn?"✅ Voice + Moment vellipoyindi — nee original voice as-is, moment tho kalisi.":"✅ Nee original voice as-is vellipoyindi.");})
+  .catch(function(e){setStatus(e.message+" Original voice ikkade undi, malli try chey.");});return;}
+ var fd2=new FormData();fd2.append("scope",scope);fd2.append("kind","text");
+ fd2.append("recipient_id",rid);fd2.append("language_code",S.lang);
+ fd2.append("body",(S.translated||S.text.trim())+(momentCaption()?"\n"+momentCaption():""));fd2.append("client_id",clientId());
+ call("/p0/messages",{method:"POST",body:fd2})
+ .then(function(){done("✅ Typed message vellipoyindi.");})
+ .catch(function(e){setStatus(e.message+" Nee text box lone undi.");});}
+function askAnvi(){
+ var q=S.ask.trim();if(!q){setStatus("Sagam gurthunna chaalu — Anvi ki cheppu, techistundi.");return;}
+ S.result="Anvi vethukuthundi…";render();
+ var show=function(t){S.result=t;render();};
+ if(tok()){call("/family-ai/ask",{method:"POST",json:{question:q}})
+  .then(function(j){show("🪔 "+(j.answer||j.note||"Aa moment dorakaledu — inkonchem gurthu cheppu, techisthanu."));})
+  .catch(function(e){show(e.message);});return;}
+ call("/companion/chat",{method:"POST",json:{messages:[{role:"user",content:q}],language_code:S.lang,purpose:"companion"}})
+ .then(function(j){show("🪔 "+(j.reply||j.text||j.message||"")+" (Free Preview — real family moments kosam family create/join chey.)");})
+ .catch(function(e){show(e.message);});}
+function waiting(){
+ if(!tok()){S.result="❤️ Real family create/join chesthe, reply kosam waiting unna moments Anvi ikkade techistundi — nuvvu vethakalsina pani ledu.";render();return;}
+ S.result="Anvi chustundi…";render();
+ Promise.all([call("/p0/unread"),call("/master/today").catch(function(){return{};})])
+ .then(function(r){var u=r[0]||{},t=r[1]||{};
+  S.result="❤️ Waiting for you: "+(u.total?u.total+" unread moment(s)":"emi waiting ledu, anni chusavu")+
+   (t.question?". Today: "+t.question:"")+". Spam ledu, guilt ledu — nee time ki chudu.";render();})
+ .catch(function(e){S.result=e.message;render();});}
+function loadMembers(){
+ if(!tok())return;
+ call("/p0/me").then(function(j){S.me=j.member;
+  S.members=(j.members||[]).filter(function(m){return !S.me||m.id!==S.me.id;})
+   .map(function(m,i){return{id:m.id,name:m.name,sub:(m.relationship||"Family")+" · "+(m.language_code||""),
+    img:"images/img-0"+((i%8)+1)+".webp",lang:m.language_code||S.lang};});
+  if(S.members.length&&String(S.target.id).indexOf("demo-")===0){S.target=S.members[0];S.lang=S.target.lang||S.lang;}
+  render();loadHistory();}).catch(function(){});}
+function mount(){
+ var main=document.querySelector(".wsh-main");
+ if(main&&!document.getElementById("onePlace")){
+  var s=el("section","op");s.id="onePlace";s.setAttribute("aria-label","One place — send to family in 30 seconds");
+  main.insertBefore(s,main.firstChild);roots.push(s);build(s);}
+ var elderCard=document.querySelector("#elderRoute .er-card");
+ if(elderCard&&!document.getElementById("onePlaceElder")){
+  var e=el("section","op op-elder");e.id="onePlaceElder";
+  e.setAttribute("aria-label","Elder Mode one place — big and simple");
+  var all=document.getElementById("erAll");
+  if(all)elderCard.insertBefore(e,all);else elderCard.appendChild(e);
+  roots.push(e);build(e);}
+}
+mount();setInterval(mount,2500);loadMembers();setInterval(loadMembers,30000);setInterval(loadHistory,20000);
+window.AnvayaOnePlace={open:function(){location.hash="#/home";setTimeout(function(){
+ var s=document.getElementById("onePlace");if(s)s.scrollIntoView({behavior:"smooth"});
+ var t=document.getElementById("opText");if(t)t.focus();},300);}};
+})();
+</script>
+<!-- /ONE-PLACE -->
 </body>
 </html>
