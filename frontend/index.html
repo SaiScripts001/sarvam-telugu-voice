@@ -18433,6 +18433,40 @@ body.evening .op textarea.op-flow-text{background:#ffffff!important;color:#24140
 .op-elder .op-flow-steps span{font-size:17px;padding:11px 16px}
 @media(max-width:640px){.op-flow-btns{grid-template-columns:1fr}.op-flow{padding:13px}}
 </style>
+<style>/*RIGHT-RECEIVER-MOMENT: receiver preview right side, Moment nee mundu, reply ikkada, dynamic*/
+.op-grid{grid-template-columns:minmax(0,1fr)!important}
+.op-mainrow{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(270px,.92fr);gap:18px;align-items:start;min-width:0}
+.op-mainrow>*{min-width:0}.op-preview{grid-column:auto;position:sticky;top:14px}
+.op:not(.op-elder) .op-who{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.op:not(.op-elder) .op-modes{grid-template-columns:repeat(3,1fr)}
+.op-reply-here{margin-top:14px;background:linear-gradient(150deg,#eef7df,#fff4dc);border:2px solid #7eb88788;border-radius:20px;padding:14px}
+.op-reply-here h4{font-family:Georgia,serif;font-size:22px;margin:0 0 4px;color:#2f4423!important}
+.op-reply-here p{margin:0 0 10px;color:#5b6b4a!important;line-height:1.45;font-size:14px}
+.op-reply-text{display:block;width:100%;box-sizing:border-box;min-height:82px;resize:vertical;background:#fff!important;color:#241408!important;border:3px solid #7eb887!important;border-radius:16px;padding:13px;font-size:18px;line-height:1.45;font-family:inherit}
+.op-reply-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.op-reply-btns .op-approve{grid-column:1/-1;margin-top:0}.op-reply-btns .op-send{margin-top:0}
+.op-moment-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.op-moment-now{background:#fff8ea;color:#35200f;border-radius:22px;padding:16px;box-shadow:0 16px 36px -20px rgba(0,0,0,.55);min-width:0}
+.op-moment-now.featured{background:linear-gradient(160deg,#fffdf8,#ffe8c8);border:2px solid #ffb347}
+.op-moment-now h4{font-size:18px;margin:0 0 10px;color:#35200f!important}
+.op-moment-now p{color:#6d4b2c!important;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.op-moment-now .quote{border:2px dashed #d9ae72;border-radius:16px;padding:13px;background:#fff;font-size:18px;color:#35200f!important}
+.op-now-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.op-now-row>div{flex:1 1 130px;min-width:130px}.op-now-row img{width:58px;height:72px;object-fit:cover;object-position:top;border-radius:28px 28px 12px 12px;flex:none}
+.op-now-play{width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(145deg,#ffb347,#ff7a66);color:#fff;font-size:22px;cursor:pointer;flex:none}
+.op-now-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.op-now-acts button{border:1px solid #d9ae72;background:#fff;color:#5b3512;border-radius:999px;padding:10px 13px;font-weight:900;cursor:pointer;min-height:46px}
+.op-now-acts button.op-now-reply{display:block;background:#6f9a72;color:#fff;border-color:transparent}
+.op-elder .op-mainrow{grid-template-columns:minmax(0,1fr)}.op-elder .op-preview{position:static}
+.op-elder .op-reply-here h4{font-size:30px}.op-elder .op-reply-text{min-height:130px;font-size:26px}
+.op-elder .op-moment-trio{grid-template-columns:1fr}.op-elder .op-moment-now h4{font-size:26px}.op-elder .op-moment-now p{font-size:20px}
+.op-preview .op-translated,.op-preview .op-trans{color:#5b3a1e!important}
+body.evening .wsh-main section.op textarea.op-reply-text,body .op textarea.op-reply-text{background:#ffffff!important;color:#241408!important}
+.op-reply-btns .op-send,.op-reply-btns .op-approve{padding:14px 10px;font-size:16px;min-height:58px;border-radius:20px;line-height:1.25}
+.op-mainrow .op-langs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.op-mainrow .op-lang{padding:8px 3px;min-width:0}.op-mainrow .op-lang b{font-size:15px}
+@media(max-width:900px){.op-mainrow{grid-template-columns:minmax(0,1fr)}.op-preview{position:static}.op-moment-trio{grid-template-columns:1fr}.op:not(.op-elder) .op-modes{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.op-mainrow{gap:12px}.op-reply-btns{grid-template-columns:1fr}.op-reply-text{font-size:17px;min-height:76px}.op-moment-now{padding:13px}.op-now-acts button{flex:1 1 42%}}
+</style>
 <script id="one-place-js">
 (function(){"use strict";
 var LANGS=[["te-IN","తెలుగు · Telugu"],["hi-IN","हिन्दी · Hindi"],["en-IN","English"],["ta-IN","தமிழ் · Tamil"],["kn-IN","ಕನ್ನಡ · Kannada"],["ml-IN","മലയാളം · Malayalam"],["bn-IN","বাংলা · Bengali"],["gu-IN","ગુજરાતી · Gujarati"],["or-IN","ଓଡ଼ିଆ · Odia"],["ur-IN","اردو · Urdu"]];
@@ -18470,9 +18504,12 @@ function groupNames(){return peopleList().map(function(p){return p.name;}).join(
 function momentCaption(){return S.momentOn?("🌸 Moment: "+(S.momentTitle.trim()||"Mana family moment")):"";}
 function setStatus(x){S.status=x;roots.forEach(function(r){r.querySelectorAll(".op-status,.op-flow-status").forEach(function(n){n.textContent=x;});});}
 function syncInputs(from){roots.forEach(function(r){
- r.querySelectorAll(".op-text,.op-flow-text").forEach(function(t){if(t.value!==S.text)t.value=S.text;});
+ r.querySelectorAll(".op-text,.op-flow-text,.op-reply-text").forEach(function(t){if(t.value!==S.text)t.value=S.text;});
  var c=r.querySelector(".op-count");if(c)c.textContent=S.text.length+" / 2000";
- var a=r.querySelector(".op-ask input");if(a&&a.value!==S.ask)a.value=S.ask;});}
+ var a=r.querySelector(".op-ask input");if(a&&a.value!==S.ask)a.value=S.ask;
+ var pv=r.querySelector(".op-translated");if(pv)pv.textContent=S.translated||S.text||"Nee message ikkada kanipistundi — type chesi Preview tap chey.";
+ var du=r.querySelector(".op-duration");if(du)du.textContent=durationLabel();});}
+function durationLabel(){var n=(S.translated||S.text||"").trim().length;var s=S.mode==="original"&&S.blob?Math.max(1,Math.round((Date.now()-S.recStart)/1000)):Math.max(3,Math.round(n/14)||3);return "0:"+String(s).padStart(2,"0");}
 function render(){roots.forEach(function(r){build(r);});}
 function invalidate(){S.previewed=false;S.translated="";}
 function personBtn(p,wide){var b=el("button","op-person"+(wide?" wide":"")+((!S.whole&&S.target.id===p.id)||(wide&&S.whole)?" sel":""));
@@ -18622,7 +18659,7 @@ function build(root){
  var q3=el("button");q3.type="button";q3.innerHTML="<b>📖 Pedda story · Dictate</b><span>Long voice recording ni neat words ga marchu</span>";
  q3.onclick=function(){if(S.blob)dictateBlob(S.blob,"story.webm");else pickFile("audio/*",function(f){dictateBlob(f,f.name);});};
  quick.appendChild(q3);comp.appendChild(quick);
- grid.appendChild(comp);
+ var mainrow=el("div","op-mainrow");mainrow.appendChild(comp);
  var aside=el("aside","op-preview");
  aside.appendChild(el("h3",null,targetName()+" ki ila vastundi"));
  aside.appendChild(el("p","op-to","No app nerchukovalasina pani ledu. Okka big Play, big Reply."));
@@ -18630,16 +18667,29 @@ function build(root){
  var play=el("button","op-play","▶");play.type="button";play.setAttribute("aria-label","Play preview");
  play.onclick=preview;pr.appendChild(play);
  var eq=el("div","op-eq");eq.innerHTML="<i></i><i></i><i></i><i></i><i></i>";pr.appendChild(eq);
- pr.appendChild(el("b",null,S.mode==="original"?"Original":"Preview"));voice.appendChild(pr);
+ pr.appendChild(el("b","op-duration",durationLabel()));pr.appendChild(el("span",null,S.mode==="original"?"Original voice":"Preview"));voice.appendChild(pr);
  voice.appendChild(el("p","op-translated",S.translated||S.text||"Nee message ikkada kanipistundi — type chesi Preview tap chey."));
  voice.appendChild(el("p","op-trans",(S.mode==="original"?"Nee original voice, as-is.":"AI-generated voice ani clear label, original kaadu.")+" Sender approve chesina tharuvatha matrame vellipothundi."+(S.lang==="ur-IN"?" Urdu ki Sarvam voice ledu — text + original voice / browser voice, honest ga label chestamu.":"")));
- var reply=el("button","op-approve","🎙️ Reply with your voice");reply.type="button";
- reply.onclick=function(){S.mode="original";render();setStatus("Reply: record chey, consent tick chey, Preview, Approve & Send.");};
- voice.appendChild(reply);aside.appendChild(voice);
+ voice.appendChild(el("p","op-trans",((S.me&&S.me.name)||"Nuvvu")+" nunchi · sender approve chesadu · "+(S.mode==="original"?"original voice, as-is":"AI-generated voice, original kaadu")+" · "+langName()));
+ var rh=el("div","op-reply-here");rh.setAttribute("aria-label","Reply here");
+ rh.appendChild(el("h4",null,"↩ Reply ikkada nunchi"));
+ rh.appendChild(el("p",null,targetName()+" ki reply ikkade — type chey leda nee voice tho reply chey. Preview vini approve chesthene vellipothundi."));
+ var rt=el("textarea","op-reply-text");rt.maxLength=2000;rt.rows=elder?4:3;rt.value=S.text;rt.lang=S.lang;rt.dir=S.lang==="ur-IN"?"rtl":"ltr";
+ rt.placeholder="Reply ikkada type chey… ❤️";rt.setAttribute("aria-label","Reply here, type your reply");
+ rt.oninput=function(){S.text=rt.value;invalidate();syncInputs(root);document.querySelectorAll(".op-approve").forEach(function(ap){ap.disabled=true;});};
+ rh.appendChild(rt);
+ var rbtns=el("div","op-reply-btns");
+ var rv=el("button","op-send","🎙️ Reply with your voice");rv.type="button";
+ rv.onclick=function(){S.mode="original";render();setStatus("Reply ikkada: Record voice tap chey, consent tick chey, Preview, Approve & Send.");
+  var rec=document.querySelector(".op-row .op-pill:last-child");if(rec)rec.scrollIntoView({behavior:"smooth",block:"center"});};
+ rbtns.appendChild(rv);
+ var rp=el("button","op-send","▶ Preview reply");rp.type="button";rp.onclick=preview;rbtns.appendChild(rp);
+ var ra=el("button","op-approve","✅ Approve & Send reply — "+targetName());ra.type="button";ra.disabled=!S.previewed;ra.onclick=send;rbtns.appendChild(ra);
+ rh.appendChild(rbtns);voice.appendChild(rh);aside.appendChild(voice);
  var each=el("div","op-each");
  each.appendChild(el("div",null,""));each.firstChild.appendChild(el("span",null,"Whole Family ki pampithe?"));each.firstChild.appendChild(el("b",null,"Okka message → "+peopleList().length+" members"));
  peopleList().forEach(function(p){var d=el("div");d.appendChild(el("span",null,p.name));d.appendChild(el("b",null,p.sub||"Vaalla bhasha"));each.appendChild(d);});
- aside.appendChild(each);grid.appendChild(aside);
+ aside.appendChild(each);mainrow.appendChild(aside);grid.appendChild(mainrow);
  root.appendChild(historySection(root,elder));
  var ask=el("div","op-ask");
  ask.appendChild(el("div","op-eyebrow","SEARCH CHEYYATANIKI TIME LEDU"));
@@ -18654,6 +18704,7 @@ function build(root){
  var wb=el("button",null,"❤️ Waiting for me");wb.type="button";wb.onclick=waiting;arow.appendChild(wb);
  ask.appendChild(arow);
  if(S.result)ask.appendChild(el("div","op-result",S.result));
+ ask.appendChild(momentTrio(root,elder));
  root.appendChild(ask);
  if(elder){
   var galWrap=el("div");galWrap.appendChild(el("h3",null,"🌸 Memories that make you smile"));
@@ -18677,6 +18728,50 @@ function build(root){
  root.appendChild(prods);
 }
 
+function momentNow(){var items=(S.history&&S.history.length?S.history:sampleHistory()).slice().reverse();
+ var q=(S.ask||S.histQuery||"").trim().toLowerCase();
+ if(q){var hit=items.filter(function(m){var hay=((m.sender||"")+" "+(m.body||"")+" "+(m.transcript||"")).toLowerCase();
+  return q.split(/\s+/).some(function(w){return w.length>2&&hay.indexOf(w)>=0;});});if(hit.length)return hit[0];}
+ var voice=items.filter(function(m){return m.kind==="voice";});
+ if(!S.whole){var mine=voice.filter(function(m){return m.sender===S.target.name;});if(mine.length)return mine[0];}
+ return voice[0]||items[0]||null;}
+function playMoment(m){if(m&&m.audio_url&&tok()){fetch(API+m.audio_url,{headers:headers(false)}).then(function(r){return r.blob();}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(){setStatus("Voice ippudu play avvaledu — malli try chey.");});}
+ else setStatus("Sample moment — real family voice ikkada play avuthundi.");}
+function momentTrio(root,elder){var trio=el("div","op-moment-trio");trio.setAttribute("aria-label","Moment nee mundu");
+ var c1=el("div","op-moment-now");c1.appendChild(el("h4",null,"🎙️ Sagam gurthunna chaalu"));
+ c1.appendChild(el("p","quote","“Aa… Sunday… Amma edo cheppindi…”"));
+ c1.appendChild(el("p",null,"Type cheyyakkarledu. Matladu, leda oka photo / feeling cheppu. Anvi thread complete chestundi."));
+ trio.appendChild(c1);
+ var m=momentNow();var c2=el("div","op-moment-now featured");
+ c2.appendChild(el("h4",null,"✦ Moment nee mundu"));
+ if(m){var person=peopleList().filter(function(p){return p.name===m.sender;})[0];
+  var row=el("div","op-now-row");var im=el("img");im.src=(person&&person.img)||S.momentImg||"images/img-03.webp";im.alt=m.sender||"Family";row.appendChild(im);
+  var pb=el("button","op-now-play","▶");pb.type="button";pb.setAttribute("aria-label","Play this moment");pb.onclick=function(){playMoment(m);};row.appendChild(pb);
+  var tx=el("div");tx.appendChild(el("b",null,(m.sender||"Family")+(m.kind==="voice"?" original voice":" message")));
+  tx.appendChild(el("p",null,m.when||(m.created_at?new Date(m.created_at).toLocaleString():"Ippude")));row.appendChild(tx);c2.appendChild(row);
+  c2.appendChild(el("p",null,"“"+(m.transcript||m.body||"Ee moment nee kosam ikkade undi ❤️")+"”"));
+  if(m.demo)c2.appendChild(el("p",null,"Sample moment — real family history vachaka nee nijamaina moment ikkade dynamic ga kanipistundi."));
+  var acts=el("div","op-now-acts");
+  var jump=el("button",null,"Jump to message ✦");jump.type="button";
+  jump.onclick=function(){S.histQuery=m.sender||"";render();setTimeout(function(){var hs=document.querySelectorAll(".op-history");var t=hs[elder&&hs[1]?1:0]||hs[0];if(t)t.scrollIntoView({behavior:"smooth",block:"start"});},80);};
+  acts.appendChild(jump);
+  var save=el("button",null,"🌸 Save to gallery");save.type="button";
+  save.onclick=function(){if(m.demo||!tok()){setStatus("Sample moment — real family lo ee moment ni gallery memory ga save cheyyochu.");return;}
+   call("/family-ai/memories",{method:"POST",json:{message_id:m.id}}).then(function(){setStatus("🌸 Moment gallery memory ga save ayyindi.");}).catch(function(e){setStatus(e.message);});};
+  acts.appendChild(save);
+  var repb=el("button","op-now-reply","↩ Reply ikkada");repb.type="button";
+  repb.onclick=function(){if(m.sender&&!S.whole){var pp=peopleList().filter(function(p){return p.name===m.sender;})[0];if(pp&&String(pp.id).indexOf("demo-")!==0)S.target=pp;}
+   render();setTimeout(function(){var t=document.querySelector((elder?".op-elder ":"")+".op-reply-text")||document.querySelector(".op-reply-text");
+    if(t){t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){t.focus();},350);}},80);
+   setStatus((m.sender||targetName())+" ki reply ikkade — type chey leda voice tho reply chey, Preview, Approve.");};
+  acts.appendChild(repb);c2.appendChild(acts);
+ }else c2.appendChild(el("p",null,"Inka moments levu — first voice vachaka Anvi daanni ikkade nee mundu peduthundi."));
+ trio.appendChild(c2);
+ var c3=el("div","op-moment-now");c3.appendChild(el("h4",null,"❤️ Waiting for you"+(S.me&&S.me.name?", "+S.me.name:"")));
+ c3.appendChild(el("p",null,"Reply kosam waiting unna moments Anvi right time ki gentle ga techistundi. Nuvvu vethakalsina pani ledu — spam ledu, guilt ledu."));
+ var wb2=el("button",null,"❤️ Waiting chupinchu");wb2.type="button";wb2.className="op-pill";wb2.onclick=waiting;c3.appendChild(wb2);
+ c3.appendChild(el("p",null,"Private chats private gane. Nuvvu part aina moments matrame."));
+ trio.appendChild(c3);return trio;}
 function sampleHistory(){return [
  {id:"s1",sender:"Amma",kind:"voice",body:"🌸 Moment: Sunday intlo andaram kalisi",transcript:"Sunday intiki ra, nee kosam special ga chestanu ❤️",when:"Today · sample moment",demo:true},
  {id:"s2",sender:"Sai",kind:"text",body:"Amma, Sunday vastanu. Thatha ki kuda cheppu ❤️",when:"Today · sample moment",demo:true},
