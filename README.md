@@ -16,6 +16,13 @@
   <img alt="Status" src="https://img.shields.io/badge/Status-Main%20build-blue" />
 </p>
 
+## 60-second judge path (no key needed)
+1. Open the live link → Enter Anvaya → Enter home.
+2. Hear a voice from Amma, see transcript + translation, reply by text or voice.
+3. Open Elder Mode: one big Play, one big Reply.
+4. Family Circle shows Saaras/Mayura/Bulbul inside the message composer; Anvi replies in voice.
+Free Preview is a labelled sample family; real AI/family needs Unlock AI with your own key or joining a real family.
+
 ## The emotion
 
 Families do not lose connection in one day. Calls become routine, stories
