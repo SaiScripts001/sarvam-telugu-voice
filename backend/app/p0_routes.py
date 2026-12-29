@@ -99,9 +99,9 @@ async def send(request: Request, recipient_id:str=Form(""), kind:str=Form(...),
     except p0.P0Error as e: return _err(e)
 
 @router.get("/circle")
-def circle(request: Request, limit:int=200, before:str=""):
+def circle(request: Request, limit:int=200, before:str="", peek:int=0):
     try:
-        msgs=p0.circle_history(_member(request),limit,before)
+        msgs=p0.circle_history(_member(request),limit,before,peek=bool(peek))
         return {"messages":msgs,"scope":"circle","demo":False,**p0.circle_history.page}
     except p0.P0Error as e: return _err(e)
 
@@ -134,9 +134,9 @@ def inbox(request: Request, limit:int=200, before:str=""):
     except p0.P0Error as e: return _err(e)
 
 @router.get("/conversations/{other_id}")
-def history(other_id:str, request: Request, limit:int=200, before:str=""):
+def history(other_id:str, request: Request, limit:int=200, before:str="", peek:int=0):
     try:
-        msgs=p0.history(_member(request),other_id,limit,before)
+        msgs=p0.history(_member(request),other_id,limit,before,peek=bool(peek))
         return {"messages":msgs,"demo":False,**p0.history.page}
     except p0.P0Error as e: return _err(e)
 
@@ -184,7 +184,7 @@ async def speak(mid:str, request: Request):
         text=str(b.get("text") or row["translation"] or row["transcript"] or row["body"] or "")
         lang=str(b.get("language_code") or row["translation_language"] or row["language_code"] or "en-IN")
         if not text: raise p0.P0Error(422,"Words needed first","There are no words to read aloud yet.")
-        audio=read_aloud_with_bulbul(text,lang,api_key=_key(request))
+        audio=read_aloud_with_bulbul(text,lang,api_key=_key(request),voice=(str(b["voice"]) if b.get("voice") in ("male","female") else None))
         return Response(content=audio,media_type="audio/wav",headers={"X-Anvaya-Generated":"true","Cache-Control":"private, no-store"})
     except p0.P0Error as e: return _err(e)
     except SarvamLanguageUnsupported:

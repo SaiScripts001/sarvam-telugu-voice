@@ -30,7 +30,7 @@ async def preview(r:Request):
 @router.post("/text-to-voice",status_code=201)
 async def ttv(r:Request):
  b=await _b(r)
- try:return master.text_to_voice(_m(r),str(b.get("recipient_id") or ""),str(b.get("text") or ""),str(b.get("language") or "en-IN"),str(b.get("scope") or "direct"),_key(r),b.get("client_id"))
+ try:return master.text_to_voice(_m(r),str(b.get("recipient_id") or ""),str(b.get("text") or ""),str(b.get("language") or "en-IN"),str(b.get("scope") or "direct"),_key(r),b.get("client_id"),voice=(str(b["voice"]) if b.get("voice") else None),reply_to=(str(b["reply_to"]) if b.get("reply_to") else None))
  except p0.P0Error as e:return _err(e)
 @router.post("/connect")
 async def connect(r:Request):
