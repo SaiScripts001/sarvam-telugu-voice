@@ -17043,5 +17043,282 @@ document.addEventListener("click",function(e){
  if(e.target.closest&&e.target.closest("#masterNotifBtn"))setTimeout(load,60);});
 })();
 </script><!--/LIVING-NOTIFICATIONS-->
-<script>/*ANVI-CONTEXTUAL*/window.AnvayaContextual={ask:async function(type,id,intent){var api=(window.ANVAYA_API||'');var t=localStorage.getItem('anvaya-p0-token')||'';var r=await fetch(api+'/anvi/context',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({context_type:type,context_id:id,intent:intent||'explain'})});return r.json();}};</script></body>
+<script>/*ANVI-CONTEXTUAL*/window.AnvayaContextual={ask:async function(type,id,intent){var api=(window.ANVAYA_API||'');var t=localStorage.getItem('anvaya-p0-token')||'';var r=await fetch(api+'/anvi/context',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({context_type:type,context_id:id,intent:intent||'explain'})});return r.json();}};</script><!-- MAIN-GLASS-ORBIT: glass side panels, visible family background, unified interactive calendar/activity/timeline/personalisation card. Preserves all existing controls/handlers; only regroups ecoPanel nodes. -->
+<style>
+/* --- background: family photo a little more visible, still readable --- */
+.wsh{background-image:radial-gradient(90% 65% at 85% -5%,rgba(255,214,150,.34),transparent 60%),linear-gradient(165deg,rgba(247,244,239,.60),rgba(247,236,214,.48) 55%,rgba(220,232,214,.56)),var(--anvaya-main-bg)!important;background-size:cover!important;background-position:center!important}
+body.evening .wsh{background-image:radial-gradient(90% 65% at 85% -5%,rgba(255,190,110,.20),transparent 60%),linear-gradient(165deg,rgba(30,25,21,.66),rgba(44,33,24,.57) 55%,rgba(23,51,49,.64)),var(--anvaya-main-bg)!important;background-size:cover!important;background-position:center!important;color:#f7ead2}
+body.evening .wsh{color-scheme:dark}
+/* ambient drifting light (calm, premium) */
+.wsh{isolation:isolate}
+.wsh::before{content:"";position:absolute;inset:-12%;z-index:0;pointer-events:none;
+ background:radial-gradient(34% 26% at 18% 12%,rgba(255,205,130,.34),transparent 70%),radial-gradient(30% 24% at 88% 78%,rgba(140,190,170,.26),transparent 70%),radial-gradient(22% 18% at 62% 30%,rgba(255,170,120,.20),transparent 70%);
+ animation:mgDrift 26s ease-in-out infinite alternate}
+body.evening .wsh::before{background:radial-gradient(34% 26% at 18% 12%,rgba(255,180,90,.26),transparent 70%),radial-gradient(30% 24% at 88% 78%,rgba(70,150,140,.22),transparent 70%),radial-gradient(22% 18% at 62% 30%,rgba(255,140,90,.16),transparent 70%)}
+@keyframes mgDrift{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1.2%,0) scale(1.06)}}
+.wsh-nav,.wsh-main,.wsh-context{position:relative;z-index:1}
+/* --- glass side panels --- */
+.wsh-nav,.wsh-context{background:linear-gradient(165deg,rgba(255,251,242,.52),rgba(250,240,220,.38) 55%,rgba(233,240,226,.44))!important;
+ -webkit-backdrop-filter:blur(22px) saturate(1.55);backdrop-filter:blur(22px) saturate(1.55);
+ border-color:rgba(184,146,90,.34)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset -1px 0 0 rgba(255,255,255,.25),0 24px 50px -34px rgba(60,38,14,.55)}
+body.evening .wsh-nav,body.evening .wsh-context{background:linear-gradient(165deg,rgba(52,40,28,.46),rgba(38,29,20,.36) 55%,rgba(24,44,42,.40))!important;
+ border-color:rgba(216,178,116,.30)!important;box-shadow:inset 0 1px 0 rgba(255,230,190,.22),inset -1px 0 0 rgba(255,230,190,.10),0 24px 50px -30px rgba(0,0,0,.75)}
+.wsh-menu button,.wsh-nav-bottom>button{border-radius:16px;transition:background .3s ease,transform .3s cubic-bezier(.22,.8,.24,1),box-shadow .3s ease}
+.wsh-menu button:hover,.wsh-nav-bottom>button:hover{background:linear-gradient(120deg,rgba(255,255,255,.55),rgba(255,240,214,.35))!important;transform:translateX(3px);box-shadow:0 10px 22px -16px rgba(93,64,28,.65)}
+body.evening .wsh-menu button:hover,body.evening .wsh-nav-bottom>button:hover{background:linear-gradient(120deg,rgba(255,226,180,.16),rgba(255,226,180,.07))!important}
+.wsh-menu button[aria-current="page"]{background:linear-gradient(120deg,#e9b558,#d99a35 60%,#c9852a)!important;color:#2e1f0e!important;border-color:rgba(255,235,200,.7)!important;box-shadow:0 14px 28px -16px rgba(180,120,40,.85),inset 0 1px 0 rgba(255,255,255,.7)}
+/* --- glass main cards --- */
+.wsh-hero-card,.wsh-card,.wsh-main .card,.wsh-main section[id$="Panel"]{
+ background:linear-gradient(160deg,rgba(255,253,248,.66),rgba(250,243,230,.50) 60%,rgba(238,244,231,.54))!important;
+ -webkit-backdrop-filter:blur(18px) saturate(1.45);backdrop-filter:blur(18px) saturate(1.45);
+ border:1px solid rgba(184,146,90,.34)!important;border-radius:28px!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 26px 52px -34px rgba(60,38,14,.6)!important}
+body.evening .wsh-hero-card,body.evening .wsh-card,body.evening .wsh-main .card,body.evening .wsh-main section[id$="Panel"]{
+ background:linear-gradient(160deg,rgba(58,45,32,.50),rgba(42,32,22,.42) 60%,rgba(26,46,44,.46))!important;
+ border-color:rgba(216,178,116,.30)!important;
+ box-shadow:inset 0 1px 0 rgba(255,230,190,.20),0 26px 52px -30px rgba(0,0,0,.8)!important}
+/* ============ Unified Family Orbit card ============ */
+#ecoPanel{position:relative;overflow:hidden;margin:18px auto!important;padding:0!important;max-width:880px;
+ transform-style:preserve-3d;will-change:transform;transition:transform .5s cubic-bezier(.22,.8,.24,1)}
+#ecoPanel::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;
+ background:radial-gradient(420px circle at var(--mx,78%) var(--my,8%),rgba(255,205,130,.34),transparent 65%)}
+body.evening #ecoPanel::before{background:radial-gradient(420px circle at var(--mx,78%) var(--my,8%),rgba(255,190,110,.26),transparent 65%)}
+#ecoPanel::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.16) 48%,transparent 62%);
+ background-size:260% 100%;background-position:120% 0;animation:mgSheen 9s ease-in-out infinite}
+@keyframes mgSheen{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
+.orbit-head{position:relative;display:flex;gap:18px;align-items:center;justify-content:space-between;padding:24px 26px 6px}
+.orbit-kicker{letter-spacing:.30em;text-transform:uppercase;font-size:12px;font-weight:800;color:#b07d2e;margin:0}
+body.evening .orbit-kicker{color:#e3b96f}
+.orbit-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,3.6vw,38px);line-height:1.12;margin:4px 0 6px}
+.orbit-sub{margin:0;opacity:.82;line-height:1.55;max-width:52ch}
+.orbit-date{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:700;
+ background:rgba(255,255,255,.42);border:1px solid rgba(184,146,90,.45);backdrop-filter:blur(8px)}
+body.evening .orbit-date{background:rgba(255,230,190,.12)}
+/* orbit visual */
+.orbit-visual{position:relative;flex:none;width:148px;height:148px}
+.orbit-ring{position:absolute;inset:8px;border-radius:50%;border:1.5px dashed rgba(184,146,90,.65);animation:mgSpin 46s linear infinite}
+.orbit-ring.r2{inset:30px;border-style:solid;border-color:rgba(110,115,91,.40);animation:mgSpinRev 34s linear infinite}
+@keyframes mgSpin{to{transform:rotate(360deg)}}@keyframes mgSpinRev{to{transform:rotate(-360deg)}}
+.orbit-core{position:absolute;inset:0;display:grid;place-items:center;font-size:42px;
+ filter:drop-shadow(0 0 18px rgba(255,190,90,.85));animation:mgGlow 3.4s ease-in-out infinite}
+@keyframes mgGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.orbit-node{position:absolute;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;cursor:pointer;
+ border:1px solid rgba(184,146,90,.55);background:rgba(255,251,242,.78);backdrop-filter:blur(10px);
+ box-shadow:0 12px 24px -14px rgba(60,38,14,.7);transition:transform .35s cubic-bezier(.22,.8,.24,1),box-shadow .35s,background .35s}
+body.evening .orbit-node{background:rgba(58,45,32,.82)}
+.orbit-node:hover{transform:scale(1.12)}
+body.evening #ecoPanel .orbit-node[aria-selected="true"],#ecoPanel .orbit-node[aria-selected="true"]{background:linear-gradient(140deg,#f0c068,#d99a35);transform:scale(1.18);
+ box-shadow:0 0 0 6px rgba(233,181,88,.28),0 16px 30px -14px rgba(180,120,40,.9)}
+.orbit-node.n0{top:-4px;left:50%;margin-left:-23px}.orbit-node.n1{right:-4px;top:50%;margin-top:-23px}
+.orbit-node.n2{bottom:-4px;left:50%;margin-left:-23px}.orbit-node.n3{left:-4px;top:50%;margin-top:-23px}
+/* tabs */
+.orbit-tabs{position:relative;display:flex;gap:6px;margin:14px 22px 0;padding:6px;border-radius:999px;overflow-x:auto;scrollbar-width:none;
+ background:rgba(255,255,255,.34);border:1px solid rgba(184,146,90,.38);backdrop-filter:blur(12px)}
+body.evening .orbit-tabs{background:rgba(20,15,10,.34)}
+.orbit-tabs::-webkit-scrollbar{display:none}
+.orbit-tab{flex:1 0 auto;font:inherit;font-weight:700;cursor:pointer;color:inherit;border:0;background:transparent;
+ padding:12px 16px;min-height:50px;border-radius:999px;white-space:nowrap;
+ transition:background .35s ease,color .35s,transform .35s cubic-bezier(.22,.8,.24,1),box-shadow .35s}
+.orbit-tab:hover{transform:translateY(-1px)}
+body.evening #ecoPanel .orbit-tab[aria-selected="true"],#ecoPanel .orbit-tab[aria-selected="true"]{background:linear-gradient(120deg,#eeb95e,#d99a35);color:#2e1f0e;
+ box-shadow:0 14px 26px -16px rgba(180,120,40,.9),inset 0 1px 0 rgba(255,255,255,.75)}
+.orbit-thread{position:relative;height:2px;margin:14px 34px 0;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(184,146,90,.55),transparent)}
+.orbit-thread i{position:absolute;top:50%;left:calc(12.5% + var(--orbit-i,0)*25%);width:13px;height:13px;border-radius:50%;
+ transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#ffe9bb,#d99a35 70%);
+ box-shadow:0 0 0 5px rgba(233,181,88,.25),0 0 18px rgba(255,190,90,.8);transition:left .5s cubic-bezier(.22,.8,.24,1)}
+.orbit-status{position:relative;margin:12px 26px 0;padding:10px 16px;border-radius:16px;line-height:1.5;
+ background:rgba(255,255,255,.34);border:1px dashed rgba(184,146,90,.5)}
+body.evening .orbit-status{background:rgba(20,15,10,.30)}
+.orbit-pane{position:relative;padding:18px 26px 26px}
+.orbit-pane[hidden]{display:none}
+.orbit-pane.orbit-active{animation:mgPane .5s cubic-bezier(.22,.8,.24,1)}
+@keyframes mgPane{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
+.orbit-intro{margin:0 0 16px;opacity:.85;line-height:1.55}
+.orbit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.orbit-grid .orbit-full{grid-column:1/-1}
+.orbit-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#ecoPanel input[type="text"],#ecoPanel input:not([type]),#ecoPanel input[type="date"],#ecoPanel select{
+ font:inherit;color:inherit;width:100%;min-height:54px;padding:13px 16px;border-radius:16px;
+ background:rgba(255,253,248,.62);border:1.5px solid rgba(184,146,90,.45);backdrop-filter:blur(8px);
+ transition:border-color .25s,box-shadow .25s,background .25s}
+body.evening #ecoPanel input,body.evening #ecoPanel select{background:rgba(22,17,12,.55)}
+#ecoPanel input:focus,#ecoPanel select:focus{outline:none;border-color:#d99a35;box-shadow:0 0 0 4px rgba(233,181,88,.30)}
+#ecoPanel label{display:flex;gap:10px;align-items:center;line-height:1.45;cursor:pointer;
+ padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.30);border:1px solid rgba(184,146,90,.35)}
+body.evening #ecoPanel label{background:rgba(20,15,10,.28)}
+#ecoPanel input[type="checkbox"]{width:22px;height:22px;accent-color:#c9852a;flex:none}
+.eco-members{display:flex;flex-wrap:wrap;gap:10px}
+.eco-members:empty{display:none}
+.orbit-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#ecoPanel button{font:inherit;font-weight:700;cursor:pointer;color:inherit;min-height:50px;padding:11px 20px;border-radius:999px;
+ border:1.5px solid rgba(184,146,90,.55);background:rgba(255,251,242,.55);backdrop-filter:blur(8px);
+ transition:transform .3s cubic-bezier(.22,.8,.24,1),box-shadow .3s,background .3s}
+body.evening #ecoPanel button{background:rgba(58,45,32,.55)}
+#ecoPanel button:hover{transform:translateY(-2px);box-shadow:0 14px 26px -18px rgba(60,38,14,.8)}
+#ecoPanel button:active{transform:translateY(0) scale(.98)}
+#ecoPanel .eco-add,#ecoPanel .eco-act-load,#ecoPanel .eco-mem-load,body.evening #ecoPanel .eco-add,body.evening #ecoPanel .eco-act-load,body.evening #ecoPanel .eco-mem-load{
+ background:linear-gradient(120deg,#eeb95e,#d99a35);color:#2e1f0e;border-color:rgba(255,235,200,.7);
+ box-shadow:0 16px 30px -18px rgba(180,120,40,.95),inset 0 1px 0 rgba(255,255,255,.75)}
+#ecoPanel button:disabled{opacity:.45;cursor:default;transform:none}
+.eco-events,.eco-activity,.eco-timeline{margin-top:16px;display:grid;gap:10px}
+.eco-events>div,.eco-activity>p,.eco-timeline>p{margin:0;padding:14px 18px!important;border-radius:18px;line-height:1.55;
+ background:rgba(255,255,255,.36);border:1px solid rgba(184,146,90,.34)!important;border-left:4px solid #d99a35!important;
+ backdrop-filter:blur(8px);animation:mgPane .45s cubic-bezier(.22,.8,.24,1)}
+body.evening .eco-events>div,body.evening .eco-activity>p,body.evening .eco-timeline>p{background:rgba(20,15,10,.32)}
+.eco-events>div button{margin:8px 8px 0 0;min-height:44px;padding:8px 16px}
+.eco-timeline>strong{display:inline-block;justify-self:start;padding:5px 14px;border-radius:999px;
+ background:linear-gradient(120deg,rgba(238,185,94,.85),rgba(217,154,53,.85));color:#2e1f0e}
+.orbit-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.orbit-chips span{padding:8px 15px;border-radius:999px;font-weight:700;font-size:14px;
+ background:rgba(110,115,91,.18);border:1px solid rgba(110,115,91,.45)}
+.eco-pers-note{line-height:1.6;opacity:.85}
+/* reveal */
+#ecoPanel.orbit-card{opacity:0;translate:0 22px}
+#ecoPanel.orbit-card.orbit-in{opacity:1;translate:0 0;transition:opacity .65s ease,translate .65s cubic-bezier(.22,.8,.24,1),transform .5s cubic-bezier(.22,.8,.24,1)}
+@media(max-width:760px){
+ .orbit-head{padding:20px 18px 2px}.orbit-visual{width:104px;height:104px}.orbit-core{font-size:30px}
+ .orbit-node{width:38px;height:38px;font-size:16px}
+ .orbit-node.n0,.orbit-node.n2{margin-left:-19px}.orbit-node.n1,.orbit-node.n3{margin-top:-19px}
+ .orbit-tabs{margin:12px 14px 0}.orbit-pane{padding:16px 18px 22px}.orbit-status{margin:12px 18px 0}
+ .orbit-grid{grid-template-columns:1fr}.orbit-thread{margin:12px 24px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ .wsh::before,#ecoPanel::after,.orbit-ring,.orbit-core{animation:none!important}
+ #ecoPanel.orbit-card{opacity:1;translate:none;transition:none}.orbit-pane.orbit-active,.eco-events>div,.eco-activity>p,.eco-timeline>p{animation:none}
+ .orbit-thread i,.orbit-tab,.orbit-node{transition:none}
+}
+body.elder .wsh::before,body.elder #ecoPanel::after,body.elder .orbit-ring,body.elder .orbit-core{animation:none!important}
+body.elder #ecoPanel.orbit-card{opacity:1;translate:none;transition:none}
+body.elder .orbit-pane.orbit-active{animation:none}
+body.elder .wsh{background-image:linear-gradient(165deg,rgba(247,244,239,.88),rgba(247,236,214,.82)),var(--anvaya-main-bg)!important}
+body.elder.evening .wsh{background-image:linear-gradient(165deg,rgba(30,25,21,.90),rgba(44,33,24,.86)),var(--anvaya-main-bg)!important}
+</style>
+<script>
+(function(){
+"use strict";
+var TABS=[
+ {id:"calendar",icon:"📅",label:"Calendar",intro:"Choose a day that matters, and let the whole family feel it coming — gently, in time."},
+ {id:"activity",icon:"🌿",label:"Activity",intro:"Little movements from home — messages, experiences, memories and events, gathered gently in one place."},
+ {id:"timeline",icon:"📖",label:"Memory Timeline",intro:"Your family's story, month by month. Search a moment and step back into it."},
+ {id:"personal",icon:"🪔",label:"Anvi & You",intro:"Anvi personalises only with memories you approved. You stay in control — always."}
+];
+function el(tag,cls,text){var d=document.createElement(tag);if(cls)d.className=cls;if(text!=null)d.textContent=text;return d}
+function build(){
+ var p=document.getElementById("ecoPanel");
+ if(!p)return false;
+ if(p.dataset.orbitReady)return true;
+ var q=function(s){return p.querySelector(s)};
+ var status=q(".eco-status"),kind=q(".eco-kind"),title=q(".eco-title"),date=q(".eco-date"),
+  vis=q(".eco-vis"),members=q(".eco-members"),events=q(".eco-events"),
+  actType=q(".eco-act-type"),actLoad=q(".eco-act-load"),actMore=q(".eco-act-more"),activity=q(".eco-activity"),
+  memQ=q(".eco-mem-q"),memCat=q(".eco-mem-cat"),memLoad=q(".eco-mem-load"),memMore=q(".eco-mem-more"),timeline=q(".eco-timeline"),
+  pers=q(".eco-pers"),persNote=q(".eco-pers-note");
+ if(!status||!kind||!events||!activity||!timeline||!pers)return false;
+ /* labels wrapping yearly/confirm/pers checkboxes */
+ var labels=p.querySelectorAll("label"),yearlyL=null,confirmL=null,persL=null;
+ labels.forEach(function(l){
+  if(l.querySelector(".eco-yearly"))yearlyL=l;
+  if(l.querySelector(".eco-confirm"))confirmL=l;
+  if(l.querySelector(".eco-pers"))persL=l;});
+ var add=q(".eco-add"),refresh=q(".eco-refresh");
+ p.dataset.orbitReady="1";p.classList.add("orbit-card");p.removeAttribute("style");
+ /* header */
+ var head=el("div","orbit-head"),hText=el("div");
+ hText.appendChild(el("p","orbit-kicker","✦ One living circle"));
+ hText.appendChild(el("h3","orbit-title","Our Family Orbit"));
+ hText.appendChild(el("p","orbit-sub","Calendar, activity, memories and Anvi — not separate pages. One warm circle, turning around home."));
+ var dateChip=el("span","orbit-date","🗓 "+new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}));
+ hText.appendChild(dateChip);head.appendChild(hText);
+ var visual=el("div","orbit-visual");visual.setAttribute("aria-hidden","false");
+ visual.appendChild(el("div","orbit-ring"));visual.appendChild(el("div","orbit-ring r2"));
+ visual.appendChild(el("div","orbit-core","🪔"));
+ var nodes=TABS.map(function(t,i){
+  var b=el("button","orbit-node n"+i,t.icon);b.type="button";
+  b.setAttribute("aria-label",t.label);b.title=t.label;
+  b.addEventListener("click",function(){select(i,true)});visual.appendChild(b);return b;});
+ head.appendChild(visual);
+ /* tabs + thread + status */
+ var tabs=el("div","orbit-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Family Orbit sections");
+ var tabBtns=TABS.map(function(t,i){
+  var b=el("button","orbit-tab",t.icon+"  "+t.label);b.type="button";b.id="orbit-tab-"+t.id;
+  b.setAttribute("role","tab");b.setAttribute("aria-controls","orbit-pane-"+t.id);
+  b.addEventListener("click",function(){select(i,true)});
+  b.addEventListener("keydown",function(e){
+   var n=null;
+   if(e.key==="ArrowRight")n=(i+1)%TABS.length;
+   if(e.key==="ArrowLeft")n=(i+TABS.length-1)%TABS.length;
+   if(n!=null){e.preventDefault();select(n,true);tabBtns[n].focus();}});
+  tabs.appendChild(b);return b;});
+ var thread=el("div","orbit-thread");thread.appendChild(el("i"));thread.setAttribute("aria-hidden","true");
+ status.classList.add("orbit-status");status.setAttribute("aria-live","polite");
+ /* panes: move existing controls (handlers preserved) */
+ var panes=TABS.map(function(t){
+  var s=el("section","orbit-pane");s.id="orbit-pane-"+t.id;
+  s.setAttribute("role","tabpanel");s.setAttribute("aria-labelledby","orbit-tab-"+t.id);
+  s.appendChild(el("p","orbit-intro",t.intro));return s;});
+ var grid=el("div","orbit-grid");
+ title.classList.add("orbit-full");title.removeAttribute("style");
+ [kind,date,title,vis,yearlyL,members,confirmL].forEach(function(n){if(n)grid.appendChild(n)});
+ members.classList.add("orbit-full");if(confirmL)confirmL.classList.add("orbit-full");
+ panes[0].appendChild(grid);
+ var actions=el("div","orbit-actions");actions.appendChild(add);actions.appendChild(refresh);
+ panes[0].appendChild(actions);panes[0].appendChild(events);
+ var actCtl=el("div","orbit-controls");actCtl.appendChild(actType);actCtl.appendChild(actLoad);actCtl.appendChild(actMore);
+ panes[1].appendChild(actCtl);panes[1].appendChild(activity);
+ var memCtl=el("div","orbit-controls");memQ.removeAttribute("style");
+ memCtl.appendChild(memQ);memCtl.appendChild(memCat);memCtl.appendChild(memLoad);memCtl.appendChild(memMore);
+ panes[2].appendChild(memCtl);panes[2].appendChild(timeline);
+ if(persL)panes[3].appendChild(persL);
+ if(persNote)panes[3].appendChild(persNote);
+ var chips=el("div","orbit-chips");
+ ["✓ Approved memories only","✓ You can switch it off anytime","✓ Nothing sent without you"].forEach(function(c){chips.appendChild(el("span",null,c))});
+ panes[3].appendChild(chips);
+ /* remove old separate headings, assemble one card */
+ p.querySelectorAll(":scope > h3").forEach(function(h){h.remove()});
+ p.appendChild(head);p.appendChild(tabs);p.appendChild(thread);p.appendChild(status);
+ panes.forEach(function(s){p.appendChild(s)});
+ var current=-1;
+ function select(i,announce){
+  if(i===current)return;current=i;
+  p.style.setProperty("--orbit-i",i);
+  tabBtns.forEach(function(b,j){b.setAttribute("aria-selected",String(j===i));b.tabIndex=j===i?0:-1});
+  nodes.forEach(function(b,j){b.setAttribute("aria-selected",String(j===i))});
+  panes.forEach(function(s,j){
+   s.hidden=j!==i;s.classList.toggle("orbit-active",j===i);});
+ }
+ select(0,false);
+ window.AnvayaOrbit={select:function(id){var i=TABS.findIndex(function(t){return t.id===id});if(i>=0)select(i,true)}};
+ /* spotlight + gentle tilt (fine pointer only, calm) */
+ var fine=window.matchMedia&&matchMedia("(pointer:fine)").matches;
+ var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(fine&&!calm){
+  var raf=0;
+  p.addEventListener("pointermove",function(e){
+   if(document.body.classList.contains("elder"))return;
+   if(raf)return;raf=requestAnimationFrame(function(){raf=0;
+    var r=p.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    p.style.setProperty("--mx",(x*100)+"%");p.style.setProperty("--my",(y*100)+"%");
+    p.style.transform="perspective(1400px) rotateX("+((0.5-y)*1.1).toFixed(2)+"deg) rotateY("+((x-0.5)*1.1).toFixed(2)+"deg)";
+   });});
+  p.addEventListener("pointerleave",function(){p.style.transform=""});
+ }
+ /* reveal on scroll into view */
+ if("IntersectionObserver" in window&&!calm){
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){
+   if(en.isIntersecting){p.classList.add("orbit-in");io.disconnect()}})},{threshold:.08});
+  io.observe(p);
+  setTimeout(function(){p.classList.add("orbit-in")},2500);
+ }else p.classList.add("orbit-in");
+ return true;
+}
+if(!build()){
+ var tries=0,iv=setInterval(function(){if(build()||++tries>50)clearInterval(iv)},100);
+ document.addEventListener("DOMContentLoaded",function(){build()});
+}
+})();
+</script>
+<!--/MAIN-GLASS-ORBIT-->
+</body>
 </html>
