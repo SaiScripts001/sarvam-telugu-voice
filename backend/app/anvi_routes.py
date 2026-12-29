@@ -28,6 +28,11 @@ async def ask(request:Request):
     b=await _body(request)
     try: return anvi.ask(_member(request),str(b.get("question") or ""),_key(request))
     except p0.P0Error as e: return _err(e)
+@router.post("/context")
+async def context(request:Request):
+    b=await _body(request)
+    try: return anvi.contextual(_member(request),str(b.get("context_type") or ""),str(b.get("context_id") or ""),str(b.get("intent") or "explain"),str(b.get("question") or ""),_key(request))
+    except p0.P0Error as e: return _err(e)
 @router.post("/draft")
 async def draft(request:Request):
     b=await _body(request)
