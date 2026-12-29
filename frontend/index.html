@@ -16804,5 +16804,5 @@ decorate();window.AnvayaGalleryStack={refresh:decorate};
 })();
 </script>
 <!-- /GALLERY-STACK -->
-</body>
+<script>/*ANVI-CONTEXTUAL*/window.AnvayaContextual={ask:async function(type,id,intent){var api=(window.ANVAYA_API||'');var t=localStorage.getItem('anvaya-p0-token')||'';var r=await fetch(api+'/anvi/context',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({context_type:type,context_id:id,intent:intent||'explain'})});return r.json();}};</script></body>
 </html>
