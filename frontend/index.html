@@ -4148,7 +4148,7 @@ footer .hand{font-size:22px;color:var(--honey-deep)}
       <section class="wd-view" data-wd-view="join" hidden aria-label="Enter Through an Invitation">
         <h2>Join with a code</h2>
         <label class="fx-label" for="wdJoinCode">Enter the invitation code</label>
-        <input type="text" id="wdJoinCode" autocomplete="off" autocapitalize="characters" placeholder="ANV-XXXXXX">
+        <input type="text" id="wdJoinCode" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX">
         <label class="fx-label" for="wdJoinName">Your name</label>
         <input type="text" id="wdJoinName" autocomplete="name" placeholder="e.g. Meera">
         <label class="fx-label" for="wdJoinRel">Relationship</label>
@@ -11398,7 +11398,7 @@ var API_BASE=(function(){
         return q.replace(/\/+$/,"");}}catch(e){}
   if(/^(127\.0\.0\.1|localhost|::1)$/.test(window.location.hostname))
     return "http://127.0.0.1:8000";
-  if(window.location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+  if(/\.github\.io$/.test(window.location.hostname))return "https://sarvam-telugu-voice.onrender.com";
   return "";
 })();
 function api(path,method,body){
@@ -11421,6 +11421,25 @@ function api(path,method,body){
     return d;
   }).catch(function(){return null;});
 }
+
+/* Real family (P0) wiring for the Door: create/invite/join hit the
+   backend so codes work on another device. Local demo is only a
+   fallback when the backend cannot be reached at all. */
+function p0call(path,body,token){
+  if(!API_BASE)return Promise.resolve(null);
+  var opts={method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body||{})};
+  if(token)opts.headers.Authorization="Bearer "+token;
+  var ctl=("AbortController" in window)?new AbortController():null;
+  if(ctl){opts.signal=ctl.signal;setTimeout(function(){ctl.abort();},20000);}
+  return fetch(API_BASE+path,opts).then(function(r){
+    return r.json().catch(function(){return {};}).then(function(j){
+      return {ok:r.ok,data:j};});
+  }).catch(function(){return null;});
+}
+function p0SaveToken(tok){try{localStorage.setItem("anvaya-p0-token",tok);
+  localStorage.setItem("anvaya-p0-origin",API_BASE);}catch(e){}}
+function langCode(l){return (l||"en")+"-IN";}
 
 /* ================= PART 1: Family Door ================= */
 var door=$("#worldDoor"),shell=$("#worldShell"),reenter=$("#worldReenter");
@@ -11528,27 +11547,59 @@ function createHome(){
   var famName=($("#wdFamName").value||"").trim();
   var name=($("#wdCreatorName").value||"").trim();
   var status=$("#wdCreateStatus");
-  if(!famName||!name){status.textContent=T("Family name")+" · "+T("Your name");return;}
-  var fam={id:uid("fam"),name:famName,photo:photoData||"",demo:false,
-    members:[{id:uid("mem"),name:name,rel:$("#wdCreatorRel").value,
-      lang:$("#wdCreatorLang").value}]};
-  state.families.push(fam);setSession(fam.id,fam.members[0].id);
-  var inv=newInvitation(fam.id);
-  save();showDoorView("invite");renderInvite(inv);
-  if(window.AnvayaDoor3D)window.AnvayaDoor3D.celebrate();
-  $("#wdInviteReady").textContent=T("Your family home is ready.");
-  api("/world/families","POST",{name:famName,creator:{name:name,
-    relationship:fam.members[0].rel,language:fam.members[0].lang}}).then(function(d){
-    if(d&&(d.id||d.family_id)){fam.id=d.id||d.family_id;
-      if(state.session)state.session.familyId=fam.id;save();}
+  if(!famName||!name){status.textContent=T("Family name")+" \u00b7 "+T("Your name");return;}
+  var rel=$("#wdCreatorRel").value,lang=$("#wdCreatorLang").value;
+  function localCreate(){
+    var fam={id:uid("fam"),name:famName,photo:photoData||"",demo:false,
+      members:[{id:uid("mem"),name:name,rel:rel,lang:lang}]};
+    state.families.push(fam);setSession(fam.id,fam.members[0].id);
+    var inv=newInvitation(fam.id);
+    save();showDoorView("invite");renderInvite(inv);
+    if(window.AnvayaDoor3D)window.AnvayaDoor3D.celebrate();
+    $("#wdInviteReady").textContent=T("Your family home is ready.");
+  }
+  if(!API_BASE){localCreate();return;}
+  status.textContent=T("Creating your family home\u2026");
+  p0call("/p0/families",{family_name:famName,name:name,relationship:rel,
+    language_code:langCode(lang)}).then(function(res){
+    if(!res){localCreate();return;} /* backend unreachable: honest local demo */
+    if(!res.ok){status.textContent=(res.data.error&&res.data.error.message)||
+      T("Please try again.");return;}
+    var d=res.data;p0SaveToken(d.token);state.backend=true;
+    var fam={id:d.family.id,name:d.family.name,photo:photoData||"",demo:false,
+      members:[{id:d.member.id,name:d.member.name,rel:rel,lang:lang}]};
+    state.families.push(fam);setSession(fam.id,fam.members[0].id);save();
+    p0call("/p0/invitations",{},d.token).then(function(r2){
+      var inv;
+      if(r2&&r2.ok){inv={code:r2.data.code,familyId:fam.id,revoked:false,
+        invitationId:r2.data.invitation_id,
+        expiresAt:Date.parse(r2.data.expires_at)||Date.now()+3*864e5};}
+      else inv={code:"",familyId:fam.id,revoked:true,expiresAt:Date.now()};
+      state.invitations.push(inv);save();
+      showDoorView("invite");renderInvite(inv);
+      if(window.AnvayaDoor3D)window.AnvayaDoor3D.celebrate();
+      $("#wdInviteReady").textContent=T("Your family home is ready.");
+      if(!inv.code)$("#wdInviteStatus").textContent=
+        T("Invitation could not be created. Please try again.");
+    });
   });
 }
 function newInvitation(familyId){
   var inv={code:makeCode(),familyId:familyId,revoked:false,
     expiresAt:Date.now()+7*864e5};
   state.invitations.push(inv);save();
-  api("/world/invitations","POST",{family_id:familyId});
   return inv;
+}
+function requestInvitation(familyId,done){
+  var tok="";try{tok=localStorage.getItem("anvaya-p0-token")||"";}catch(e){}
+  if(!API_BASE||!tok){done(newInvitation(familyId));return;}
+  p0call("/p0/invitations",{},tok).then(function(res){
+    if(res&&res.ok){var inv={code:res.data.code,familyId:familyId,revoked:false,
+      invitationId:res.data.invitation_id,
+      expiresAt:Date.parse(res.data.expires_at)||Date.now()+3*864e5};
+      state.invitations.push(inv);save();done(inv);}
+    else done(newInvitation(familyId));
+  });
 }
 function inviteLink(inv){
   var base=window.location.href.split("#")[0].split("?")[0];
@@ -11622,7 +11673,9 @@ function revokeInvite(){
   if(!currentInvite)return;
   currentInvite.revoked=true;save();renderInvite(currentInvite);
   $("#wdInviteStatus").textContent=T("Invitation revoked.");
-  api("/world/invitations/"+encodeURIComponent(currentInvite.code)+"/revoke","POST",{});
+  var tok="";try{tok=localStorage.getItem("anvaya-p0-token")||"";}catch(e){}
+  if(currentInvite.invitationId&&tok)
+    p0call("/p0/invitations/"+encodeURIComponent(currentInvite.invitationId)+"/revoke",{},tok);
 }
 
 /* --- join --- */
@@ -11630,16 +11683,36 @@ function joinFamily(){
   var code=($("#wdJoinCode").value||"").trim().toUpperCase();
   var name=($("#wdJoinName").value||"").trim();
   var status=$("#wdJoinStatus");
-  var inv=state.invitations.filter(function(i){return i.code===code;})[0];
-  if(!inv){status.textContent=T("That code does not match an invitation on this device.");return;}
-  if(inv.revoked||inv.expiresAt<Date.now()){
-    status.textContent=T("This invitation has ended or was revoked.");return;}
   if(!name){status.textContent=T("Your name");return;}
-  var fam=family(inv.familyId);
-  var m={id:uid("mem"),name:name,rel:$("#wdJoinRel").value,lang:$("#wdJoinLang").value};
-  fam.members.push(m);setSession(fam.id,m.id);save();
-  api("/world/join","POST",{code:code,name:name,relationship:m.rel,language:m.lang});
-  transitionEnter(function(){enterShell("home");});
+  if(!code){status.textContent=T("Enter the invitation code");return;}
+  var rel=$("#wdJoinRel").value,lang=$("#wdJoinLang").value;
+  function localJoin(){
+    var inv=state.invitations.filter(function(i){return i.code===code;})[0];
+    if(!inv){status.textContent=T("That code does not match an invitation on this device.");return;}
+    if(inv.revoked||inv.expiresAt<Date.now()){
+      status.textContent=T("This invitation has ended or was revoked.");return;}
+    var fam=family(inv.familyId);
+    var m={id:uid("mem"),name:name,rel:rel,lang:lang};
+    fam.members.push(m);setSession(fam.id,m.id);save();
+    transitionEnter(function(){enterShell("home");});
+  }
+  if(!API_BASE||code==="ANV-DEMO01"){localJoin();return;}
+  status.textContent=T("Joining your family\u2026");
+  p0call("/p0/join",{code:code,name:name,relationship:rel,
+    language_code:langCode(lang)}).then(function(res){
+    if(!res){status.textContent=
+      T("Could not reach Anvaya. Check your connection and try again.");return;}
+    if(!res.ok){status.textContent=(res.data.error&&res.data.error.message)||
+      T("That invitation could not be used. Please ask your family for a new one.");return;}
+    var d=res.data;p0SaveToken(d.token);state.backend=true;
+    var fam=state.families.filter(function(f){return f.id===d.family.id;})[0];
+    if(!fam){fam={id:d.family.id,name:d.family.name,photo:"",demo:false,members:[]};
+      state.families.push(fam);}
+    if(!fam.members.some(function(m){return m.id===d.member.id;}))
+      fam.members.push({id:d.member.id,name:d.member.name,rel:rel,lang:lang});
+    setSession(fam.id,d.member.id);save();
+    transitionEnter(function(){enterShell("home");});
+  });
 }
 
 /* --- return / shared device --- */
@@ -11909,7 +11982,7 @@ function renderContext(){
     var inv=el("button","soft-btn",T("Invite your family"));inv.type="button";
     inv.addEventListener("click",function(){
       showDoor();showDoorView("invite");
-      renderInvite(newInvitation(myFamily().id));});
+      requestInvitation(myFamily().id,function(inv){renderInvite(inv);});});
     body.appendChild(inv);
   }
 }
@@ -15117,7 +15190,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
  if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
- if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 var token=localStorage.getItem("anvaya-p0-token")||"";
 if(token&&localStorage.getItem("anvaya-p0-origin")!==api)token="";
@@ -15291,7 +15364,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
  if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
- if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function still(){return reduced||document.body.classList.contains("elder");}
@@ -15354,7 +15427,7 @@ var labels={idle:"Here with you",greeting:"Namaste!",listening:"Listening…",th
  speaking:"Speaking…",happy:"Done — happy to help",curious:"Tell me more",comforting:"I'm here with you",
  working:"Working on it…",error:"Something went wrong — let's try again"};
 function setState(s){state=s;svgs.forEach(function(v){v.dataset.state=s;});stateEl.textContent=labels[s]||s;
- svgs.forEach(function(v){v.querySelector(".anvi-mouth").style.opacity=(s==="speaking"||s==="happy")?.85:0;});}
+ svgs.forEach(function(v){var m=v.querySelector(".anvi-mouth");if(m)m.style.opacity=(s==="speaking"||s==="happy")?.85:0;});}
 window.Anvi={setState:setState,getState:function(){return state;},
  states:["idle","greeting","listening","thinking","speaking","happy","curious","comforting","working","error"]};
 /* blinking */
@@ -15399,7 +15472,7 @@ function add(role,text){var e=log.querySelector(".anvi-empty");if(e)e.remove();
  log.scrollTop=log.scrollHeight;return d;}
 function speakMouth(on){clearInterval(speakTimer);if(!on||still())return;var open=false;
  speakTimer=setInterval(function(){open=!open;svgs.forEach(function(v){
-  v.querySelector(".anvi-mouth").setAttribute("d",open?"M91 107 q9 8 18 0 q-2 12-9 12 q-7 0-9-12z":"M92 110 q8 5 16 0");});},180);}
+  var m=v.querySelector(".anvi-mouth");if(m)m.setAttribute("d",open?"M91 107 q9 8 18 0 q-2 12-9 12 q-7 0-9-12z":"M92 110 q8 5 16 0");});},180);}
 async function ask(text){last=text;add("user",text);var out=add("assistant","");
  send.disabled=true;retry.hidden=true;setState("thinking");if(/amma|nanna|thatha|peddamma|family|message pampinch/i.test(text)&&localStorage.getItem("anvaya-p0-token")){try{var fr=await fetch(api+"/anvi/ask",{method:"POST",headers:headers(),body:JSON.stringify({question:text})});var fd=await fr.json();add("assistant",fd.message?(fd.member.name+": "+(fd.message.excerpt||"[voice message]")):(fd.answer||fd.note||"No accessible family message yet."));setState("happy");}catch(e){add("assistant","Family lookup needs the real family backend and your sign-in.");setState("error");}send.disabled=false;status.textContent="";return;}status.textContent="Anvi is thinking…";
  if(!api){setState("error");status.textContent="Backend not connected. Open with ?api= your backend URL.";
@@ -15420,7 +15493,7 @@ async function ask(text){last=text;add("user",text);var out=add("assistant","");
   speakMouth(false);setState("happy");status.textContent="Done.";
   setTimeout(function(){if(state==="happy")setState("idle");},2200);
  }catch(e){speakMouth(false);setState("error");
-  status.textContent="Anvi could not reply. Connect your own Sarvam key or try again.";
+  status.textContent=localStorage.getItem("anvaya-p0-token")?"Anvi could not reply. Please try again.":"Create or join your family first, then ask Anvi.";
   retry.hidden=false;if(!out.textContent)out.remove();}
  send.disabled=false;}
 send.onclick=function(){var t=input.value.trim();
@@ -15490,7 +15563,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
  if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
- if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 function tok(){var t=localStorage.getItem("anvaya-p0-token")||"";
  return localStorage.getItem("anvaya-p0-origin")===api?t:"";}
@@ -15598,7 +15671,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
  if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
- if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
 function call(path,json){var h={Authorization:"Bearer "+tok(),"Content-Type":"application/json"};
@@ -15652,7 +15725,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
  if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
- if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
 function call(path,opts){opts=opts||{};var h={Authorization:"Bearer "+tok()};
@@ -15739,7 +15812,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
  if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
- if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
 function call(path,method,json){var h={Authorization:"Bearer "+tok(),"Content-Type":"application/json"};
@@ -16351,7 +16424,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
  if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
- if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
 var me=null,members=[],scope="circle",otherId="",replyTo=null,rec=null,chunks=[],blob=null,recStart=0,lastClientId="",pendingFd=null,arrivalId=null;
@@ -16915,7 +16988,7 @@ var api=(function(){try{var q=new URLSearchParams(location.search).get("api");
  if(q&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(q))return q;
  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return "http://127.0.0.1:8000";
  if(q&&/^https:\/\/sarvam-telugu-voice\.onrender\.com$/.test(q.replace(/\/+$/,"")))return q.replace(/\/+$/,"");
- if(location.hostname==="saiscripts001.github.io")return "https://sarvam-telugu-voice.onrender.com";
+ if(/\.github\.io$/.test(location.hostname))return "https://sarvam-telugu-voice.onrender.com";
  return "";}catch(e){return "";}})();
 function tok(){return localStorage.getItem("anvaya-p0-origin")===api?(localStorage.getItem("anvaya-p0-token")||""):"";}
 function call(path,method,json){var h={Authorization:"Bearer "+tok(),"Content-Type":"application/json"};
