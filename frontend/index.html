@@ -18466,6 +18466,12 @@ body.evening .wsh-main section.op textarea.op-reply-text,body .op textarea.op-re
 .op-mainrow .op-lang{padding:8px 3px;min-width:0}.op-mainrow .op-lang b{font-size:15px}
 @media(max-width:900px){.op-mainrow{grid-template-columns:minmax(0,1fr)}.op-preview{position:static}.op-moment-trio{grid-template-columns:1fr}.op:not(.op-elder) .op-modes{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.op-mainrow{gap:12px}.op-reply-btns{grid-template-columns:1fr}.op-reply-text{font-size:17px;min-height:76px}.op-moment-now{padding:13px}.op-now-acts button{flex:1 1 42%}}
+.op-reply-ctx{background:linear-gradient(150deg,#fff3d6,#ffe3ec);border:2px solid #e8a13d;border-radius:16px;padding:11px 13px;margin:10px 0;color:#4a2c10!important}
+.op-reply-ctx b{display:block;font-size:16px;color:#4a2c10!important}
+.op-reply-ctx p{margin:4px 0;color:#6d4b2c!important;overflow-wrap:anywhere}
+.op-reply-ctx button{border:1px solid #d9ae72;background:#fff;color:#5b3512;border-radius:999px;padding:8px 13px;font-weight:900;cursor:pointer;min-height:42px}
+.op-quote{border-left:5px solid #e8a13d;background:#fff8ea;border-radius:10px;padding:8px 11px;margin:8px 0;color:#6d4b2c!important;overflow-wrap:anywhere}
+.op-elder .op-reply-ctx b{font-size:22px}.op-elder .op-reply-ctx p{font-size:19px}
 </style>
 <script id="one-place-js">
 (function(){"use strict";
@@ -18475,7 +18481,7 @@ var DEMO=[{id:"demo-amma",name:"Amma",sub:"Voice · Telugu",img:"images/img-02.w
 {id:"demo-thatha",name:"Thatha",sub:"Big Play · Reply",img:"images/img-05.webp",lang:"te-IN"},
 {id:"demo-meera",name:"Meera",sub:"Text + voice",img:"images/img-06.webp",lang:"en-IN"}];
 var S={members:null,me:null,target:{id:"demo-amma",name:"Amma",demo:true,lang:"te-IN"},whole:false,
- mode:"type-voice",lang:"te-IN",voice:"female",text:"",translated:"",previewed:false,blob:null,rec:null,chunks:[],recStart:0,consent:false,ask:"",result:"",status:"",history:null,histFilter:"all",histQuery:"",momentOn:false,momentTitle:"",momentImg:"images/img-03.webp"};
+ mode:"type-voice",lang:"te-IN",voice:"female",text:"",translated:"",previewed:false,blob:null,rec:null,chunks:[],recStart:0,consent:false,ask:"",result:"",status:"",history:null,histFilter:"all",histQuery:"",momentOn:false,momentTitle:"",momentImg:"images/img-03.webp",reply:null};
 try{S.lang=localStorage.getItem("anvaya-language")||"te-IN";S.voice=localStorage.getItem("anvaya-speaking-voice")||"female";}catch(e){}
 if(!LANGS.some(function(l){return l[0]===S.lang}))S.lang="te-IN";
 var roots=[];
@@ -18499,6 +18505,25 @@ function call(path,opts){opts=opts||{};opts.headers=Object.assign(headers(!!opts
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function langName(){var l=LANGS.find(function(x){return x[0]===S.lang});return l?l[1]:S.lang;}
 function targetName(){return S.whole?"Whole Family":S.target.name;}
+/* REPLY-SAME-THREAD: reply goes back to the exact place/thread the message came from */
+function replyThreadLabel(){if(!S.reply)return "";return S.reply.scope==="circle"?"👥 Whole Family thread lone":"💬 "+S.reply.sender+" personal thread lone";}
+function replyCtxEl(){if(!S.reply)return null;var d=el("div","op-reply-ctx");d.setAttribute("aria-label","Replying in the same thread");
+ d.appendChild(el("b",null,"↩ "+S.reply.sender+" message ke reply — "+replyThreadLabel()+" vellipothundi"));
+ d.appendChild(el("p",null,"“"+(S.reply.preview||"Voice message")+"” · Ekkada nunchi vachindo, akkadike reply. Vere chat ki velladu."));
+ var x=el("button",null,"✕ Kotta message ga pampu");x.type="button";
+ x.onclick=function(){S.reply=null;invalidate();render();setStatus("Reply cancel — kotta message ga pampochu.");};d.appendChild(x);return d;}
+function startReply(m,elder){if(!m)return;
+ var scope=m.scope||(S.whole?"circle":"direct");
+ var otherId=(S.me&&m.sender_id===S.me.id)?m.recipient_id:m.sender_id;
+ if(scope==="circle"){S.whole=true;}
+ else{S.whole=false;var pp=peopleList().filter(function(x){return x.id===otherId||x.name===m.sender;})[0];
+  if(pp){S.target=pp;if(pp.lang)S.lang=pp.lang;}}
+ S.reply={id:m.demo?null:m.id,sender:m.sender||targetName(),scope:scope,kind:m.kind,
+  preview:(m.transcript||m.body||"Voice message").slice(0,140)};
+ invalidate();render();loadHistory();
+ setStatus("↩ "+S.reply.sender+" ki reply — "+replyThreadLabel()+". Type chey leda voice, Preview, Approve.");
+ setTimeout(function(){var t=document.querySelector((elder?".op-elder ":"")+".op-reply-text")||document.querySelector(".op-reply-text");
+  if(t){t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){t.focus();},350);}},80);}
 function peopleList(){return S.members&&S.members.length?S.members:DEMO;}
 function groupNames(){return peopleList().map(function(p){return p.name;}).join(" · ");}
 function momentCaption(){return S.momentOn?("🌸 Moment: "+(S.momentTitle.trim()||"Mana family moment")):"";}
@@ -18520,7 +18545,7 @@ function personBtn(p,wide){var b=el("button","op-person"+(wide?" wide":"")+((!S.
  if(wide){var faces=el("div","op-group-faces");peopleList().forEach(function(m){var fi=el("img");fi.src=m.img;fi.alt=m.name;fi.title=m.name;faces.appendChild(fi);});d.appendChild(faces);
   d.appendChild(el("span","op-group-names",(S.members?"Real group · ":"Sample group · ")+peopleList().length+" members — evaru join ayithe valle ikkada kanipistaru"));}
  b.appendChild(d);
- b.onclick=function(){if(wide){S.whole=true;}else{S.whole=false;S.target=p;if(p.lang)S.lang=p.lang;}
+ b.onclick=function(){S.reply=null;if(wide){S.whole=true;}else{S.whole=false;S.target=p;if(p.lang)S.lang=p.lang;}
   invalidate();setStatus(wide?"Whole Family ki okka message — okkokkariki vaalla bhasha, vaalla format.":p.name+" ki pampistunnavu.");render();loadHistory();};
  return b;}
 function modeBtn(id,title,desc){var b=el("button","op-mode"+(S.mode===id?" sel":""));b.type="button";
@@ -18548,7 +18573,7 @@ function build(root){
   var b=el("button","op-mix-tog"+(((t[0]==="together")===!!S.whole)?" sel":""));b.type="button";
   b.setAttribute("aria-pressed",((t[0]==="together")===!!S.whole)?"true":"false");
   b.appendChild(el("b",null,t[1]));b.appendChild(el("span",null,t[2]));
-  b.onclick=function(){S.whole=(t[0]==="together");invalidate();render();loadHistory();};
+  b.onclick=function(){S.reply=null;S.whole=(t[0]==="together");invalidate();render();loadHistory();};
   tog.appendChild(b);});
  mix.appendChild(tog);
  var cards=el("div","op-mix-cards");
@@ -18601,6 +18626,7 @@ function build(root){
  comp.appendChild(el("h3",null,"Okka place. Anni jaruguthayi."));
  comp.appendChild(el("p","op-hint","Separate tools ledu. Separate pages ledu. Ikkade anni Sarvam products pani chestayi."));
  var lab=el("label","op-type-label","3 · ✍️ Ikkada nee message type chey");lab.htmlFor=elder?"opTextElder":"opText";comp.appendChild(lab);
+ var rcx=replyCtxEl();if(rcx)comp.appendChild(rcx);
  comp.appendChild(el("p","op-type-help","Tanglish / English / Telugu — edi aina type chey. Example: “Amma, Sunday intiki vastanu ❤️”"));
  var ta=el("textarea","op-text");ta.id=elder?"opTextElder":"opText";ta.maxLength=2000;ta.rows=elder?5:4;
  ta.placeholder="Ikkada type chey…  Amma, Sunday intiki vastanu ❤️";
@@ -18672,8 +18698,9 @@ function build(root){
  voice.appendChild(el("p","op-trans",(S.mode==="original"?"Nee original voice, as-is.":"AI-generated voice ani clear label, original kaadu.")+" Sender approve chesina tharuvatha matrame vellipothundi."+(S.lang==="ur-IN"?" Urdu ki Sarvam voice ledu — text + original voice / browser voice, honest ga label chestamu.":"")));
  voice.appendChild(el("p","op-trans",((S.me&&S.me.name)||"Nuvvu")+" nunchi · sender approve chesadu · "+(S.mode==="original"?"original voice, as-is":"AI-generated voice, original kaadu")+" · "+langName()));
  var rh=el("div","op-reply-here");rh.setAttribute("aria-label","Reply here");
- rh.appendChild(el("h4",null,"↩ Reply ikkada nunchi"));
- rh.appendChild(el("p",null,targetName()+" ki reply ikkade — type chey leda nee voice tho reply chey. Preview vini approve chesthene vellipothundi."));
+ rh.appendChild(el("h4",null,S.reply?("↩ "+S.reply.sender+" ki reply — ide thread lo"):"↩ Reply ikkada nunchi"));
+ var rcx2=replyCtxEl();if(rcx2)rh.appendChild(rcx2);
+ rh.appendChild(el("p",null,(S.reply?replyThreadLabel()+" reply vellipothundi — ekkada message vachindo akkadike. ":targetName()+" ki reply ikkade — ")+"type chey leda nee voice tho reply chey. Preview vini approve chesthene vellipothundi."));
  var rt=el("textarea","op-reply-text");rt.maxLength=2000;rt.rows=elder?4:3;rt.value=S.text;rt.lang=S.lang;rt.dir=S.lang==="ur-IN"?"rtl":"ltr";
  rt.placeholder="Reply ikkada type chey… ❤️";rt.setAttribute("aria-label","Reply here, type your reply");
  rt.oninput=function(){S.text=rt.value;invalidate();syncInputs(root);document.querySelectorAll(".op-approve").forEach(function(ap){ap.disabled=true;});};
@@ -18759,11 +18786,8 @@ function momentTrio(root,elder){var trio=el("div","op-moment-trio");trio.setAttr
   save.onclick=function(){if(m.demo||!tok()){setStatus("Sample moment — real family lo ee moment ni gallery memory ga save cheyyochu.");return;}
    call("/family-ai/memories",{method:"POST",json:{message_id:m.id}}).then(function(){setStatus("🌸 Moment gallery memory ga save ayyindi.");}).catch(function(e){setStatus(e.message);});};
   acts.appendChild(save);
-  var repb=el("button","op-now-reply","↩ Reply ikkada");repb.type="button";
-  repb.onclick=function(){if(m.sender&&!S.whole){var pp=peopleList().filter(function(p){return p.name===m.sender;})[0];if(pp&&String(pp.id).indexOf("demo-")!==0)S.target=pp;}
-   render();setTimeout(function(){var t=document.querySelector((elder?".op-elder ":"")+".op-reply-text")||document.querySelector(".op-reply-text");
-    if(t){t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){t.focus();},350);}},80);
-   setStatus((m.sender||targetName())+" ki reply ikkade — type chey leda voice tho reply chey, Preview, Approve.");};
+  var repb=el("button","op-now-reply","↩ Reply — ide thread lo");repb.type="button";
+  repb.onclick=function(){startReply(m,elder);};
   acts.appendChild(repb);c2.appendChild(acts);
  }else c2.appendChild(el("p",null,"Inka moments levu — first voice vachaka Anvi daanni ikkade nee mundu peduthundi."));
  trio.appendChild(c2);
@@ -18773,9 +18797,9 @@ function momentTrio(root,elder){var trio=el("div","op-moment-trio");trio.setAttr
  c3.appendChild(el("p",null,"Private chats private gane. Nuvvu part aina moments matrame."));
  trio.appendChild(c3);return trio;}
 function sampleHistory(){return [
- {id:"s1",sender:"Amma",kind:"voice",body:"🌸 Moment: Sunday intlo andaram kalisi",transcript:"Sunday intiki ra, nee kosam special ga chestanu ❤️",when:"Today · sample moment",demo:true},
- {id:"s2",sender:"Sai",kind:"text",body:"Amma, Sunday vastanu. Thatha ki kuda cheppu ❤️",when:"Today · sample moment",demo:true},
- {id:"s3",sender:"Thatha",kind:"voice",body:"",transcript:"Village story next time full ga cheptanu ra",when:"Yesterday · sample moment",demo:true}];}
+ {id:"s1",sender:"Amma",scope:"direct",kind:"voice",body:"🌸 Moment: Sunday intlo andaram kalisi",transcript:"Sunday intiki ra, nee kosam special ga chestanu ❤️",when:"Today · sample moment",demo:true},
+ {id:"s2",sender:"Sai",scope:"direct",kind:"text",body:"Amma, Sunday vastanu. Thatha ki kuda cheppu ❤️",when:"Today · sample moment",demo:true},
+ {id:"s3",sender:"Thatha",scope:"circle",kind:"voice",body:"",transcript:"Village story next time full ga cheptanu ra",when:"Yesterday · sample moment",demo:true}];}
 function histItems(){var items=S.history&&S.history.length?S.history:sampleHistory();
  var q=S.histQuery.trim().toLowerCase();
  return items.filter(function(m){
@@ -18794,6 +18818,7 @@ function flowEl(elder){
  steps.appendChild(el("span",S.previewed?"done":"","4 · ▶ Preview voice"));
  steps.appendChild(el("span","","5 · ✅ Approve & Send"));
  f.appendChild(steps);
+ var rcx3=replyCtxEl();if(rcx3)f.appendChild(rcx3);
  var ta=el("textarea","op-flow-text");ta.maxLength=2000;ta.rows=elder?4:3;
  ta.placeholder="Ikkada type chey…  Amma, Sunday intiki vastanu ❤️";
  ta.setAttribute("aria-label","Type your message here, then preview the voice");
@@ -18836,6 +18861,8 @@ function threadEl(){
   else if(m.body)card.appendChild(el("p","body",m.body));
   if(m.transcript)card.appendChild(el("p","body","📝 "+m.transcript));
   if(m.ai_generated)card.appendChild(el("span","op-moment-tag","AI-generated voice · Bulbul — original kaadu"));
+  if(m.reply_to_message)card.appendChild(el("p","op-quote","↩ Reply to: “"+((m.reply_to_message.transcript||m.reply_to_message.body||"Voice message"))+"” — ide thread lo"));
+  card.appendChild(el("p","op-quote",(m.scope==="circle"?"👥 Whole Family thread":"💬 Personal thread")+" · Reply chesthe ide thread lone vellipothundi"));
   var acts=el("div","op-acts acts");
   if(m.audio_url||m.demo){var pb=el("button",null,"▶ Play voice");pb.type="button";
    pb.onclick=function(){if(m.audio_url&&tok()){fetch(API+m.audio_url,{headers:headers(false)}).then(function(r){return r.blob();}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(){setStatus("Voice ippudu play avvaledu — malli try chey.");});}
@@ -18848,8 +18875,8 @@ function threadEl(){
   hb.onclick=function(){var txt=m.transcript||m.body||"";if(!txt)return;
    if(S.lang==="ur-IN"){browserSpeak(txt);return;}
    call("/speak",{method:"POST",json:{text:txt,language_code:S.lang}}).then(function(bl){new Audio(URL.createObjectURL(bl)).play().catch(function(){});}).catch(function(e){setStatus(e.message);});};acts.appendChild(hb);
-  var rb=el("button",null,"↩ Reply");rb.type="button";
-  rb.onclick=function(){var t=document.querySelector(".op-text");if(t){t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){t.focus();},350);}setStatus(targetName()+" ki reply — type chey, matladu, leda original voice pampu.");};acts.appendChild(rb);
+  var rb=el("button",null,"↩ Reply — ide thread lo");rb.type="button";
+  rb.onclick=function(){startReply(m,document.querySelector(".op-elder .op-history")&&card.closest(".op-elder"));};acts.appendChild(rb);
   card.appendChild(acts);th.appendChild(card);});
  return th;}
 function loadHistory(){
@@ -18858,7 +18885,7 @@ function loadHistory(){
  if(!S.whole&&String(S.target.id).indexOf("demo-")===0)return;
  call(path).then(function(j){
   var names={};peopleList().forEach(function(p){names[p.id]=p.name;});if(S.me)names[S.me.id]=S.me.name||"Nuvvu";
-  S.history=(j.messages||[]).map(function(m){return{id:m.id,sender:names[m.sender_id]||"Family",kind:m.kind,body:m.body||"",transcript:m.transcript||"",audio_url:m.audio_url,ai_generated:m.ai_generated,created_at:m.created_at};});
+  S.history=(j.messages||[]).map(function(m){return{id:m.id,sender:names[m.sender_id]||"Family",sender_id:m.sender_id,recipient_id:m.recipient_id,scope:m.scope||(S.whole?"circle":"direct"),kind:m.kind,body:m.body||"",transcript:m.transcript||"",audio_url:m.audio_url,ai_generated:m.ai_generated,reply_to:m.reply_to,reply_to_message:m.reply_to_message,created_at:m.created_at};});
   render();}).catch(function(){});}
 function needConsent(){if(S.consent)return false;setStatus("Mundu consent tick chey — “This is my voice to share.”");return true;}
 function toggleRecord(){
@@ -18927,19 +18954,19 @@ function send(){
  if(!tok()){setStatus("Free Preview sample — real ga pampali ante Door daggara nee real family create / join chey. Emi send avvaledu.");return;}
  if(!S.whole&&(!S.target.id||String(S.target.id).indexOf("demo-")===0)){
   setStatus("Real family member ni select chey, leda Whole Family tap chey.");return;}
- var scope=S.whole?"circle":"direct",rid=S.whole?"":S.target.id;
+ var scope=S.reply?S.reply.scope:(S.whole?"circle":"direct"),rid=scope==="circle"?"":S.target.id;
  setStatus(targetName()+" ki pampistunna…");
- var done=function(msg){S.text="";S.translated="";S.previewed=false;S.blob=null;render();setStatus(msg);setTimeout(loadHistory,600);};
+ var wasReply=S.reply;var done=function(msg){S.text="";S.translated="";S.previewed=false;S.blob=null;S.reply=null;render();setStatus(msg+(wasReply?" ↩ Ide thread lone vellipoyindi.":""));setTimeout(loadHistory,600);};
  if(S.mode==="type-voice"&&S.lang!=="ur-IN"){
   call("/master/text-to-voice",{method:"POST",json:{text:(S.translated||S.text.trim())+(momentCaption()?"\n"+momentCaption():""),language:S.lang,
-   voice:S.voice,scope:scope,recipient_id:rid,client_id:clientId()}})
+   voice:S.voice,scope:scope,recipient_id:rid,client_id:clientId(),reply_to:S.reply?S.reply.id:null}})
   .then(function(){done("✅ Voice message vellipoyindi — AI-generated "+S.voice+" voice, clear label tho.");})
   .catch(function(e){setStatus(e.message+" Nee text box lone undi.");});return;}
  if(S.mode==="original"){
   if(!S.blob||needConsent())return;
   var fd=new FormData();fd.append("scope",scope);fd.append("kind","voice");
   fd.append("recipient_id",rid);fd.append("language_code",S.lang);
-  fd.append("consent_confirmed","true");fd.append("client_id",clientId());
+  fd.append("consent_confirmed","true");fd.append("client_id",clientId());if(S.reply&&S.reply.id)fd.append("reply_to",S.reply.id);
   fd.append("duration_ms",String(Math.max(0,Date.now()-S.recStart)));
   fd.append("audio",S.blob,"voice.webm");
   call("/p0/messages",{method:"POST",body:fd})
@@ -18947,7 +18974,7 @@ function send(){
   .catch(function(e){setStatus(e.message+" Original voice ikkade undi, malli try chey.");});return;}
  var fd2=new FormData();fd2.append("scope",scope);fd2.append("kind","text");
  fd2.append("recipient_id",rid);fd2.append("language_code",S.lang);
- fd2.append("body",(S.translated||S.text.trim())+(momentCaption()?"\n"+momentCaption():""));fd2.append("client_id",clientId());
+ fd2.append("body",(S.translated||S.text.trim())+(momentCaption()?"\n"+momentCaption():""));fd2.append("client_id",clientId());if(S.reply&&S.reply.id)fd2.append("reply_to",S.reply.id);
  call("/p0/messages",{method:"POST",body:fd2})
  .then(function(){done("✅ Typed message vellipoyindi.");})
  .catch(function(e){setStatus(e.message+" Nee text box lone undi.");});}
