@@ -169,7 +169,7 @@ def create(member, kind="plan", title="", description="", starts_at="",
             notifications.notify(
                 row, "reminders", f"Family event: {title}",
                 f"{member['name']} invited you to a family event on {starts[:10]}.",
-                url="./#/home", dedupe_key=f"event:{eid}:{row['id']}")
+                url="./#/home", dedupe_key=f"event:{eid}:{row['id']}", sender_id=member["id"], target_type="event", target_id=eid)
     except Exception:
         pass  # event creation never fails because notification failed
     return _dict(c, member, _get(c, member, eid))

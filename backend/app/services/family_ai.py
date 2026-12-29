@@ -189,6 +189,15 @@ def share_memory(member, mid, member_id):
     if r["owner_id"]!=member["id"]: raise p0.P0Error(403,"Owner only","Only the memory owner can share it.")
     p0._recipient(c,member,member_id)
     c.execute("INSERT OR REPLACE INTO memory_shares VALUES(?,?,?,?,NULL)",(mid,member_id,member["id"],p0._iso())); c.commit()
+    if member_id != member["id"]:
+        try:
+            from app.services import notifications as _n
+            row=c.execute("SELECT * FROM members WHERE id=?",(member_id,)).fetchone()
+            if row: _n.notify(row,"messages",f"{member['name']} shared a family memory with you",
+                "A memory from home is waiting in Anvaya.",url="./#/home",
+                dedupe_key=f"memshare:{mid}:{member_id}:{p0._iso()[:16]}",sender_id=member["id"],
+                target_type="memory",target_id=mid)
+        except Exception: pass
     return _mem_dict(c,member,r)
 def revoke_share(member, mid, member_id=None):
     """Revoke a member share, or (no member_id) revoke family visibility."""

@@ -53,6 +53,11 @@ def init(c):
                       ("duration_ms","INTEGER"),("deleted_at","TEXT"),("delivered_at","TEXT")):
         try: c.execute(f"ALTER TABLE messages ADD COLUMN {_col} {_ddl}"); c.commit()
         except Exception: c.rollback()
+    for _col,_ddl in (("sender_id","TEXT"),("target_type","TEXT"),("target_id","TEXT"),
+                      ("message_id","TEXT"),("reply_to","TEXT"),("scope","TEXT"),
+                      ("conversation_id","TEXT")):
+        try: c.execute(f"ALTER TABLE notifications ADD COLUMN {_col} {_ddl}"); c.commit()
+        except Exception: c.rollback()
     try:
         c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_msg_client ON messages(sender_id,client_id) WHERE client_id IS NOT NULL")
         c.execute("CREATE INDEX IF NOT EXISTS idx_msg_scope ON messages(family_id,scope,created_at)")
@@ -249,7 +254,7 @@ def _before_clause(before):
     if not ts: return "",()
     return " AND (created_at<? OR (created_at=? AND id<?))",(ts,ts,lid)
 
-def circle_history(member,limit=200,before=""):
+def circle_history(member,limit=200,before="",peek=False):
     """Family Circle, chronological page; before=cursor for older."""
     c=connect(); limit=max(1,min(int(limit or 200),500))
     bc,bp=_before_clause(before)
@@ -258,12 +263,13 @@ def circle_history(member,limit=200,before=""):
     rows,has,cur=_page(rows,limit); circle_history.page={"has_more":has,"next_cursor":cur}
     _mark_delivered(c,member,rows)
     rows=[c.execute("SELECT * FROM messages WHERE id=?",(r["id"],)).fetchone() for r in rows]
-    now=_iso()
-    for r in rows:
-        if r["sender_id"]!=member["id"]:
-            try: c.execute("INSERT OR IGNORE INTO message_reads VALUES(?,?,?)",(r["id"],member["id"],now))
-            except Exception: c.rollback()
-    c.commit()
+    if not peek:  # peek = notification arrival view; not yet read
+        now=_iso()
+        for r in rows:
+            if r["sender_id"]!=member["id"]:
+                try: c.execute("INSERT OR IGNORE INTO message_reads VALUES(?,?,?)",(r["id"],member["id"],now))
+                except Exception: c.rollback()
+        c.commit()
     return _enrich(c,member,rows)
 def delete_message(member,mid):
     """Sender-only soft delete: replies keep a 'deleted' quoted preview,
@@ -324,13 +330,14 @@ def inbox(member,limit=200,before=""):
     rows,has,cur=_page(rows,limit); inbox.page={"has_more":has,"next_cursor":cur}
     _mark_delivered(c,member,rows)
     return _enrich(c,member,[c.execute("SELECT * FROM messages WHERE id=?",(r["id"],)).fetchone() for r in rows])
-def history(member,other_id,limit=200,before=""):
+def history(member,other_id,limit=200,before="",peek=False):
     c=connect(); _recipient(c,member,other_id); limit=max(1,min(int(limit or 200),500)); bc,bp=_before_clause(before)
     rows=c.execute("SELECT * FROM messages WHERE family_id=? AND scope='direct' AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?))"+bc+" ORDER BY created_at DESC,id DESC LIMIT ?",
                    (member["family_id"],member["id"],other_id,other_id,member["id"],*bp,limit+1)).fetchall()
     rows,has,cur=_page(rows,limit); history.page={"has_more":has,"next_cursor":cur}
     _mark_delivered(c,member,rows)
-    c.execute("UPDATE messages SET read_at=?,delivered_at=COALESCE(delivered_at,?) WHERE recipient_id=? AND sender_id=? AND read_at IS NULL",(_iso(),_iso(),member["id"],other_id)); c.commit()
+    if not peek:  # peek = notification arrival view; not yet read
+        c.execute("UPDATE messages SET read_at=?,delivered_at=COALESCE(delivered_at,?) WHERE recipient_id=? AND sender_id=? AND read_at IS NULL",(_iso(),_iso(),member["id"],other_id)); c.commit()
     return _enrich(c,member,[c.execute("SELECT * FROM messages WHERE id=?",(r["id"],)).fetchone() for r in rows])
 def get_message(member,mid):
     c=connect(); r=c.execute("SELECT * FROM messages WHERE id=? AND family_id=? AND "+_visible_sql(),(mid,member["family_id"],member["id"],member["id"],member["family_id"])).fetchone()

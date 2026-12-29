@@ -31,6 +31,19 @@ def create(member,kind,title="",body="",visibility="family",recipient_id=None,me
     c.execute("INSERT INTO family_experiences(id,family_id,author_id,kind,title,body,visibility,recipient_id,meta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
       (eid,member["family_id"],member["id"],kind,title.strip(),body.strip(),visibility,recipient_id if visibility=="member" else None,
        json.dumps(meta or {})[:2000],p0._iso())); c.commit()
+    if visibility != "private":  # notify only members who may see it
+        try:
+            from app.services import notifications as _n
+            if visibility == "member":
+                rows = c.execute("SELECT * FROM members WHERE id=?", (recipient_id,)).fetchall()
+            else:
+                rows = c.execute("SELECT * FROM members WHERE family_id=? AND id<>?", (member["family_id"], member["id"])).fetchall()
+            for row in rows:
+                _n.notify(row, "messages", f"{member['name']} shared {KINDS[kind]}",
+                          "A new family moment is waiting in Anvaya.", url="./#/home",
+                          dedupe_key=f"exp:{eid}:{row['id']}", sender_id=member["id"],
+                          target_type="experience", target_id=eid)
+        except Exception: pass
     return _dict(c,c.execute("SELECT * FROM family_experiences WHERE id=?",(eid,)).fetchone())
 def list_items(member,kind=None):
     c=p0.connect(); q="SELECT * FROM family_experiences WHERE family_id=? AND deleted_at IS NULL"; a=[member["family_id"]]
@@ -48,6 +61,15 @@ def respond(member,eid,body):
     if len(body)>2000: raise p0.P0Error(422,"Too long","Please keep it under 2000 characters.")
     c,r=_get(member,eid); rid=uuid.uuid4().hex
     c.execute("INSERT INTO experience_responses VALUES(?,?,?,?,?,?)",(rid,eid,member["family_id"],member["id"],body.strip(),p0._iso())); c.commit()
+    if r["author_id"] != member["id"]:
+        try:
+            from app.services import notifications as _n
+            row = c.execute("SELECT * FROM members WHERE id=?", (r["author_id"],)).fetchone()
+            if row: _n.notify(row, "messages", f"{member['name']} answered {KINDS.get(r['kind'],'a family moment')}",
+                              "A reply is waiting in your family experience.", url="./#/home",
+                              dedupe_key=f"expresp:{rid}", sender_id=member["id"],
+                              target_type="experience", target_id=eid)
+        except Exception: pass
     return _dict(c,r)
 def delete(member,eid):
     c,r=_get(member,eid)

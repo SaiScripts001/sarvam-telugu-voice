@@ -104,7 +104,7 @@ def _send_push(c, member_id, payload):
             failed += 1
     c.commit(); return sent, failed
 
-def notify(recipient, category, title, body, url="/", dedupe_key=None):
+def notify(recipient, category, title, body, url="/", dedupe_key=None, sender_id=None, target_type=None, target_id=None, message_id=None, reply_to=None, scope=None, conversation_id=None):
     """Record + push one notification, respecting recipient preferences.
     recipient: member row/dict with id + family_id. Dedupe by dedupe_key."""
     if category not in CATEGORIES: category = "messages"
@@ -112,8 +112,8 @@ def notify(recipient, category, title, body, url="/", dedupe_key=None):
     if not _prefs_row(c, recipient["id"]).get(category, 1):
         return {"created": False, "reason": "preference_off"}
     nid = uuid.uuid4().hex
-    cur = c.execute("INSERT OR IGNORE INTO notifications(id,family_id,recipient_id,category,title,body,url,dedupe_key,created_at,delivery_status) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                    (nid, recipient["family_id"], recipient["id"], category, title[:120], body[:240], url, dedupe_key, p0._iso(), "recorded"))
+    cur = c.execute("INSERT OR IGNORE INTO notifications(id,family_id,recipient_id,category,title,body,url,dedupe_key,created_at,delivery_status,sender_id,target_type,target_id,message_id,reply_to,scope,conversation_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (nid, recipient["family_id"], recipient["id"], category, title[:120], body[:240], url, dedupe_key, p0._iso(), "recorded", sender_id, target_type, target_id, message_id, reply_to, scope, conversation_id))
     c.commit()
     if cur.rowcount == 0: return {"created": False, "reason": "duplicate"}
     sent, failed = _send_push(c, recipient["id"], {"title": title, "body": body, "url": url, "tag": dedupe_key or nid})
@@ -135,7 +135,10 @@ def notify_message(sender, msg):
             body = f"You have a new {kind} in your Family Circle."
             if prefs.get("show_preview") and msg.get("body"): body = msg["body"][:140]
             res = notify(r, "messages", f"Family Circle {kind} from {sender['name']}", body,
-                         url="./#/home", dedupe_key=f"msg:{msg['id']}:{r['id']}")
+                         url="./#/home", dedupe_key=f"msg:{msg['id']}:{r['id']}",
+                         sender_id=sender["id"], target_type="message", target_id=msg["id"],
+                         message_id=msg["id"], reply_to=msg.get("reply_to"), scope="circle",
+                         conversation_id="circle")
             created += 1 if res.get("created") else 0
         return {"created": bool(created), "recipients": created}
     r = c.execute("SELECT * FROM members WHERE id=? AND family_id=?", (msg["recipient_id"], msg["family_id"])).fetchone()
@@ -143,17 +146,108 @@ def notify_message(sender, msg):
     prefs = _prefs_row(c, r["id"])
     body = f"You have a new {kind} in Anvaya."
     if prefs.get("show_preview") and msg.get("body"): body = msg["body"][:140]
-    return notify(r, "messages", f"New {kind} from {sender['name']}", body,
-                  url="./#/home", dedupe_key=f"msg:{msg['id']}")
+    title = (f"{sender['name']} replied with a {kind}" if msg.get("reply_to")
+             else f"New {kind} from {sender['name']}")
+    return notify(r, "messages", title, body,
+                  url="./#/home", dedupe_key=f"msg:{msg['id']}",
+                  sender_id=sender["id"], target_type="message", target_id=msg["id"],
+                  message_id=msg["id"], reply_to=msg.get("reply_to"), scope="direct",
+                  conversation_id=sender["id"])
+
+def _ntype(r, msg=None):
+    tt = r["target_type"] if "target_type" in r.keys() else None
+    if tt == "message":
+        if r["reply_to"]: return "reply"
+        if r["scope"] == "circle": return "circle"
+        return "voice" if (msg and msg["kind"] == "voice") else "message"
+    if tt in ("event", "memory", "experience", "gallery", "anvi"): return tt
+    return {"reminders": "event", "digest": "anvi", "task_updates": "anvi"}.get(r["category"], "message")
 
 def history(member, limit=50):
     c = p0.connect()
     rows = c.execute("SELECT * FROM notifications WHERE recipient_id=? ORDER BY created_at DESC LIMIT ?",
                      (member["id"], max(1, min(int(limit or 50), 200)))).fetchall()
     unread = c.execute("SELECT COUNT(*) n FROM notifications WHERE recipient_id=? AND read_at IS NULL", (member["id"],)).fetchone()["n"]
-    return {"notifications": [{"id": r["id"], "category": r["category"], "title": r["title"], "body": r["body"],
-            "url": r["url"], "read": bool(r["read_at"]), "created_at": r["created_at"],
-            "delivery_status": r["delivery_status"]} for r in rows], "unread": unread}
+    names = {r["id"]: r["name"] for r in c.execute("SELECT id,name FROM members WHERE family_id=?", (member["family_id"],))}
+    prefs = _prefs_row(c, member["id"])
+    out = []
+    for r in rows:
+        msg = None
+        if r["message_id"]:
+            msg = c.execute("SELECT * FROM messages WHERE id=? AND family_id=?", (r["message_id"], member["family_id"])).fetchone()
+        item = {"id": r["id"], "category": r["category"], "type": _ntype(r, msg),
+                "title": r["title"], "body": r["body"], "url": r["url"],
+                "read": bool(r["read_at"]), "created_at": r["created_at"],
+                "delivery_status": r["delivery_status"],
+                "sender_id": r["sender_id"], "sender_name": names.get(r["sender_id"]),
+                "target_type": r["target_type"], "target_id": r["target_id"],
+                "message_id": r["message_id"], "reply_to": r["reply_to"],
+                "scope": r["scope"], "conversation_id": r["conversation_id"]}
+        if msg is not None:
+            deleted = bool(msg["deleted_at"])
+            item["message"] = {"kind": msg["kind"], "deleted": deleted,
+                "duration_ms": msg["duration_ms"], "has_audio": bool(msg["audio_name"]) and not deleted,
+                # Preview text only when recipient opted in (stored body already
+                # honours that); transcript is content, same rule.
+                "transcript": msg["transcript"] if (prefs.get("show_preview") and not deleted) else None,
+                "preview_shown": bool(prefs.get("show_preview"))}
+        out.append(item)
+    return {"notifications": out, "unread": unread}
+
+def resolve(member, nid):
+    """Notification -> verified destination. Recipient-only (others 404,
+    existence not revealed). Never marks notification or message read;
+    deleted/unavailable targets return a graceful unavailable state and
+    are never substituted with another item."""
+    c = p0.connect()
+    r = c.execute("SELECT * FROM notifications WHERE id=? AND recipient_id=?", (nid, member["id"])).fetchone()
+    if not r: raise p0.P0Error(404, "Not found", "That notification was not found.")
+    base = {"notification_id": r["id"], "type": _ntype(r), "available": False,
+            "reason": "unavailable", "message": "This moment is no longer available.",
+            "autoplay": False}
+    tt, tid = r["target_type"], r["target_id"]
+    if tt == "message" and r["message_id"]:
+        try: row = p0.get_message(member, r["message_id"])
+        except p0.P0Error: return base
+        if row["deleted_at"]:
+            return {**base, "reason": "deleted", "message": "This message was deleted by its sender."}
+        scope = row["scope"] or "direct"
+        other = None
+        if scope == "direct":
+            other = row["sender_id"] if row["recipient_id"] == member["id"] else row["recipient_id"]
+        return {"notification_id": r["id"], "type": _ntype(r, row), "available": True,
+                "destination": "conversation", "scope": scope, "conversation_id": other or "circle",
+                "other_id": other, "message_id": row["id"], "reply_to": row["reply_to"],
+                "sender_id": row["sender_id"], "kind": row["kind"],
+                "duration_ms": row["duration_ms"], "has_audio": bool(row["audio_name"]),
+                "transcript": row["transcript"], "autoplay": False}
+    if tt == "event" and tid:
+        from app.services import calendar as _cal
+        try:
+            _cal._init(c); ev = _cal._dict(c, member, _cal._get(c, member, tid))
+        except Exception: return base
+        return {"notification_id": r["id"], "type": "event", "available": True,
+                "destination": "event", "target_id": tid, "event": ev, "autoplay": False}
+    if tt == "experience" and tid:
+        from app.services import experiences as _exp
+        try: _c, row = _exp._get(member, tid)
+        except Exception: return base
+        return {"notification_id": r["id"], "type": "experience", "available": True,
+                "destination": "experience", "target_id": tid,
+                "experience": _exp._dict(_c, row), "autoplay": False}
+    if tt == "memory" and tid:
+        from app.services import family_ai as _fa
+        try:
+            row = _fa._mem_row(c, member, tid)
+            if not _fa._can_view(c, member, row): return base
+            mem = _fa._mem_dict(c, member, row)
+        except Exception: return base
+        return {"notification_id": r["id"], "type": "memory", "available": True,
+                "destination": "memory", "target_id": tid, "memory": mem, "autoplay": False}
+    if tt == "anvi":
+        return {"notification_id": r["id"], "type": "anvi", "available": True,
+                "destination": "anvi", "target_id": tid, "autoplay": False}
+    return base
 
 def mark_read(member, nid=None):
     c = p0.connect()
