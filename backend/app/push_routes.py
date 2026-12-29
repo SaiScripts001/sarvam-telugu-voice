@@ -44,6 +44,11 @@ def read_all(request: Request):
     try: return notifications.mark_read(_member(request))
     except p0.P0Error as e: return _err(e)
 
+@router.get("/{nid}/resolve")
+def resolve(nid: str, request: Request):
+    try: return notifications.resolve(_member(request), nid)
+    except p0.P0Error as e: return _err(e)
+
 @router.post("/{nid}/read")
 def read_one(nid: str, request: Request):
     try: return notifications.mark_read(_member(request), nid)
