@@ -18085,5 +18085,117 @@ window.AnvayaPerf={version:1};
 .wsh-main section input,.wsh-main section select,.wsh-main section textarea{background:rgba(255,251,243,.94)!important;color:#3b2a1e!important;border:1px solid rgba(150,110,70,.35)}
 body.evening .wsh-main section input,body.evening .wsh-main section select,body.evening .wsh-main section textarea{background:rgba(62,45,31,.94)!important;color:#fff3e0!important}
 @media(max-width:480px){.judge-path{font-size:.88rem;line-height:1.45}}
-</style></body>
+</style>
+<!-- ELDER-ROUTE: true simplified elder screen; everything still one tap away -->
+<style id="elder-route-css">
+#elderRoute{position:fixed;inset:0;z-index:9990;overflow:auto;background:linear-gradient(180deg,#fff8ec,#f7e8cf);color:#3b2a1e;padding:22px 16px 60px}
+body.evening #elderRoute{background:linear-gradient(180deg,#2c2117,#1f1710);color:#fff3e0}
+#elderRoute[hidden]{display:none!important}
+.er-card{max-width:720px;margin:0 auto;text-align:center}
+.er-card h1{font-size:clamp(38px,8vw,56px);line-height:1.15;margin:10px 0}
+.er-who{font-size:26px;font-weight:700}.er-msg{font-size:30px;line-height:1.6;background:rgba(255,251,243,.92);color:#3b2a1e;border-radius:26px;padding:24px;margin:20px 0;overflow-wrap:anywhere}
+.er-big{width:100%;min-height:118px;border:0;border-radius:30px;font-size:34px;font-weight:800;margin:14px 0;cursor:pointer}
+.er-play{background:linear-gradient(180deg,#D8A65E,#BE8438);color:#fff}.er-reply{background:#7d9b76;color:#fff}
+.er-consent{display:flex;gap:16px;align-items:flex-start;text-align:start;font-size:24px;line-height:1.5;font-weight:600;margin:18px 4px;cursor:pointer}
+.er-consent input{width:40px;height:40px;flex:none}
+.er-status{min-height:48px;font-size:25px;font-weight:700}
+.er-lang{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.er-lang button{min-height:84px;border-radius:22px;border:2px solid rgba(150,110,70,.4);background:rgba(255,251,243,.95);color:#3b2a1e;font-size:29px;font-weight:700;cursor:pointer}
+.er-lang button[aria-selected="true"]{background:#f3ddae;border-color:#BE8438}
+.er-back{width:100%;min-height:92px;border-radius:26px;font-size:28px;font-weight:700;margin:12px 0;cursor:pointer;background:rgba(255,251,243,.95);color:#3b2a1e;border:2px solid rgba(150,110,70,.4)}
+.er-entry{min-height:64px;border-radius:20px;font-size:20px;font-weight:800;padding:14px 22px;cursor:pointer}
+body.elder .modal,body.elder [role="dialog"]{max-width:94vw!important;overflow-wrap:anywhere}
+@media(max-width:480px){.er-big{font-size:30px;min-height:108px}.er-msg{font-size:27px}}
+</style>
+<section id="elderRoute" hidden role="dialog" aria-modal="true" aria-label="Elder Mode, big and simple">
+ <div class="er-card">
+  <p class="er-who">🌿 Elder Mode — big and simple</p>
+  <h1>Namaste. Home is here.</h1>
+  <p class="er-who" id="erWho">A voice from home is waiting for you.</p>
+  <p class="er-msg" id="erMsg"></p>
+  <button class="er-big er-play" id="erPlay" type="button">▶ Play — listen</button>
+  <label class="er-consent"><input type="checkbox" id="erConsent"><span>I have permission to record my voice for our family.</span></label>
+  <button class="er-big er-reply" id="erReply" type="button">🎙 Reply with your voice</button>
+  <p class="er-status" id="erStatus" aria-live="polite"></p>
+  <h2 style="font-size:34px">Your language</h2>
+  <div class="er-lang" id="erLang" role="listbox" aria-label="Your language"></div>
+  <button class="er-back" id="erAll" type="button">See everything — memories, family, gallery</button>
+  <button class="er-back" id="erNormal" type="button">Back to Normal Mode</button>
+  <p style="font-size:22px">Demo voice — sample message, approved by sender. Nothing sends without approval.</p>
+ </div>
+</section>
+<script>/*ELDER-ROUTE:JS*/
+(function(){"use strict";
+var route=document.getElementById("elderRoute");if(!route)return;
+var seeAll=false;
+function $(s){return document.querySelector(s)}
+function sync(){var m=$("#elderMsgText");if(m)$("#erMsg").textContent=m.textContent;
+ var st=$("#elderStatus");if(st&&st.textContent)$("#erStatus").textContent=st.textContent;
+ var grid=$("#erLang");grid.innerHTML="";
+ document.querySelectorAll("#elderLangGrid button").forEach(function(b){
+  var c=document.createElement("button");c.type="button";c.textContent=b.textContent;
+  c.setAttribute("aria-selected",b.getAttribute("aria-selected")||"false");
+  c.onclick=function(){b.click();setTimeout(sync,60)};grid.appendChild(c);});}
+function open(){if(!document.body.classList.contains("elder")){var t=$("#elderToggle");if(t)t.click();}
+ route.hidden=false;sync();window.scrollTo(0,0);$("#erPlay").focus();}
+function close(){route.hidden=true}
+window.AnvayaElderRoute={open:open,close:close};
+$("#erPlay").onclick=function(){$("#erStatus").textContent="Playing… tap Play again to hear it again.";
+ var b=$("#elderListenBtn");if(b)b.click();setTimeout(sync,80);};
+$("#erReply").onclick=function(){var c=$("#elderConsent");if(c)c.checked=$("#erConsent").checked;
+ var b=$("#elderReplyBtn");if(b)b.click();setTimeout(sync,120);};
+$("#erAll").onclick=function(){seeAll=true;close();
+ if(!document.body.classList.contains("elder"))$("#elderToggle").click();
+ var h=$("#elderHome");if(h)h.scrollIntoView();};
+$("#erNormal").onclick=function(){seeAll=false;close();
+ if(document.body.classList.contains("elder"))$("#elderToggle").click();};
+/* entry points: landing hero + family nav, big and clear */
+function entry(parent){if(!parent||parent.querySelector(".er-entry"))return;
+ var b=document.createElement("button");b.type="button";b.className="er-entry";
+ b.textContent="🌿 Elder Mode — big & simple";b.onclick=function(){location.hash="#/elder";open();};
+ parent.appendChild(b);}
+entry(document.querySelector(".hero-ctas"));entry(document.querySelector(".wsh-nav-bottom"));
+/* turning Elder on anywhere lands on the simple screen first */
+new MutationObserver(function(){if(document.body.classList.contains("elder")&&!seeAll&&route.hidden)open();
+ if(!document.body.classList.contains("elder")){seeAll=false;close();}})
+ .observe(document.body,{attributes:true,attributeFilter:["class"]});
+var st=$("#elderStatus");if(st)new MutationObserver(sync).observe(st,{childList:true,characterData:true,subtree:true});
+function hash(){if(location.hash==="#/elder")open();}
+window.addEventListener("hashchange",hash);hash();
+})();
+</script>
+<!-- /ELDER-ROUTE -->
+
+<!-- JUDGE-COMPLETE: remaining judge-audit fixes, additive only -->
+<style id="judge-complete-css">
+#judgeDemoBtn{display:inline-flex;margin:10px 0 4px;padding:14px 22px;border-radius:999px;border:0;background:linear-gradient(135deg,#e8a33d,#c96f2e);color:#fff;font-weight:800;font-size:1.02rem;box-shadow:0 10px 24px rgba(160,90,20,.35);min-height:52px;align-items:center}
+body.judge-pre-entry #toast{display:none!important}
+.judge-note{font-size:.86rem;opacity:.9;margin:6px 0;line-height:1.45}
+@media(max-width:640px){html,body{overflow-x:hidden!important}img,video{max-width:100%}.anvi-3d{max-width:76px!important;max-height:76px!important}#toast{left:12px!important;right:12px!important;max-width:none!important;bottom:92px!important}button,a.btn,.soft-btn{min-height:44px}}
+body.elder-mode dialog,body.elder-mode .modal{max-width:94vw!important;overflow-wrap:anywhere}
+</style>
+<script id="judge-complete-js">
+(function(){
+function route(){var h=location.hash||"";document.body.classList.toggle("judge-pre-entry",h===""||h.indexOf("#/landing")===0||h.indexOf("#/door")===0)}
+window.addEventListener("hashchange",route);route();
+function note(el,txt,id){if(!el||document.getElementById(id))return;var n=document.createElement("p");n.className="judge-note";n.id=id;n.textContent=txt;el.insertAdjacentElement("afterend",n)}
+function init(){
+ var jp=document.querySelector(".judge-path");
+ if(jp&&!document.getElementById("judgeDemoBtn")){var b=document.createElement("button");b.id="judgeDemoBtn";b.type="button";b.textContent="▶ Try the 60-second demo — one tap, no key needed";b.onclick=function(){location.hash="#/home"};jp.insertAdjacentElement("afterend",b)}
+ var fc=document.getElementById("fcTranslate");
+ if(fc&&!fc.dataset.judgeEcho){fc.dataset.judgeEcho="1";fc.addEventListener("click",function(){setTimeout(function(){var inp=document.getElementById("fcText"),out=document.getElementById("fcTranslated");if(!inp||!out)return;var v=(inp.value||"").trim();if(v&&out.textContent.indexOf("Your words:")!==0){out.textContent="Your words: \u201C"+v+"\u201D — Free Preview shows a sample translation: "+out.textContent+" (Unlock AI / your real family translates your exact words.)"}},60)})}
+ var langBtn=document.getElementById("appLangBtn");if(langBtn)langBtn.title="App language — whole app where translated; message language is chosen in the composer. Urdu: text + browser voice (no Sarvam voice).";
+ note(document.getElementById("muLang"),"Marathi/Punjabi: message & voice languages; app text stays English for now. Urdu: no Sarvam voice — browser voice, labelled.","judgeLangNote");
+ document.querySelectorAll(".orbit-tab").forEach(function(t){t.addEventListener("click",function(){var sub=document.querySelector(".orbit-sub");if(sub)sub.textContent=t.textContent.trim()+" — one warm circle, turning around home."})});
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest&&e.target.closest(".pers-reminders,.eco-act-load,.eco-act-more,.mu-checkin,#muInviteBtn");
+ if(!t)return;var has=false;try{has=!!localStorage.getItem("anvaya-p0-token")}catch(_){}
+ if(!has){setTimeout(function(){var host=t.parentElement;if(host&&!host.querySelector(".judge-inline-reason")){var n=document.createElement("p");n.className="judge-note judge-inline-reason";n.textContent="This fills with your real family's moments — create or join your family at the Door first. Nothing is faked in Free Preview.";host.appendChild(n)}},80)}
+},true);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+setTimeout(init,1200);
+})();
+</script>
+</body>
 </html>
