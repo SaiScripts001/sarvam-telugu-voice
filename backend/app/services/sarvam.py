@@ -75,6 +75,13 @@ BULBUL_SPEAKERS = {
     "or-IN": "rashmita_or_companion",
 }
 BULBUL_SPEAKER_ALTERNATES = {"te-IN": "sravani_te_companion"}
+# Featured companion personas (Sarvam Voices docs): distinct male/female.
+# The language tag in a persona ID is not a restriction; language_code
+# still sets the spoken language. Urdu has no Bulbul voice (fallback).
+BULBUL_GENDER_SPEAKERS = {
+    "male": "shubh_enhi_companion",
+    "female": "shalini_enhi_companion",
+}
 
 
 def sarvam_language_code(language_code: str) -> str:
@@ -472,8 +479,10 @@ def companion_chat(messages: list, language_code: str = "en-IN", context=None, a
     return {"reply": reply, "model": LLM_MODEL, "language_code": language_code}
 
 
-def read_aloud_with_bulbul(text: str, language_code: str, api_key: str | None = None) -> bytes:
+def read_aloud_with_bulbul(text: str, language_code: str, api_key: str | None = None, voice: str | None = None) -> bytes:
     """Generate warm story read-aloud audio with Bulbul v4-flash."""
+    if voice is not None and voice not in BULBUL_GENDER_SPEAKERS:
+        raise ValueError("Voice must be male or female")
     if language_code not in SARVAM_TTS_LANGUAGES:
         raise SarvamLanguageUnsupported(
             f"Sarvam read-aloud does not support {language_code} yet"
@@ -482,7 +491,7 @@ def read_aloud_with_bulbul(text: str, language_code: str, api_key: str | None = 
         text=text,
         language_code=sarvam_language_code(language_code),
         model=BULBUL_MODEL,
-        speaker=BULBUL_SPEAKERS[language_code],
+        speaker=BULBUL_GENDER_SPEAKERS[voice] if voice else BULBUL_SPEAKERS[language_code],
     ))
     return base64.b64decode(response.audios[0])
 

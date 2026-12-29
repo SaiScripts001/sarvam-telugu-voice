@@ -47,19 +47,20 @@ def set_prefs(m,b):
       (m["id"],m["family_id"],cur["speaking_voice"],cur["anvi_voice"],cur["ui_language"],cur["spoken_language"],phone,1 if cur["anvi_speak"] else 0,_now()));c.commit();audit(c,m,"voice_prefs");return prefs(m)
 def preview(m,voice,language,key):
     if voice not in("male","female"):raise p0.P0Error(422,"Please check","Voice must be male or female.")
-    try:audio=read_aloud_with_bulbul("Hello, I am your Anvaya voice.",language,key)
+    try:audio=read_aloud_with_bulbul("Hello, I am your Anvaya voice.",language,key,voice=voice)
     except SarvamNotConfigured:raise p0.P0Error(503,"Voice preview not configured","Connect a Sarvam key to hear the real preview. Nothing was faked.",category="not_configured",retry=False)
     except SarvamLanguageUnsupported:raise p0.P0Error(422,"Language not supported for voice","Browser voice fallback can be used for this language.")
     import base64;return {"audio_base64":base64.b64encode(audio).decode(),"mime":"audio/wav","voice":voice,"language":language,"live":True}
-def text_to_voice(m,recipient_id,text,language,scope,key,client_id=None):
+def text_to_voice(m,recipient_id,text,language,scope,key,client_id=None,voice=None,reply_to=None):
     text=(text or "").strip()
     if not text:raise p0.P0Error(422,"Message needed","Write a message first.")
-    try:audio=read_aloud_with_bulbul(text,language,key)
+    if voice is not None and voice not in("male","female"):raise p0.P0Error(422,"Please check","Voice must be male or female.")
+    try:audio=read_aloud_with_bulbul(text,language,key,voice=voice)
     except SarvamNotConfigured:raise p0.P0Error(503,"Voice not configured","Your text is preserved — send as text or connect a Sarvam key.",category="not_configured",retry=True)
     except SarvamLanguageUnsupported:raise p0.P0Error(422,"Language not supported for voice","Your text is preserved — send as text instead.")
-    msg=p0.create_message(m,recipient_id=recipient_id,kind="voice",body=text,language=language,audio=audio,mime="audio/wav",scope=scope,client_id=client_id)
+    msg=p0.create_message(m,recipient_id=recipient_id,kind="voice",body=text,language=language,audio=audio,mime="audio/wav",scope=scope,client_id=client_id,reply_to=reply_to or None)
     c=conn();c.execute("UPDATE messages SET ai_generated=1,transcript=? WHERE id=?",(text,msg["id"]));c.commit();audit(c,m,"text_to_voice")
-    msg["ai_generated"]=True;msg["transcript"]=text;msg["label"]="AI-generated speech (Bulbul)";return msg
+    msg["ai_generated"]=True;msg["transcript"]=text;msg["label"]="AI-generated speech (Bulbul)";msg["voice"]=voice;return msg
 def connect_links(m,base=""):
     inv=p0.create_invite(m,72);code=inv.get("code") or inv.get("invite_code") or ""
     link=f"{base}/#/door/join?code={quote(code)}" if base else f"#/door/join?code={quote(code)}"
