@@ -17,7 +17,7 @@
 </p>
 
 ## 60-second judge path (no key needed)
-1. Open the live link → Enter Anvaya → Enter home.
+1. Open the live link → tap “▶ Try the 60-second demo” (one tap), or Enter Anvaya → Enter home through the Family Door.
 2. Hear a voice from Amma, see transcript + translation, reply by text or voice.
 3. Open Elder Mode: one big Play, one big Reply.
 4. Family Circle shows Saaras/Mayura/Bulbul inside the message composer; Anvi replies in voice.
@@ -38,16 +38,19 @@ chatbot and never pretends to be your family.
 
 ## What is in the main build
 
-- Original clean premium home: short homepage, one little moment from
-  home, family experiences opening as separate views, heart cursor.
+- Original clean premium Family World: Landing → Family Door → Home,
+  with family experiences, gallery, voices and Anvi inside Home; heart cursor.
 - Floating Anvaya companion: a cute house-heart family member with
   blinking eyes that follow your cursor, a little wave, tutorial
   pointing, and listening / thinking / speaking / happy states.
   Guide + intro + tutorial, personalisation with preview + Apply,
   navigation help and gentle reminders.
-- Elder Mode: **all** content, big and dignified, zero animations,
-  native cursor. Whole app in 10 languages (Telugu, Hindi, English,
-  Kannada, Tamil, Malayalam, Bengali, Gujarati, Odia, Urdu with RTL).
+- Elder Mode: a simple first screen (one big Play, one big Reply,
+  own language) plus “See everything” for all content big and dignified,
+  zero animations, native cursor. Message/voice in 10 languages
+  (Telugu, Hindi, English, Kannada, Tamil, Malayalam, Bengali, Gujarati,
+  Odia, Urdu with RTL; Urdu has no Sarvam voice — labelled browser voice);
+  app text localises where translated, otherwise honest English fallback.
 - Compose: speak and hear in all 10 languages, preview and approve
   before anything sends — nothing auto-sends, private drafts stay private.
 - More from home: read a family letter/photo/PDF into words, turn a
@@ -70,8 +73,9 @@ chatbot and never pretends to be your family.
 | Own Voice cloning (beta) | Consented own voice: create, preview, delete; no Urdu |
 | Voice Agents | Upcoming only — needs a pre-authored agent setup |
 
-Model names live in code and docs only; the family-facing UI speaks
-family language.
+Sarvam product names appear where they work — inside the message
+composer (voice-to-text, translate, send-as-voice) and one small
+“Powered by Sarvam AI” line — so judges can verify each product in place.
 
 ## Run it
 
