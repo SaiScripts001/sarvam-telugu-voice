@@ -4311,7 +4311,7 @@ footer .hand{font-size:22px;color:var(--honey-deep)}
         <button type="button" class="btn btn-primary em-enter" id="emEnter" data-i18n="Enter Anvaya">Enter Anvaya</button>
         <button type="button" class="soft-btn em-skip" id="emSkipDemo" data-i18n="Skip to the main demo">Skip to the main demo</button>
       </div>
-      <p class="em-land-note" data-i18n="This is not a login. It is a doorway home.">This is not a login. It is a doorway home.</p>
+      <p class="judge-path" style="font-size:.92rem;opacity:.92">▶ 60-second demo: Enter Anvaya → Enter home → hear a voice from Amma, reply, try Elder Mode. No key needed for Free Preview.</p><p class="em-land-note" data-i18n="This is not a login. It is a doorway home.">This is not a login. It is a doorway home.</p>
     </div>
     <div class="em-glimpses" aria-label="A glimpse of home">
       <article class="em-glimpse em-glimpse-voice">
@@ -17999,7 +17999,7 @@ body.evening #masterPanel{background:rgba(44,33,23,.94);color:#F7F4EF}
 <div class="row"><button id="muConnect">Create invite link</button><span id="muInvite"></span></div>
 <h3>💛 Family Check-in</h3>
 <div class="row"><button data-check="home">I'm home</button><button data-check="reached_safely">Reached safely</button><button data-check="fine">I'm fine</button><button data-check="need_help">Need help</button></div>
-<h3>🌅 Family Today</h3><div id="muToday">Loading…</div>
+<h3>🌅 Family Today</h3><div id="muToday">Create or join your family to see today at home.</div>
 <h3>🛒 Shared Family List</h3>
 <div class="row"><input id="muItem" placeholder="Add item…"><button id="muAddItem">Add</button></div><ul id="muList"></ul>
 <h3>❓ Today's Family Question</h3><div id="muQuestion"></div>
@@ -18026,7 +18026,7 @@ async function load(){try{var p=(await call('/master/voice-prefs')).preferences;
  document.querySelectorAll('[data-toggle]').forEach(function(b){b.onclick=async function(){await call('/master/list/'+b.dataset.toggle+'/toggle',{method:'POST',body:JSON.stringify({done:true})});load();};});
  var id=await call('/master/ideas');document.getElementById('muIdeas').innerHTML=id.ideas.map(function(i){return '<li>'+i.title.replace(/</g,'&lt;')+' ('+i.visibility+')</li>';}).join('');
  var tl=await call('/master/timeline');document.getElementById('muTimeline').innerHTML=tl.items.slice(0,20).map(function(i){return '<li>'+i.type+' · '+String(i.title||'').replace(/</g,'&lt;')+'</li>';}).join('');
- }catch(e){st(e.message);}}
+ }catch(e){st(e.message);var mt=document.getElementById('muToday');if(mt&&/Loading/.test(mt.textContent))mt.textContent='Create or join your family to see today at home.';}}
 document.getElementById('muSave').onclick=async function(){try{await call('/master/voice-prefs',{method:'PUT',body:JSON.stringify({speaking_voice:document.getElementById('muVoice').value,anvi_voice:document.getElementById('muAnvi').value,spoken_language:sel.value,ui_language:sel.value,phone:document.getElementById('muPhone').value})});localStorage.setItem('anvaya-language',sel.value);st('Voice & language saved for all your devices.');}catch(e){st(e.message);}};
 document.getElementById('muPreview').onclick=async function(){try{var j=await call('/master/voice-preview',{method:'POST',body:JSON.stringify({voice:document.getElementById('muVoice').value,language:sel.value})});new Audio('data:'+j.mime+';base64,'+j.audio_base64).play();}catch(e){st(e.message);}};
 document.getElementById('muConnect').onclick=async function(){try{var j=await call('/master/connect',{method:'POST',body:JSON.stringify({base:location.origin+location.pathname})});
@@ -18081,5 +18081,9 @@ window.AnvayaPerf={version:1};
 </script>
 <!-- /PERF-OPT -->
 
-</body>
+<style id="judge-fix-inputs">
+.wsh-main section input,.wsh-main section select,.wsh-main section textarea{background:rgba(255,251,243,.94)!important;color:#3b2a1e!important;border:1px solid rgba(150,110,70,.35)}
+body.evening .wsh-main section input,body.evening .wsh-main section select,body.evening .wsh-main section textarea{background:rgba(62,45,31,.94)!important;color:#fff3e0!important}
+@media(max-width:480px){.judge-path{font-size:.88rem;line-height:1.45}}
+</style></body>
 </html>
