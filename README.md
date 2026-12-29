@@ -1,7 +1,7 @@
-# Anvaya — Family Story Keeper
+# Anvaya
 
 <p align="center">
-  <img src="assets/team-anvaya-day1.png" alt="Team Anvaya — Family Story Keeper" width="100%" />
+  <img src="assets/team-anvaya-day1.png" alt="Team Anvaya" width="100%" />
 </p>
 
 <p align="center">
