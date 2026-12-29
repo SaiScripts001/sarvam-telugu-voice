@@ -148,6 +148,8 @@ from app.calendar_routes import router as _calendar_router  # noqa: E402
 app.include_router(_calendar_router)
 from app.final_routes import router as _final_router  # noqa: E402
 app.include_router(_final_router)
+from app.master_routes import router as _master_router  # noqa: E402
+app.include_router(_master_router)
 
 # --- Polished errors for the Living Family World -----------------------
 # Every /world error is {error: {title, message, retry}} — never raw
